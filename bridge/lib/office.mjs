@@ -76,11 +76,14 @@ export function createOffice({ dir }) {
     }
     return cfg;
   }
-  /** Tên trong cấu hình viết kiểu nào cũng được: "tho-may", "Thợ máy" hay "THO MAY". */
-  const wishes = () => Object.fromEntries(Object.entries(plainObject(config().bot) ?? {}).filter(([, v]) => plainObject(v)).map(([k, v]) => [slugify(k), v]));
+  /** Tên trong cấu hình viết kiểu nào cũng được: tên thư mục "tho-may", hay tên hiện "Thợ máy". Orca bỏ chữ đ khi đặt tên thư mục ("Đăng bài" -> ang-bai) nên phải so cả hai. */
+  let alias = new Map();
+  const slugOf = v => { const k = slugify(v); return alias.get(k) ?? k; };
+  const wishes = () => Object.fromEntries(Object.entries(plainObject(config().bot) ?? {}).filter(([, v]) => plainObject(v)).map(([k, v]) => [slugOf(k), v]));
 
   /** Gắn chỗ ngồi vào trạng thái gửi ra trang. */
   function dress(state) {
+    if (state.ok && state.bots.length) alias = new Map([...state.bots.map(b => [slugify(b.name ?? b.slug), b.slug]), ...state.bots.map(b => [b.slug, b.slug])]);
     const c = config(), wish = wishes(), list = state.bots.map(b => ({ slug: b.slug }));
     if (state.ok && list.length) {
       const k = JSON.stringify([list, wish]);
@@ -88,12 +91,12 @@ export function createOffice({ dir }) {
         if (!book) { try { book = plainObject(parse(bookFile)) ?? {}; } catch { book = {}; } }
         made = arrange(list, wish, book); key = k;
         if (JSON.stringify(made.book) !== JSON.stringify(book)) { book = made.book; try { fs.writeFileSync(bookFile + '.moi', JSON.stringify(book, null, 1)); fs.renameSync(bookFile + '.moi', bookFile); } catch { console.error('Không ghi được cho-ngoi.json'); } }
-        const say = made.notes.join('\n'); if (say && say !== told) console.log('Cấu hình văn phòng:\n' + say); told = say;
+        const say = [...made.notes, ...Object.keys(wish).filter(s => !list.some(b => b.slug === s)).map(s => `${s}: không thấy bot nào tên này trong Orca`)].join('\n'); if (say && say !== told) console.log('Cấu hình văn phòng:\n' + say); told = say;
       }
     }
     const ten = text(c.congTy?.ten, 40) ?? START.congTy.ten, bien = text(c.congTy?.bien, 24);
-    return { ...state, congTy: { ten, bien: bien ?? ten.toLocaleUpperCase('vi'), ngan: bien ?? ten }, truongNhom: text(c.truongNhom, 80) ? slugify(c.truongNhom) : null, loiCauHinh: error,
+    return { ...state, congTy: { ten, bien: bien ?? ten.toLocaleUpperCase('vi'), ngan: bien ?? ten }, truongNhom: text(c.truongNhom, 80) ? slugOf(c.truongNhom) : null, loiCauHinh: error,
       bots: state.bots.map(b => ({ ...b, ten: text(wish[b.slug]?.ten, 40), cho: made?.seats.get(b.slug) ?? null })) };
   }
-  return { dress, projects: () => { const l = config().duAn; return Array.isArray(l) && l.length ? l : null; } };
+  return { dress, projects: () => { const l = config().duAn; return Array.isArray(l) && l.length ? l.map(p => (plainObject(p) ? { ...p, ...(text(p.bot, 80) ? { bot: slugOf(p.bot) } : {}), ...(text(p.botMa, 80) ? { botMa: slugOf(p.botMa) } : {}) } : p)) : null; } };
 }

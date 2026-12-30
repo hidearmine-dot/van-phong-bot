@@ -41,6 +41,13 @@ test('sửa cấu hình lúc đang chạy: đúng phòng, hình, tên, dự án;
   assert.deepEqual([by('quan-gia').ten, DESKS[by('quan-gia').cho.ban], by('quan-gia').cho.hinh], ['Bác Tư', 'giam-doc', 'thu-ky']); assert.deepEqual([DESKS[by('zorblax').cho.ban], by('zorblax').cho.hinh, by('zorblax').cho.mau], ['tu-van', 'meo', 40]);
   assert.equal(new Set(s.bots.map(b => b.cho.ban)).size, 5); assert.equal(o.projects().length, 1);
 });
+test('tên có chữ Đ: Orca đặt thư mục thiếu chữ đ, viết tên hiện hay tên thư mục trong cấu hình đều nhận; nhắc bot không có thì báo', () => {
+  for (const key of ['Đăng bài', 'dang bai', 'ang-bai']) {
+    const dir = box(), said = [], real = console.log; fs.writeFileSync(dir + '/van-phong.json', JSON.stringify({ truongNhom: key, bot: { [key]: { ten: 'Cô Tư', phong: 'giam-doc', hinh: 'tho' }, 'Bot ma': { hinh: 'cu' } }, duAn: [{ id: 'a', ten: 'A', bot: key, botMa: null }] }));
+    const o = createOffice({ dir }); console.log = x => said.push(x); const s = o.dress(state([{ name: 'Đăng bài', slug: 'ang-bai' }])); console.log = real;
+    assert.deepEqual([s.truongNhom, s.bots[0].ten, DESKS[s.bots[0].cho.ban], s.bots[0].cho.hinh, o.projects()[0].bot, o.projects()[0].botMa], ['ang-bai', 'Cô Tư', 'giam-doc', 'tho', 'ang-bai', null], key); assert.match(said.join(), /bot-ma: không thấy bot nào tên này/);
+  }
+});
 test('cấu hình hỏng hoặc ghi sai: báo, không ghi đè, vẫn chạy', () => {
   const dir = box(), file = dir + '/van-phong.json'; fs.writeFileSync(file, '{ "bot": {,}'); const real = console.error; console.error = () => {}; const o = createOffice({ dir }), s = o.dress(state(crew(5))); console.error = real;
   assert.match(s.loiCauHinh, /hỏng/); assert.equal(s.bots.filter(b => b.cho).length, 5); assert.equal(fs.readFileSync(file, 'utf8'), '{ "bot": {,}');
