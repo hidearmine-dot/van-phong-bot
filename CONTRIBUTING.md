@@ -1,0 +1,57 @@
+# Cách góp
+
+Bạn không cần rành git. Bạn cần một tài khoản GitHub, Node.js 22 trở lên, git, và một AI biết sửa mã.
+
+Bản của bạn thì sửa gì cũng được, miễn là không chia sẻ lại cho người chưa được mời. Phần dưới chỉ áp dụng khi bạn muốn gửi về kho gốc.
+
+## Các bước
+
+1. **Chép về tài khoản của bạn.** Nhận lời mời trước (xem [README.md](README.md)). Mở trang kho trên GitHub, bấm **Fork**, chọn tài khoản cá nhân của bạn. Bản fork cũng riêng tư, và GitHub xoá nó nếu bạn không còn quyền vào kho gốc.
+2. **Tải bản đó về máy.** Nhờ AI: "Clone bản fork này về máy cho tôi", kèm địa chỉ bản fork. Máy hỏi thì đăng nhập GitHub bằng tài khoản được mời.
+3. **Chụp ảnh trước.** Chạy `node start.mjs --demo` và chụp màn hình chỗ bạn định sửa.
+4. **Sửa.** Bảo AI tạo một nhánh mới rồi sửa thoải mái.
+5. **Kiểm.** Chạy `npm test`. Nếu bạn sửa giao diện và máy có Chrome, chạy thêm `npm install` (một lần) rồi `npm run test:ui`. Đừng commit thay đổi mà `npm install` tạo ra ở `package.json` hay `package-lock.json`.
+6. **Chụp ảnh sau**, cùng góc với ảnh trước.
+7. **Gửi về.** Bảo AI commit và đẩy nhánh lên bản fork. Mở trang bản fork, bấm **Compare & pull request**. Kéo ảnh vào ô mô tả, điền mẫu, bấm **Create pull request**.
+
+**Luôn chụp ở chế độ `--demo`.** Ảnh chụp lúc chạy thật có thể lộ tên bot, nội dung chat và việc riêng của bạn. Mọi người được mời đều xem được ảnh trong pull request.
+
+## Câu lệnh mẫu cho AI của bạn
+
+Chép đoạn này, điền dòng đầu:
+
+```
+Tôi muốn thêm: <mô tả một việc>.
+Đây là bản fork của kho van-phong-bot. Hãy đọc README.md, CONTRIBUTING.md,
+game/README.md và bridge/README.md trước.
+Quy tắc: tạo nhánh mới; chỉ làm đúng việc này; không thêm gói phụ thuộc;
+không thêm chỗ nào gửi dữ liệu ra ngoài máy; không nới kiểm tra an toàn
+trong bridge/; không đăng mã này công khai;
+không đưa thư mục du-lieu/, khoá, token, email hay đường dẫn
+máy tôi vào git. Làm xong thì chạy npm test, chạy node start.mjs --demo
+cho tôi xem, và viết một câu "người dùng được gì". Đừng đẩy lên khi tôi
+chưa xem.
+```
+
+## Cái gì dễ được nhận
+
+- Một việc một lần gửi. Hai ý thì hai pull request.
+- Có ảnh trước và sau. Thứ chuyển động thì thêm video ngắn.
+- Không thêm gói phụ thuộc.
+- Không gửi dữ liệu ra ngoài.
+- Bài kiểm đạt.
+- Hình, âm thanh, phông chữ thêm mới phải là thứ bạn được phép đưa cho người khác dùng. Ghi nguồn vào [CREDITS.md](CREDITS.md).
+
+Thay đổi lớn thì mở một [góp ý tưởng](.github/ISSUE_TEMPLATE/y-tuong.yml) trước, để khỏi làm xong mới biết không hợp.
+
+## Sau khi gửi
+
+1. Chủ kho xem qua rồi bấm cho máy chạy `npm test`. Bài chỉ sửa tài liệu thì không cần chạy.
+2. Bot kiểm mã và an toàn trước.
+3. Bot trình chủ kho ảnh và một câu. Chủ kho [@hidearmine-dot](https://github.com/hidearmine-dot) là người duyệt tính năng cuối cùng.
+
+Không phải cái gì gửi về cũng được nhận. Bạn vẫn dùng được bản đã sửa cho riêng mình.
+
+Gửi góp nghĩa là bạn cho phép chủ kho dùng, sửa và phát hành phần đó, kể cả khi sau này chủ kho công khai. Xem mục 3 trong [LICENSE](LICENSE).
+
+Lỗi an toàn thì nhắn riêng cho chủ kho, đừng mở pull request hay issue. Xem [SECURITY.md](SECURITY.md).

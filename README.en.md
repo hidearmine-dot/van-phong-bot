@@ -1,0 +1,47 @@
+# Bot office (van-phong-bot)
+
+[Tiếng Việt](README.md)
+
+A game page that runs on your computer. Your Orca bots are characters in an office, so you can see who is working, who is waiting for you, and who is idle. Click a bot to read its chat and send it work. The interface is in Vietnamese.
+
+![Bot office](docs/anh/van-phong.png)
+
+**This repository is private and for invited people only.** You may download, run and modify it for your own use. Do not repost it or pass the code or ZIP file to anyone who has not been invited.
+
+## Download
+
+Sign in to GitHub with the invited account and accept the invitation (in the email, or on the [notifications](https://github.com/notifications) page). On the repository page, choose **Code**, then **Download ZIP**, or use `git clone`. A 404 page means the invitation is not accepted yet, or you are signed in to another account.
+
+## Try it without Orca
+
+You need [Node.js](https://nodejs.org) 22 or newer. There are no packages to install.
+
+```
+node start.mjs --demo
+```
+
+All data is made up and nothing reaches a real bot. If the browser does not open, open the address printed in the terminal.
+
+## Run it with your own bots
+
+Needs Orca installed, with at least one bot.
+
+```
+node start.mjs
+```
+
+In this mode, messages typed in the game go to real bots, which can run commands on your computer. The page listens on `127.0.0.1` only. Phone access is off by default.
+
+Built on Windows. macOS and Linux have not been tried on real machines.
+
+## Customize
+
+Seats are assigned automatically for up to 16 bots. To change the office name, rooms, looks or project names, edit `du-lieu/van-phong.json` (created on first run) and reload the page; see [van-phong.mau.json](van-phong.mau.json). Floor plan: [floor-plan.js](game/assets/data/floor-plan.js). Details, in Vietnamese: [game/README.md](game/README.md).
+
+## Contribute
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) (Vietnamese; English pull requests are welcome). The repository owner decides which features get in. Security reports: [SECURITY.md](SECURITY.md).
+
+## License
+
+See [LICENSE](LICENSE). In short: invited people may use and modify it for themselves; republishing, passing it on or selling it is not allowed. Art and audio sources: [CREDITS.md](CREDITS.md).

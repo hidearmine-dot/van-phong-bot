@@ -1,0 +1,34 @@
+name: Báo lỗi
+description: Game chạy sai hoặc không chạy
+title: "Lỗi: "
+body:
+  - type: markdown
+    attributes:
+      value: Lỗi an toàn thì đừng ghi ở đây, hãy nhắn riêng cho chủ kho (xem SECURITY.md). Mọi người được mời đều đọc được trang này, đừng dán khoá, mã trong địa chỉ trang, tên riêng hay nội dung chat thật.
+  - type: textarea
+    id: chuyen-gi
+    attributes:
+      label: Chuyện gì xảy ra
+      description: Bạn làm gì, mong thấy gì, thấy gì.
+    validations:
+      required: true
+  - type: dropdown
+    id: che-do
+    attributes:
+      label: Bạn chạy kiểu nào
+      options:
+        - "node start.mjs --demo"
+        - "node start.mjs"
+    validations:
+      required: true
+  - type: input
+    id: may
+    attributes:
+      label: Máy
+      description: Hệ điều hành, trình duyệt, bản Node (gõ node -v).
+    validations:
+      required: true
+  - type: textarea
+    id: anh
+    attributes:
+      label: Ảnh hoặc dòng báo lỗi

@@ -1,0 +1,22 @@
+name: Góp ý tưởng
+description: Một tính năng, phòng hay nhân vật bạn muốn có
+title: "Ý tưởng: "
+body:
+  - type: textarea
+    id: duoc-gi
+    attributes:
+      label: Người dùng được gì
+      description: Một hai câu, lời thường.
+    validations:
+      required: true
+  - type: textarea
+    id: hinh-dung
+    attributes:
+      label: Bạn hình dung nó thế nào
+      description: Tả, vẽ nháp hoặc kéo ảnh vào. Đừng gửi ảnh có nội dung chat thật.
+  - type: checkboxes
+    id: tu-lam
+    attributes:
+      label: Tự làm
+      options:
+        - label: Tôi định tự làm và gửi về
