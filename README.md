@@ -12,7 +12,7 @@ Trang game chạy trên máy bạn. Các bot Orca của bạn là nhân vật tr
 
 1. Đăng nhập GitHub bằng đúng tài khoản được mời.
 2. Nhận lời mời: mở thư GitHub gửi, hoặc trang [thông báo](https://github.com/notifications), bấm **Accept invitation**.
-3. Mở trang kho: <https://github.com/van-phong-bot/van-phong-bot>. Thấy lỗi 404 là bạn chưa nhận lời mời hoặc đang ở tài khoản khác.
+3. Mở trang kho: <https://github.com/hidearmine-dot/van-phong-bot>. Thấy lỗi 404 là bạn chưa nhận lời mời hoặc đang ở tài khoản khác.
 4. Bấm nút **Code**, rồi **Download ZIP**, và giải nén. Quen git thì dùng `git clone` với địa chỉ ở trên; máy hỏi thì đăng nhập GitHub.
 
 ## Chạy thử, không cần Orca
