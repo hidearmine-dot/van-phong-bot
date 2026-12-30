@@ -18,7 +18,14 @@ const MIME = {
   pdf: 'application/pdf', mp4: 'video/mp4', webm: 'video/webm', mov: 'video/quicktime',
 };
 const EXTS = Object.keys(KINDS).join('|');
-const BARE = new RegExp(`(?<![\\w\`(<"'/])[A-Za-z]:[\\\\/][^\\n\`"<>|*?]{1,240}?\\.(?:${EXTS})(?!\\w|\\.\\w)`, 'gi');
+const POSIX = process.platform !== 'win32';
+/** Đường dẫn đầy đủ viết trần trong câu. Windows: có chữ ổ đĩa. macOS, Linux: bắt đầu bằng một dấu /, không dính vào chữ hay địa chỉ web đứng trước, và không nuốt sang đường dẫn kế tiếp. */
+export const bareOf = posix => posix
+  ? new RegExp(`(?<![\\p{L}\\p{N}_\`(<"'/.~%&@#+)\\]}-])/(?![/\\s])(?:(?!\\s/)[^\\n\`"<>|*?]){1,240}?\\.(?:${EXTS})(?!\\w|\\.\\w)`, 'giu')
+  : new RegExp(`(?<![\\w\`(<"'/])[A-Za-z]:[\\\\/][^\\n\`"<>|*?]{1,240}?\\.(?:${EXTS})(?!\\w|\\.\\w)`, 'gi');
+const BARE = bareOf(POSIX);
+const unfile = s => s.replace(/^file:\/\/\//i, POSIX ? '/' : '');           // file:///C:/a -> C:/a; file:///home/a -> /home/a
+const isFull = s => /^[A-Za-z]:[\\/]/.test(s) || POSIX && /^\/(?!\/)/.test(s);
 const SECRET = /secret|credential|token|passw|mat[-_ ]?khau|private[-_ ]?key|id_rsa|api[-_ ]?key/i;
 export const scratchOf = (root, chatId) => path.join(root, crypto.createHash('sha256').update(chatId).digest('hex').slice(0, 32));
 
@@ -59,7 +66,7 @@ export function createSeenFiles({ scratchRoot = path.join(ORCA_HOME, 'chat-scrat
   function resolve(raw, { chatId, home, base: near }) { // near: chỗ làm của worker, chỉ để hiểu đường dẫn ngắn; vẫn phải qua permit
     let s = raw.trim().replace(/^<|>$/g, '').replace(/#L?\d+(?:-L?\d+)?$/, '').replace(/(\.\w{2,5}):\d+(?::\d+)?$/, '$1');
     if (/%[0-9a-f]{2}/i.test(s)) try { s = decodeURIComponent(s); } catch { /* để nguyên */ }
-    s = s.replace(/^file:\/\/\//i, '').replace(/^\/(?=[A-Za-z]:[\\/])/, '');
+    s = unfile(s).replace(/^\/(?=[A-Za-z]:[\\/])/, '');
     if (!KINDS[extOf(s)] || s.length > 300) return null;
     if (/^[A-Za-z]:[\\/]/.test(s) || s.startsWith('/')) return permit(s, home);
     if (/^[a-z]+:/i.test(s) || s.startsWith('\\') || s.split(/[\\/]/).includes('..')) return null;
@@ -119,8 +126,8 @@ export function createSeenFiles({ scratchRoot = path.join(ORCA_HOME, 'chat-scrat
       if (kept.has(raw)) return kept.get(raw);
       let s = raw.replace(/&amp;/g, '&'), out = null;
       try { s = decodeURIComponent(s); } catch { /* để nguyên */ }
-      s = s.replace(/^file:\/\/\//i, '').replace(/[?#].*$/, '');
-      const abs = /^[A-Za-z]:[\\/]/.test(s), type = KINDS[extOf(s)] === 'image' && MIME[extOf(s)]; // như Orca: chỉ ảnh
+      s = unfile(s).replace(/[?#].*$/, '');
+      const abs = isFull(s), type = KINDS[extOf(s)] === 'image' && MIME[extOf(s)]; // như Orca: chỉ ảnh
       if (type && (abs || !/^(?:[a-z][\w+.-]*:|\/|\\)/i.test(s))) {
         const at = permit(abs ? s : path.join(dir, s), f.home);
         if (at && (abs || !path.relative(dir, at.file).startsWith('..')) && at.size <= 8 * MB && at.size <= left && count < 32) {

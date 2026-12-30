@@ -6,10 +6,10 @@ import fs from 'node:fs';
 import http from 'node:http';
 import os from 'node:os';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import zlib from 'node:zlib';
 import { startServer } from '../server.mjs';
-import { scratchOf } from '../lib/seen-files.mjs';
+import { bareOf, scratchOf } from '../lib/seen-files.mjs';
 import { fold } from '../lib/find.mjs';
 
 const dir = fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), 'cty-files-')));
@@ -55,7 +55,8 @@ test('nhận ra mockup, liên kết, đường dẫn trong tin của bot; tệp 
   put(s1, 'khung.html', '<p>x</p>'); const img = put(home, 'Ảnh mới.png', PNG), md = put(home, 'ghi-chu.md', '# Chào'); put(home, 'so.csv', 'a,b\n1,2');
   const secret = put(out, 'ngoai.md', 'x'), exe = put(home, 'chay.cmd', 'x'), key = put(home, 'api-key.txt', 'x'), git = put(path.join(home, '.git'), 'a.txt', 'x');
   const deep = path.join(home, 'duong-tat'); fs.symlinkSync(out, deep, 'junction');
-  scenario({ c1: { entries: say(`Xong\n::orca-visual{file="khung.html" title="Khung mới"}\n::orca-visual{file="mat.html" title="Đã mất"}\n[ghi chú](/${md.replaceAll('\\', '/')}) và \`so.csv\`, ảnh ở ${img}.`,
+  const link = '/' + md.replaceAll('\\', '/').replace(/^\//, '');                                  // /C:/... hoặc /home/...: luôn đúng một dấu / ở đầu
+  scenario({ c1: { entries: say(`Xong\n::orca-visual{file="khung.html" title="Khung mới"}\n::orca-visual{file="mat.html" title="Đã mất"}\n[ghi chú](${link}) và \`so.csv\`, ảnh ở ${img}.`,
     [secret, exe, key, git, path.join(deep, 'ngoai.md'), path.join(home, '..', '..', 'ngoai', 'ngoai.md'), '\\\\may\\o\\a.md', md + ':an.txt', 'C:\\Windows\\win.txt'].map(p => '`' + p + '`').join(' ') + ' `../../ngoai/ngoai.md` `bot.json`') } });
   const x = await boot(); t.after(x.close);
   const [a, b] = (await x.read()).entries;
@@ -73,6 +74,26 @@ test('nhận ra mockup, liên kết, đường dẫn trong tin của bot; tệp 
   // sau khi thấy, tệp bị thay bằng đường tắt ra ngoài thì không mở nữa
   fs.rmSync(md); try { fs.symlinkSync(secret, md); assert.equal((await x.ask(`/api/text?id=${note.id}`)).status, 404); } catch (e) { if (e.code !== 'EPERM') throw e; }
   fs.rmSync(md, { force: true }); assert.equal((await x.ask(`/api/text?id=${note.id}`)).status, 404);
+});
+
+test('đường dẫn viết trần: nhận cả kiểu Windows lẫn macOS, Linux; địa chỉ web và chữ thường thì không', () => {
+  const see = (posix, text) => [...text.matchAll(bareOf(posix))].map(m => m[0]);
+  assert.deepEqual(see(false, 'Ảnh ở C:\\nhà\\Ảnh mới.png, bảng D:/a/b.csv.'), ['C:\\nhà\\Ảnh mới.png', 'D:/a/b.csv']);
+  assert.deepEqual(see(false, 'ở /home/x/a.png'), []);
+  assert.deepEqual(see(true, 'Ảnh ở /home/x/Ảnh mới.png, bảng:/Users/x/b.csv.'), ['/home/x/Ảnh mới.png', '/Users/x/b.csv']);
+  assert.deepEqual(see(true, 'gõ /ghep rồi mở /home/x/a.md và /home/x/b.md'), ['/home/x/a.md', '/home/x/b.md']);
+  for (const s of ['https://a.test/x/y.png', 'http://a.test/~u/y.pdf', '//may/o/a.md', 'là/hoặc b.md', 'ph/lap.png', './a.md', '~/a.md', '1 / 2 a.md', '(/home/x/a.md)', '/home/x/a.md.exe']) assert.deepEqual(see(true, s), [], s);
+});
+
+test('liên kết file:// và đường dẫn trần: trong chỗ cho phép thì mở được, ngoài thì không', async t => {
+  const s1 = scratchOf(scratch, 'c1'), note = put(home, 'có dấu cách.md', 'chào'), pic = put(s1, 'trong.png', PNG), far = put(out, 'ngoai-xa.png', PNG), far2 = put(out, 'ngoai-xa.md', 'x'), key = put(home, 'token.md', 'x');
+  put(s1, 'anh-file.html', `<p><img src="${pathToFileURL(pic).href}"><img src="${pic}"><img src="${pathToFileURL(far).href}"><img src="${far}"></p>`);
+  scenario({ c1: { entries: say(`[ghi chú](${pathToFileURL(note).href})\n::orca-visual{file="anh-file.html"}`, `Xem ${far2} rồi [xa](${pathToFileURL(far2).href}), khoá ở ${key}, mạng //may/o/a.md và /etc/a.txt.`) } });
+  const x = await boot(); t.after(x.close); const [a, b] = (await x.read()).entries;
+  assert.deepEqual(a.refs.map(r => r.name), ['anh-file.html', 'có dấu cách.md']);
+  assert.deepEqual(b.refs ?? [], []);
+  assert.equal((await x.ask(`/api/text?id=${a.refs[1].id}`)).json.text, 'chào');
+  assert.equal((await x.ask(`/api/page?id=${a.refs[0].id}`)).text.split('data:image/png;base64,').length - 1, 2); // hai cách viết của ảnh trong chỗ cho phép; hai ảnh ngoài thì không
 });
 
 test('thêm thư mục được xem bằng thu-muc-xem.json', async t => {
