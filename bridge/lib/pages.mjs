@@ -2,8 +2,9 @@
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
+import { characters } from './looks.mjs';
 
-export const BAN = 'v13', TEN = 'Văn phòng bot';
+export const BAN = 'v17', TEN = 'Văn phòng bot';
 /** Chữ đặt vào HTML, dùng được cả khi HTML nằm trong một chuỗi JS (sw.js). */
 const safe = s => String(s).replace(/[&<>"'`\\]/g, c => `&#${c.charCodeAt(0)};`);
 /** Tên văn phòng trong cấu hình thay cho tên chung ở index.html, pairing.html, sw.js. */
@@ -18,10 +19,11 @@ export function dressPage(game, source, name = TEN) {
   const files = [...html.matchAll(/(?:src|href)="\/?(assets\/[^"?]+\.(?:js|css))"/g)].map(m => m[1]);
   const mark = files.map(f => { try { const s = fs.statSync(path.join(game, f)); return `${f}:${s.size}:${s.mtimeMs}`; } catch { return f; } }).join('|');
   const style = read(path.join(game, 'assets/phone/watch.css')), script = read(path.join(game, 'assets/phone/watch.js'));
-  const stamp = crypto.createHash('sha256').update([BAN, name, source, style, script, mark].join('\n')).digest('hex').slice(0, 10);
+  const own = JSON.stringify(characters(game));                // thêm hay sửa hình riêng cũng là bản mới
+  const stamp = crypto.createHash('sha256').update([BAN, name, source, style, script, mark, own].join('\n')).digest('hex').slice(0, 10);
   // Dấu ?b= đổi khi bất cứ tệp nào đổi, nên máy đang giữ bản cũ không bao giờ trộn tệp cũ với trang mới
   html = html.replace(/((?:src|href)="\/?assets\/[^"?]+\.(?:js|css))"/g, `$1?b=${stamp}"`)
-    .replace('<html ', `<html data-ban="${BAN}" `)
+    .replace('<html ', () => `<html data-ban="${BAN}" `)
     .replace('<!--canh-kieu-->', () => (style ? `<style>${style}</style>` : ''))
     .replace('<!--canh-ma-->', () => (script ? `<script>${script}</script>` : ''));
   const csp = old => old.replace("script-src 'self'", `script-src 'self' ${sha(script)}`).replace("style-src 'self'", `style-src 'self' ${sha(style)}`);

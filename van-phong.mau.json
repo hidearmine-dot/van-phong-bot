@@ -1,7 +1,7 @@
 {
   "huongDan": [
     "TỆP MẪU. Chép tệp này vào thư mục du-lieu, đổi tên thành van-phong.json, rồi sửa theo văn phòng của bạn.",
-    "Không có tệp này thì trò chơi vẫn chạy: tự xếp bàn và hình cho các bot đang có trong Orca (tối đa 16 bàn).",
+    "Không có tệp này thì trò chơi vẫn chạy: tự xếp bàn và hình cho các bot đang có trong Orca (19 bàn, đông hơn thì đứng).",
     "Các dòng huongDan chỉ để đọc, máy bỏ qua. Sửa xong thì lưu lại rồi tải lại trang.",
     "Nếu trang báo tệp cấu hình hỏng: thường do thừa hoặc thiếu dấu phẩy hay dấu ngoặc kép."
   ],
@@ -19,13 +19,14 @@
       "Mỗi dòng là một bot. Chữ bên trái là tên bot trong Orca, viết có dấu hay không dấu đều được.",
       "Chỉ cần ghi bot nào muốn chỉnh, và chỉ ghi phần muốn chỉnh. Phần còn lại máy tự xếp.",
       "ten: tên hiện trong trò chơi. Bỏ đi thì dùng tên trong Orca.",
-      "phong: ky-thuat (4 bàn), nghien-cuu (4 bàn), truyen-thong (4 bàn), tu-van (2 bàn), giam-doc (1 bàn), hanh-chinh (1 bàn).",
-      "hinh: cu, tai-nghe, meo, robot, dai-bang, cao, tho, rong-xanh, ky-lan, gau, thu-ky, gau-meo.",
+      "phong: ky-thuat (4 bàn), nghien-cuu (4 bàn), truyen-thong (4 bàn), tu-van (4 bàn), giam-doc (1 bàn), hanh-chinh (2 bàn).",
+      "hinh: cu, tai-nghe, meo, robot, dai-bang, cao, tho, rong-xanh, ky-lan, gau, thu-ky, gau-meo, soc, canh-cut, vet, rua, hoặc tên một thư mục trong game/assets/nhan-vat (có sẵn tac-ke-hoa).",
       "mau: số từ 0 đến 359, xoay màu của hình. Không cần thì bỏ đi.",
-      "rieng: true nếu việc của bot này là chuyện riêng. Khi đó lời bạn dặn lúc nhận hàng không chép sang so-gu.md cho các bot khác đọc."
+      "rieng: true nếu việc của bot này là chuyện riêng. Khi đó lời bạn dặn lúc nhận hàng không chép sang so-gu.md cho các bot khác đọc, Họp quyết không tự gợi ý bot này, tổng kết thứ sáu không nêu tên việc.",
+      "hopChuyen: các chữ bot này rành, để Họp quyết gợi ý đúng người. Không cần thì bỏ đi."
     ],
     "Truong nhom": { "ten": "Trưởng nhóm", "phong": "ky-thuat", "hinh": "cu" },
-    "Tho code": { "ten": "Thợ code", "phong": "ky-thuat", "hinh": "tai-nghe" },
+    "Tho code": { "ten": "Thợ code", "phong": "ky-thuat", "hinh": "tai-nghe", "hopChuyen": ["trang web", "tính năng", "sửa lỗi"] },
     "Thu ky": { "ten": "Thư ký", "phong": "giam-doc", "hinh": "thu-ky" },
     "Don kho": { "hinh": "gau-meo", "mau": 190 }
   },

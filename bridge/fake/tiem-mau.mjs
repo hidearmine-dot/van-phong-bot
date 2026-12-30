@@ -6,9 +6,11 @@ export const BOTS = [
   ['Ke toan', 'Kế toán', 'tu-van', 'ky-lan'], ['Cham soc khach', 'Chăm khách', 'tu-van', 'gau'], ['Thu ky', 'Thư ký', 'giam-doc', 'thu-ky'], ['Don kho', 'Dọn kho', 'hanh-chinh', 'gau-meo'],
 ].map(([name, ten, phong, hinh]) => ({ name, slug: name.toLowerCase().replaceAll(' ', '-'), ten, phong, hinh }));
 
+/** Chuyện mỗi bot rành, để Họp quyết gợi ý người. */
+const TOPICS = { 'truong-nhom': ['kế hoạch', 'ưu tiên', 'dồn sức', 'dự án', 'giao diện'], 'ke-toan': ['tiền', 'giá', 'chi phí', 'dồn sức', 'dự án'], 'soi-loi': ['lỗi', 'kiểm', 'chất lượng', 'dồn sức'], 'do-thi-truong': ['đối thủ', 'món mới', 'thị trường'], 'dang-bai': ['bài đăng', 'video', 'quảng cáo'] };
 export const OFFICE = {
   congTy: { ten: 'Tiệm bánh Nắng', bien: 'TIỆM NẮNG' }, truongNhom: 'truong-nhom',
-  bot: Object.fromEntries(BOTS.map(({ slug, ten, phong, hinh }) => [slug, { ten, phong, hinh }])),
+  bot: Object.fromEntries(BOTS.map(({ slug, ten, phong, hinh }) => [slug, { ten, phong, hinh, ...(TOPICS[slug] ? { hopChuyen: TOPICS[slug] } : {}) }])),
 };
 
 // tuKhoa: cụm chữ trong tên việc ("^" = chỉ khi đứng đầu câu). Cụm dài được xét trước, nên "Tin Bếp" thuộc Bản tin chứ không thuộc Bếp.

@@ -65,7 +65,7 @@ window.Dialogue = (() => {
     const key=JSON.stringify([b.slug,k&&[k.title,k.task,k.open,k.state,mom],mine,now.chatId,H.stateOf(b),T.ago(b.since),run,c?.title,away.length,news.length,aimed&&now.aim,working,T.link.connected,asks.length,next?.id]);
     if(key!==headKey){
       headKey=key;plus.classList.toggle('on',isNew());const room=M.rooms.find(r=>r.id===M.deskBy[b.slug]?.room);
-      face.replaceChildren(H.pic(b));name.replaceChildren(el('b',null,b.name),el('span',null,...[(working&&!k&&['rest','wait','unknown'].includes(b.state)?'Đang làm':H.label(b))+(b.since&&b.state!=='rest'?' '+T.ago(b.since):''),run?', ':null,run?el('button','many',run+' việc đang chạy'):null,room?' · '+room.name:null].filter(Boolean)));
+      face.replaceChildren(H.pic(b));name.replaceChildren(el('b',null,b.name+(window.Receiving?.raised(b.id)?' ✦':'')),el('span',null,...[(working&&!k&&['rest','wait','unknown'].includes(b.state)?'Đang làm':H.label(b))+(b.since&&b.state!=='rest'?' '+T.ago(b.since):''),run?', ':null,run?el('button','many',run+' việc đang chạy'):null,room?' · '+room.name:null].filter(Boolean)));
       kinBar.hidden=!k;if(k)kinBar.replaceChildren(...[el('span',null,'Việc con của: ',el('b',null,mom??'chưa rõ chat mẹ')),mom?btn('',()=>go(k.parent),'◂ Về chat mẹ'):null].filter(Boolean));
       mark.replaceChildren(...[k?tree.brand(k.agent):null,el('span',null,k?k.title:now.old?'Đã đóng: '+now.old.title:c?.title??'Chat mới'),mine?el('b','go',mine+' đang chạy'):null,news.length?el('b','new',news.reduce((n,x)=>n+V.unreadChat(x.id),0)+' mới'):null,away.length?el('b','wait',away.length+' câu chờ'):null,el('i',null,'Đổi chat ▾')].filter(Boolean));mark.title=k?k.title+(k.task?'\n'+k.task:''):c?.title??'';
       aim.replaceChildren(...(k?!k.open&&mom?[el('span',null,'Việc con đã đóng, chỉ đọc được.'),btn('next',()=>go(k.parent),'Nhắn chat mẹ ▸')]:[]:aimed?[el('span',null,'Trả lời câu: ',el('b',null,aimed.question||aimed.title)),btn('',()=>{now.aim=null;render();ready();},'Nhắn thường')]:away.length?[btn('',()=>{const a=[...away].sort((x,y)=>!!x.old-!!y.old||(y.since??0)-(x.since??0))[0];turn(a.chatId,a);},'Còn '+away.length+' câu chờ ở chat khác ▸')]:next?[btn('next',()=>{const a=T.freshAsks(next)[0];open(next.slug,{chat:a.chatId,ask:a});},'Tiếp: '+next.name+' đang chờ sếp ▸')]:[]));
@@ -123,6 +123,8 @@ window.Dialogue = (() => {
     const ask=here(b).find(a=>T.askKey(b,a)===now.aim)??null;
     const files=A.take(now.chatId),rush=urgent===true&&V.working(b,now.chatId);text.value='';T.setDraft(draftKey(),'');now.aim=null;grow();deliver(b,now.chatId,body,ask,files,rush);ready();
   }
+  /** Tủ sách nghề giao việc: tin đầu tiên của chat mới đang mở, đi đúng đường của nút Gửi. */
+  function give(slug,body){if(now?.slug===slug&&isNew())deliver(bot(),now.chatId,body,null);}
   function answer(a,label){if(performance.now()<fresh||!T.link.connected)return;const b=bot();if(T.busy(b,a)||V.outbox(now.chatId).some(m=>m.ask&&T.askKey(b,m.ask)===T.askKey(b,a)))return;now.aim=null;deliver(b,now.chatId,label,a);ready();}
   async function deliver(b,chatId,body,ask,files=[],now2=false){
     const p=V.post({bot:b,chatId,text:body,ask,files,now:now2});render();page.bottom();const r=await p;
@@ -166,5 +168,5 @@ window.Dialogue = (() => {
     if(e.key.length===1&&!(e.key===' '&&document.activeElement?.closest('button,summary,a'))){ready();return 'type';}
     return e.key!=='Tab';
   }
-  return {open,close,key,fly,refresh(){if(now)render();},get slug(){return now?.slug??null;},get chatId(){return now?.chatId??null;}};
+  return {open,close,key,fly,give,refresh(){if(now)render();},get slug(){return now?.slug??null;},get chatId(){return now?.chatId??null;}};
 })();

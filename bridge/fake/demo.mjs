@@ -15,7 +15,7 @@ export function scenario(now = Date.now()) {
   const id = n => `demo-${String(n).padStart(2, '0')}`, dayOf = ms => { const d = new Date(now - ms); return [d.getFullYear(), d.getMonth() + 1, d.getDate()].map(x => String(x).padStart(2, '0')).join('-'); };
   const chat = (cid, title, ago, home, o = {}) => ({ id: cid, title, home: !!home, lastActivityAt: now - ago, lastAsked: '', lastSaid: 'Xong rồi sếp.', lastTurn: { state: 'settled', at: now - ago, outcome: 'success' }, ...o });
   const said = (me, ...bot) => ({ entries: [{ kind: 'message', role: 'user', text: me }, { kind: 'tool', name: 'Read', state: 'completed' }, { kind: 'tool', name: 'Edit', state: 'completed' }, ...bot.map(text => ({ kind: 'message', role: 'assistant', text }))], state: 'done' });
-  const s = { bots: [], agents: [], work: [], workOf: {}, chatsOf: {}, itemsOf: {}, transcripts: {}, unique: true, wait: { status: 'done', outcome: 'success' } };
+  const s = { bots: [], agents: [], work: [], workOf: {}, chatsOf: {}, itemsOf: {}, transcripts: {}, unique: true, launchMany: true, saysOf: {}, wait: { status: 'done', outcome: 'success' } };
   const talk = [
     ['Chia việc tuần này', 'Tuần này có **3 việc**:\n\n1. Bảng giá bánh Tết\n2. Trang đặt bánh trên điện thoại\n3. Chụp lại ảnh hộp quà'], ['Trang đặt bánh trên điện thoại', 'Nút **Đặt bánh** giờ nằm dưới cùng màn hình, bấm bằng ngón cái được.'],
     ['Kiểm trang đặt bánh', 'Đã thử 12 đơn, một đơn sai ngày giao. Đang tìm chỗ sai.'], ['Sao lưu ảnh sản phẩm', 'Đã sao lưu 214 ảnh. Ổ đĩa còn trống một nửa.'],
@@ -50,21 +50,30 @@ export function scenario(now = Date.now()) {
   return { s, numbers, mockup: { chat: id(21), name: 'trang-dat-banh.html', html: MOCKUP } };
 }
 
+/** Bot giả trả lời khi được hỏi riêng ở chat mới: họp quyết ba dòng, hộp thư một câu, còn lại là lời báo xem thử. */
+function reply(prompt) {
+  if (/^Chọn: …/m.test(prompt)) return /nói ngược/.test(prompt) ? 'Chọn: Để sang tháng sau\nVì sao: Tuần này bếp đang kín việc, thêm nữa thì việc nào cũng chậm.\nĐổi ý nếu: Có người rảnh trọn ba ngày.' : 'Chọn: Làm thử một tuần\nVì sao: Làm nhỏ thì biết ngay khách có thích không, sai cũng ít tốn.\nĐổi ý nếu: Sau một tuần không ai hỏi mua.';
+  const n = /^- #(\d+)/m.exec(prompt)?.[1]; if (n && /dưới 40 chữ/.test(prompt)) return `Việc #${n} hay bị hỏi lại nhiều lần, sếp chốt sớm một câu thì cả tuần sau nhẹ hẳn.`;
+  return DEMO_SAYS;
+}
+const DEMO_SAYS = 'Đây là **bản xem thử**, tin của sếp chưa đi đâu cả. Chạy `node start.mjs` khi đã có Orca để nói chuyện với bot thật.';
+
 /** Tin gửi trong bản xem thử: bot giả làm vài giây rồi trả lời, để thấy đủ một vòng. */
-function answer(dir, s, save) {
+function answer(dir, s, save, opened) {
   const log = path.join(dir, 'lenh.log'); let read = 0;
   const step = () => {
     let text = ''; try { text = fs.readFileSync(log, 'utf8'); } catch { return; }
     const lines = text.slice(read).split('\n'); read = text.length - lines.pop().length;
     for (const l of lines) {
       if (!l) continue; const { args } = JSON.parse(l), get = k => args.find(a => a.startsWith(k))?.slice(k.length);
+      if (args[0] === 'agent' && args[1] === 'launch') { setTimeout(() => { let l = []; try { l = fs.readFileSync(opened, 'utf8').trim().split('\n').map(x => JSON.parse(x)); } catch { /* chưa mở chat nào */ } for (const c of l) s.saysOf[c.id] ??= reply(c.prompt); save(); }, 4000 + 1500 * (read % 3)).unref(); continue; }
       if (args[0] !== 'agent' || args[1] !== 'send') continue;
       const cid = args[2].replace('orca_session_id:', ''), t = s.transcripts[cid], bot = BOTS.find(b => s.chatsOf[b.name].some(c => c.id === cid)); if (!t || !bot) continue;
       const chat = s.chatsOf[bot.name].find(c => c.id === cid), busy = { orcaSessionId: cid, kind: 'chat', state: 'working', workspace: bot.name, updatedAt: Date.now() };
       s.agents = [...s.agents.filter(a => a.orcaSessionId !== cid), busy]; s.itemsOf[bot.name] = s.itemsOf[bot.name].filter(i => i.chat.id !== cid);
       t.entries.push({ kind: 'message', role: 'user', text: get('--text=') ?? '' }, { kind: 'tool', name: 'Read', state: 'running' }); t.state = 'working'; save();
       setTimeout(() => {
-        t.entries.at(-1).state = 'completed'; t.entries.push({ kind: 'message', role: 'assistant', text: 'Đây là **bản xem thử**, tin của sếp chưa đi đâu cả. Chạy `node start.mjs` khi đã có Orca để nói chuyện với bot thật.' }); t.state = 'done';
+        t.entries.at(-1).state = 'completed'; t.entries.push({ kind: 'message', role: 'assistant', text: DEMO_SAYS }); t.state = 'done';
         s.agents = s.agents.filter(a => a !== busy); Object.assign(chat, { lastActivityAt: Date.now(), lastTurn: { state: 'settled', at: Date.now(), outcome: 'success' } }); save();
       }, 5000).unref();
     }
@@ -81,7 +90,9 @@ export async function prepare() {
   for (const [name, value] of [['van-phong.json', OFFICE], ['du-an.json', BOOK], ['so-du-an.json', numbers]]) fs.writeFileSync(path.join(data, name), JSON.stringify(value, null, 1));
   Object.assign(process.env, { CTY_DU_LIEU: data, APPDATA: dir, XDG_CONFIG_HOME: dir, PORT: process.env.PORT || '4620', BRIDGE_FAKE_FILE: file, BRIDGE_FAKE_LOG: path.join(dir, 'lenh.log'), BRIDGE_ORCA_BIN: here('./fake-orca.mjs'), BRIDGE_REPO_BIN: here('./fake-repo.mjs'), BRIDGE_TAILSCALE_BIN: here('./fake-tailscale.mjs'), FAKE_TAILSCALE_FILE: path.join(dir, 'khong-co.json') });
   delete process.env.DRY_RUN;
-  answer(dir, s, save);
+  answer(dir, s, save, file + '.mo');
+  // một bot mới vào làm sau nửa phút, để thấy cảnh đi từ cửa vào và biển "Mới"
+  setTimeout(() => { const name = 'Vẽ mẫu'; s.bots.push({ id: 'demo-bot-moi', name, agent: 'claude' }); s.chatsOf[name] = [{ ...s.chatsOf[BOTS[0].name][0], id: 'demo-moi', lastActivityAt: Date.now(), lastTurn: { state: 'settled', at: Date.now(), outcome: 'success' } }]; s.itemsOf[name] = []; s.workOf[name] = []; s.transcripts['demo-moi'] = { entries: [{ kind: 'message', role: 'assistant', text: 'Chào sếp, em mới vào làm.' }], state: 'done' }; save(); }, 30e3).unref();
   process.on('exit', () => { try { fs.rmSync(dir, { recursive: true, force: true }); } catch { /* còn tệp đang mở: hệ điều hành tự dọn thư mục tạm */ } });
   console.log('Bản xem thử: tiệm bánh bịa, không nối với Orca, không gửi gì cho ai.');
 }

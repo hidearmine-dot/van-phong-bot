@@ -10,20 +10,26 @@ window.GameScene = (() => {
   const lights=[...W.props.filter(p=>p.light).map(p=>({x:p.x+p.light[0],y:p.y+p.light[1]+10,r:p.light[2],a:.9})),{x:763,y:1090,r:90},{x:941,y:1090,r:90}];
   // tấm hình: mỗi hàng một nhân vật, mỗi cột một dáng theo thứ tự poses
   function sprite(sheet,row,state,x,y,h,squash=0,lean=0){
-    const mirror=state.startsWith('west'),i=Math.max(0,poses.indexOf(mirror?state.replace('west','east'):state)),bots=sheet===img.bots||sheet.dyed,cw=(sheet.naturalWidth??sheet.width)/(bots?18:15),t=(sheet.naturalHeight??sheet.height)/(bots&&!sheet.dyed?12:1),w=h*cw/t;
+    const mirror=state.startsWith('west'),i=Math.max(0,poses.indexOf(mirror?state.replace('west','east'):state)),one=sheet.single,bots=one||sheet===img.bots,cw=(sheet.naturalWidth??sheet.width)/(bots?18:15),t=(sheet.naturalHeight??sheet.height)/(bots&&!one?12:1),w=h*cw/t;
     ctx.save();ctx.translate(x,y);if(mirror)ctx.scale(-1,1);if(lean)ctx.rotate(lean);ctx.scale(1,1+squash);ctx.drawImage(sheet,i*cw,row*t,cw,t,-w/2,-h*.97,w,h);ctx.restore();
   }
-  /* Quá 12 bot thì có hình dùng lần hai: xoay màu một lần rồi giữ lại (cùng phép tính với hue-rotate của chân dung) */
-  const dyes=new Map();
-  function dyed(a){
-    const src=img.bots,old=dyes.get(a.slug);if(old?.src===src)return old;const w=src.naturalWidth,h=src.naturalHeight/12,c=document.createElement('canvas');c.width=w;c.height=h;c.dyed=true;c.src=src;dyes.set(a.slug,c);
-    const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(src,0,a.desk.look*h,w,h,0,0,w,h);
+  /* Quá 16 bot thì có hình dùng lần hai: xoay màu một lần rồi giữ lại (cùng phép tính với hue-rotate của chân dung) */
+  const tints=new Map();
+  function tint(key,src,row,rows,deg){
+    const old=tints.get(key);if(old?.src===src&&old.deg===deg)return old;const w=src.naturalWidth,h=src.naturalHeight/rows,c=document.createElement('canvas');c.width=w;c.height=h;c.single=true;c.src=src;c.deg=deg;tints.set(key,c);
+    const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(src,0,row*h,w,h,0,0,w,h);
     try{
-      const r=a.desk.hue*Math.PI/180,C=Math.cos(r),Z=Math.sin(r),d=g.getImageData(0,0,w,h),p=d.data;
+      const r=deg*Math.PI/180,C=Math.cos(r),Z=Math.sin(r),d=g.getImageData(0,0,w,h),p=d.data;
       for(let i=0;i<p.length;i+=4)if(p[i+3]){const R=p[i],G=p[i+1],B=p[i+2];p[i]=R*(.213+C*.787-Z*.213)+G*(.715-C*.715-Z*.715)+B*(.072-C*.072+Z*.928);p[i+1]=R*(.213-C*.213+Z*.143)+G*(.715+C*.285+Z*.14)+B*(.072-C*.072-Z*.283);p[i+2]=R*(.213-C*.213-Z*.787)+G*(.715-C*.715+Z*.715)+B*(.072+C*.928+Z*.072);}
       g.putImageData(d,0,0);
     }catch{}
     return c;
+  }
+  // tấm và hàng hình của một bot: hình tự thêm hay dự bị (một hàng), hoặc một hàng trong tấm chung. null = hình đang tải.
+  function skin(a){
+    const {art,hue,look}=a.desk,own=art&&img[art.img];if(art&&!own)return null;
+    if(own){own.single=true;return [hue!=null?tint(a.slug,own,0,1,hue):own,0];}
+    return hue!=null?[tint(a.slug,img.bots,look,12,hue),0]:[img.bots,look];
   }
   const shadow=(x,y,r=14)=>{ctx.fillStyle='rgba(64,38,24,.27)';ctx.beginPath();ctx.ellipse(x,y+1,r,r*.32,0,0,6.29);ctx.fill();};
   const SEATED=new Set(['type','sleep','sit-south','sit-north','type-north']);
@@ -35,12 +41,19 @@ window.GameScene = (() => {
     const seated=SEATED.has(state),y=p.y+(!seated||p.seat?0:a.desk.back?5:-8),busy=a.status==='work'&&!p.seat;
     const wob=seated?(state==='sleep'?Math.sin(t*2)*.016:busy?Math.sin(t*15+a.i)*.011:Math.sin(t*2.4+a.i)*.008):p.moving?0:Math.sin(t*2.6+a.i)*.013;
     if(ui.match&&!ui.match.has(a.slug))ctx.globalAlpha=.3;
-    if(!seated)shadow(p.x,p.y);sprite(a.desk.hue!=null?dyed(a):img.bots,a.desk.hue!=null?0:a.desk.look,state,p.x,y,66,wob+(a.rise>S.seconds()?.05:0));
+    if(!seated)shadow(p.x,p.y);const k=skin(a);if(k)sprite(...k,state,p.x,y,66,wob+(a.rise>S.seconds()?.05:0));
     if(a.status==='needs'&&!seated&&(p.heading!=='north'||!p.moving)){A.box(p.x+9,p.y-27,12,15,1.5,'#fffaf0',1.5);ctx.fillStyle='#b98f5e';ctx.fillRect(p.x+11.5,p.y-23,7,1.2);ctx.fillRect(p.x+11.5,p.y-19.6,7,1.2);ctx.fillRect(p.x+11.5,p.y-16.2,4.6,1.2);}
     if(S.carrying(a)&&p.heading!=='north')A.parcel(p.x,p.y-9,.95);
     ctx.globalAlpha=1;
   }
   const outline=(s,x,y,px,fill,w=4)=>{ctx.font=`700 ${px}px ${FAMILY}`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineJoin='round';ctx.lineWidth=w;ctx.strokeStyle='#3a2418';ctx.strokeText(s,x,y);ctx.fillStyle=fill;ctx.fillText(s,x,y);};
+  function plate(name,x,y,px,isNew){            // tên bot; người mới có thêm ô đỏ chữ Mới
+    if(isNew){
+      ctx.font=`700 ${px}px ${FAMILY}`;const w=ctx.measureText(name).width,pw=px*2.5,l=x-(w+pw+6)/2;A.use(ctx);A.box(l,y-px*.7,pw,px*1.4,5,'#d9432f',1.6);
+      ctx.font=`800 ${px*.9}px ${FAMILY}`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#fffaf0';ctx.fillText('Mới',l+pw/2,y+px*.05);x=l+pw+6+w/2;
+    }
+    outline(name,x,y,px,'#fff3d6');
+  }
   const wrapped=new Map();
   function lines(s,width,px){
     const key=s+'|'+(width|0)+'|'+px;if(wrapped.has(key))return wrapped.get(key);if(wrapped.size>200)wrapped.clear();
@@ -68,12 +81,12 @@ window.GameScene = (() => {
     {const v=boss.view(),p=C.screen(v.x,v.y),k=C.z;lion={l:p.x-17*k,r:p.x+17*k,t:p.y-66*k,b:p.y+(v.seated?-12*k:2)};}
     if(roof>.6)return;
     for(const k of [...people].sort((a,b)=>a.p.y-b.p.y)){
-      const {a,p}=k,seated=!p.moving&&a.cell===a.home&&a.wanted==='desk',s=C.screen(p.x,p.y-(seated?a.desk.back?57:66:63)),b=T.bySlug(a.slug);
+      const {a,p}=k,seated=!p.moving&&a.cell===a.home&&a.wanted==='desk'&&a.desk.stand==null,s=C.screen(p.x,p.y-(seated?a.desk.back?57:66:63)),b=T.bySlug(a.slug);
       if(s.x<-80||s.x>C.cw+80||s.y<-40||s.y>C.ch+80||!b)continue;
       if(ui.match&&!ui.match.has(a.slug))continue;
       const post=S.postOf(a);if(post&&document.body.classList.contains('at-stand'))continue;
-      const named=ui.alt||ui.hover===a.slug||ui.near===a.slug||ui.match?.has(a.slug)||a.status==='needs';let y=s.y;
-      if(named&&ui.talk!==a.slug){outline(b.name,s.x,y-7,Math.max(13,Math.min(17,8.6*C.z)),'#fff3d6');y-=17;}
+      const nw=window.Newcomers.fresh(b),named=nw||ui.alt||ui.hover===a.slug||ui.near===a.slug||ui.match?.has(a.slug)||a.status==='needs';let y=s.y;
+      if(named&&ui.talk!==a.slug){plate(b.name+(window.Receiving?.raised(b.id)?' ✦':''),s.x,y-7,Math.max(13,Math.min(17,8.6*C.z)),nw);y-=17;}
       if(ui.talk===a.slug)continue;
       if(!T.link.connected){badge(s.x,y,'?','#8d8780');continue;}
       if(b.state==='ask'&&(a.wanted==='director'||a.role==='director'&&seated)&&!p.moving){const list=T.freshAsks(b),q=list[0]??b.asks[0],row2=!seated&&p.y>300,n=list.length;if(row2)badge(s.x,y,n>1?n+'!':'!','#d9432f');else bubble(a,s.x,y,q?.question||q?.title||b.task||'Cần gặp sếp',n,t);}
@@ -115,7 +128,7 @@ window.GameScene = (() => {
     const dust=k=>{for(const b of F.bits)if(b.k===k){const q=b.t/b.life;ctx.globalAlpha=(1-q)*(k==='dust'?.75:1);if(k==='dust'){ctx.fillStyle=`rgb(${b.c})`;ctx.beginPath();ctx.arc(b.x,b.y,b.r*(1+q),0,6.29);ctx.fill();}else{ctx.fillStyle=b.c;ctx.strokeStyle='#4a2e1f';ctx.lineWidth=.8;ctx.beginPath();ctx.ellipse(b.x,b.y,b.r*1.4,b.r*.8,b.a+b.t*3,0,6.29);ctx.fill();ctx.stroke();}ctx.globalAlpha=1;}};
     let q=[];at(behind,q);fences(y=>y<896,q);
     if(roof<1){
-      A.floor(p,t);L.shafts(ctx,p);A.walls();A.tv(M.screen,t);dust('dust');if(mark&&boss.mark.y<896)mark();
+      A.floor(p,t);L.shafts(ctx,p);A.walls();A.tv(M.screen,t);window.SkillShelf.sign(A);dust('dust');if(mark&&boss.mark.y<896)mark();
       const crowd=[...people.map(k=>k.p),boss];
       for(const f of M.furniture)if(seen(f.x,f.y,f.h))q.push({y:f.y,f:()=>A.furniture(f,t)});
       if(T.link.connected&&T.oldAsks().length)q.push({y:193.2,f:()=>A.pile(M.pile,T.oldAsks().length)});
@@ -139,7 +152,7 @@ window.GameScene = (() => {
     if(out){if(mark&&boss.mark.y>=896&&roof<1)mark();q.push({y:boss.y+1.5,f:me});}
     q.sort((a,b)=>a.y-b.y).forEach(k=>k.f());dust('leaf');
     {const f=W.props.find(o=>o.water);if(f&&seen(f.x,f.y,100)){ctx.fillStyle='rgba(225,248,255,.95)';for(let i=0;i<6;i++){const k=(t*.9+i/6)%1,s=i%2?1:-1;ctx.globalAlpha=1-k*.6;ctx.beginPath();ctx.ellipse(f.x+s*(6+k*28),f.y-78+k*k*44,1.6,2.6,0,0,6.29);ctx.fill();}ctx.globalAlpha=1;}}
-    L.paint(ctx,C,p,roof,busy,[...working.map(k=>M.deskBy[k.a.slug]),...Y.lamps().map(q=>({x:q.x-8,y:q.y+46}))],F.clouds,[...lights,...F.cars.map(c=>({x:c.x+c.dir*110,y:c.y-14,r:90}))]);
+    L.paint(ctx,C,p,roof,busy,[...working.map(k=>M.deskBy[k.a.slug]).filter(d=>d.stand==null),...Y.lamps().map(q=>({x:q.x-8,y:q.y+46}))],F.clouds,[...lights,...F.cars.map(c=>({x:c.x+c.dir*110,y:c.y-14,r:90}))]);
     letters();labels(people,t);
     spots=people;return p;
   }
@@ -151,12 +164,13 @@ window.GameScene = (() => {
     if(Math.abs(w.x-M.screen.x)<M.screen.w/2&&Math.abs(w.y-M.screen.y)<M.screen.h/2)return {meet:true};
     if(Math.abs(w.x-M.dock.x)<56&&w.y<676&&w.y>600)return {goods:true};
     if(T.oldAsks().length&&Math.abs(w.x-M.pile.x)<24&&w.y<M.pile.y+6&&w.y>M.pile.y-40)return {pile:true};
+    if(window.SkillShelf.hit(w))return {skills:true};
     if(w.x>104&&w.x<290&&w.y>84&&w.y<190)return {desk:true};
     if(Math.abs(w.x-M.board.x)<36&&w.y<M.board.y&&w.y>M.board.y-M.board.h)return {board:true};
     return null;
   }
   /* cho Phòng sản phẩm: mặt bot để làm thẻ hình, và bot ngồi vẽ vào khung hình khác */
-  function bust(a){const g=a.row!=null,sheet=g?guest(a):img.bots,cw=(sheet.naturalWidth??sheet.width)/18,ch=(sheet.naturalHeight??sheet.height)/(g?1:12),row=g?0:a.i;return {sheet,sx:cw*.06,sy:row*ch+ch*.04,sw:cw*.88,sh:ch*.8};}
-  function seated(x,a,px,py){const keep=ctx;ctx=x;try{sprite(a.row!=null?guest(a):img.bots,a.row!=null?0:a.i,'sit-south',px,py,66);}finally{ctx=keep;}}
+  function bust(a){const k=skin(a);if(!k)return null;const [sheet,row]=k,cw=(sheet.naturalWidth??sheet.width)/18,ch=(sheet.naturalHeight??sheet.height)/(sheet.single?1:12);return {sheet,sx:cw*.06,sy:row*ch+ch*.04,sw:cw*.88,sh:ch*.8};}
+  function seated(x,a,px,py){const keep=ctx;ctx=x;try{const k=skin(a);if(k)sprite(...k,'sit-south',px,py,66);}finally{ctx=keep;}}
   return {canvas,draw,pick,ui,bust,seated,get ctx(){return ctx;},get signs(){return {bubbles,lion};},get roof(){return roof;},set roof(v){roof=v;}};
 })();

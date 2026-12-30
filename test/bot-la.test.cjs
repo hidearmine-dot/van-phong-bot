@@ -4,7 +4,7 @@ const NAMES=['Zorblax','Ông Kẹ 7','mr. 猫','🦊 Fox','QUẢN GIA','a','Bot 
 (async()=>{
 const old={names:NAMES,office:null,book:null};let f,w,ph,b,p,errors;
 if(tel){w=await PH.world(x=>{f=x;},old);ph=await PH.phone(w);await PH.enter(w,ph,n);({b,p,errors}=ph);}else{f=await make(old);({b,p,errors}=await L.start(f.url,1366,768,{seen:true}));}
-const seats=()=>p.evaluate(()=>OfficeSimulator.actors.map(a=>[a.slug,a.desk.x+','+a.desk.y,a.desk.look+'/'+a.desk.hue]).sort());
+const seats=()=>p.evaluate(()=>OfficeSimulator.actors.map(a=>[a.slug,a.desk.x+','+a.desk.y,(a.desk.art?.dir??a.desk.look)+'/'+a.desk.hue]).sort());
 ck('đủ bot, ai cũng có bàn riêng',await until(async()=>(await seats()).length===n&&await p.evaluate(n=>document.querySelectorAll('.face').length===n,n),15000),JSON.stringify(await seats()));
 const at=await seats();ck('không ai trùng bàn, không ai trùng hình và màu',new Set(at.map(x=>x[1])).size===n&&new Set(at.map(x=>x[2])).size===n,JSON.stringify(at));
 ck('tên hiện đúng như trong Orca, không thành mã',await p.evaluate(names=>{const all=OfficeSimulator.actors.map(a=>a.slug);return all.length===names.length&&!document.querySelector('.face b b,.name b b');},NAMES));

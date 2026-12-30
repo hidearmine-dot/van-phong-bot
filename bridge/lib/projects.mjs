@@ -144,7 +144,7 @@ export function healthOf(p, { things, news, src, bots, now = Date.now() }) {
     dangLam: doing.slice(0, 6).map(t => ({ text: cut(t.title), bot: name(t.botId), target: chat(t) })) };
 }
 
-const stuckText = (s, now) => s.kind === 'pr' ? `bản sửa "${cut(s.text, 60)}" nằm chờ ${span(now - s.since)}, ${s.who ? s.who + ' đang giữ' : 'chưa ai nhận'}.`
+export const stuckText = (s, now) => s.kind === 'pr' ? `bản sửa "${cut(s.text, 60)}" nằm chờ ${span(now - s.since)}, ${s.who ? s.who + ' đang giữ' : 'chưa ai nhận'}.`
   : s.kind === 'ask' ? `"${cut(s.text, 70)}" chờ sếp trả lời ${span(now - s.since)}.` : s.kind === 'err' ? `"${cut(s.text, 70)}" bị lỗi, ${s.who ?? 'bot'} phải làm lại.` : `"${cut(s.text, 70)}" đứng yên ${span(now - s.since)}, ${s.who ?? 'chưa ai'} đang giữ.`;
 
 /** Việc giao được từ một chỗ vướng hoặc một bước tiếp. mode 'mo': sếp phải tự trả lời, không gửi thay. Tin không bao giờ kèm số kết quả. */
@@ -162,7 +162,7 @@ export function taskOf(p, x, now = Date.now()) {
 
 /** Ba dòng họp sáng và tối đa 3 lựa chọn. Mỗi dòng: dự án trọng tâm trước, rồi việc gấp, rồi chờ lâu. */
 export function meetingOf(list, now = Date.now()) {
-  const d = new Date(now), from = new Date(d.getFullYear(), d.getMonth(), d.getDate() - 1, 18).getTime(), lead = p => (p.trongTam ? 0 : 1);
+  const d = new Date(now), from = new Date(d.getFullYear(), d.getMonth(), d.getDate() - 1, 18).getTime(), lead = p => (p.don ? 0 : p.trongTam ? 1 : 2); // don: dự án sếp chọn dồn sức hôm thứ sáu
   const night = list.flatMap(p => p.hang.filter(s => s.at >= from).map(s => ({ p, s }))).sort((a, b) => lead(a.p) - lead(b.p) || b.s.live - a.s.live || b.s.at - a.s.at);
   const blind = list.filter(p => p.la.loi).map(p => p.ten);
   const lines = [night.length ? { id: 'dem', duAn: night[0].p.id, text: `${night[0].p.ten}: ${night[0].s.text}${night[0].s.live ? ', đã lên web' : night[0].s.id.startsWith('pr:') ? ', đã gộp mã' : ''}.${night.length > 1 ? ` Và ${night.length - 1} thứ khác.` : ''}`, target: night[0].s.target }

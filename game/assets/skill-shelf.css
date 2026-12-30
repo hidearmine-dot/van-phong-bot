@@ -1,0 +1,27 @@
+/* Tủ sách nghề: kệ gỗ bên trái, tờ giới thiệu cuốn sách bên phải. Điện thoại dọc thì xếp chồng. */
+.tsach{width:min(940px,calc(100vw - 110px));max-height:92vh;display:flex;border:5px solid #3a2418;border-radius:14px;background:linear-gradient(180deg,#a5683c,#8a5230)}
+.ts-in{display:grid;grid-template-columns:1.05fr 1fr;grid-template-rows:minmax(0,1fr);width:100%;min-height:0}.ts-in.solo{grid-template-columns:1fr}
+.ts-tu{min-height:0;overflow-y:auto;padding:14px 16px 6px}.ts-tu h2{margin:0 0 10px;color:#fff6df;font-size:22px;text-shadow:0 2px 0 #3a2418}
+.ts-note{margin:0 0 10px;color:#ffe9c4;font-size:15px}.ts-warn{margin:0 0 10px;padding:8px 11px;font-size:15px;line-height:1.35;color:#8f1f12;background:#fff6df;border:3px solid #3a2418;border-radius:9px;overflow-wrap:anywhere}
+.ts-ke{position:relative;display:flex;align-items:flex-end;min-height:78px;margin-bottom:10px;padding:12px 10px 0 94px;background:#4f2d1b;border:3px solid #3a2418;border-bottom:11px solid #b9773f;border-radius:6px}
+.ts-bien{position:absolute;left:7px;top:50%;transform:translateY(-50%);width:78px;padding:4px 5px;text-align:center;font-weight:700;font-size:13px;line-height:1.2;color:#3a2418;background:#fff6df;border:2px solid #3a2418;border-radius:7px}
+.ts-sach{display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px 9px;width:100%;min-width:0}
+.ts-sach button{flex:1 1 100px;max-width:136px;min-width:0;min-height:64px;padding:8px 7px 8px 16px;text-align:left;font-size:14px;font-weight:700;line-height:1.25;color:#fff;background:linear-gradient(90deg,#0003 0 9px,transparent 9px),var(--c);border:2px solid #2a170e!important;border-bottom:0!important;border-radius:4px 7px 0 0;transition:transform .15s;overflow-wrap:break-word}
+.ts-sach button.on{transform:translateY(-7px);outline:3px solid #ffc928}
+.ts-the{min-height:0;overflow-y:auto;margin:14px 14px 14px 0;padding:14px 16px;color:#3a2418;background:#fff6df;border:4px solid #5a3522;border-radius:12px}.ts-the[hidden]{display:none}
+.ts-tags{display:flex;flex-wrap:wrap;gap:6px}.ts-tag{padding:3px 9px;font-size:13px;font-weight:700;color:#fff;border-radius:6px}.ts-tag.ok{background:#3b8a45}.ts-tag.chua{color:#6b4a2a;background:#efe0bd}
+.ts-the h3{margin:10px 0 8px;font-size:22px;line-height:1.2;overflow-wrap:anywhere}.ts-the p{margin:0 0 8px;font-size:15px;font-weight:400;line-height:1.45;overflow-wrap:anywhere}.ts-the p b{font-weight:700}.ts-the hr{margin:12px 0;border:0;border-top:2px dashed #dcc394}
+.ts-who{display:flex;flex-wrap:wrap;gap:8px}.ts-bot,.ts-other{display:flex;align-items:center;gap:5px;min-height:40px;padding:3px 10px 3px 4px;font-size:14px;font-weight:700;background:#fffdf5;border:2px solid #cfae78!important;border-radius:9px}.ts-other{padding:3px 10px}
+.ts-bot :is(img,em){width:32px;height:32px;display:grid;place-items:center;font-style:normal}.ts-bot.on{background:#e6f3df;border-color:#3b8a45!important;box-shadow:0 0 0 1px #3b8a45}
+.ts-all{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:7px;width:100%}.ts-all .ts-bot{min-width:0;text-align:left}
+.ts-the textarea{display:block;width:100%;min-height:64px;margin:11px 0 6px;padding:10px 11px;resize:vertical;font-size:16px;color:#3a2418;background:#fff;border:2px solid #cfae78;border-radius:9px;user-select:text}.ts-the textarea[readonly]{background:#f1e6cc}
+.ts-the summary{min-height:36px;padding:8px 0;cursor:pointer;font-size:14.5px;font-weight:700;color:#8a4f22}
+.ts-the blockquote{margin:0 0 8px;padding:9px 11px;max-height:24vh;overflow-y:auto;white-space:pre-wrap;overflow-wrap:anywhere;font-size:14.5px;line-height:1.4;background:#fffdf5;border:2px solid #cfae78;border-radius:8px;user-select:text}
+.ts-go,.ts-undo,.ts-again{display:block;width:100%;min-height:46px;margin-top:4px;font-size:17px;font-weight:700;color:#fff;background:#3b8a45;border:2px solid #22542a!important;border-radius:9px}.ts-go:disabled{opacity:.45}.ts-undo{color:#3a2418;background:#f9c100;border-color:#3a2418!important}.ts-again{width:auto;padding:0 18px}
+.ts-fault{margin:6px 0!important;font-weight:700;color:#a32514}
+.ts-doc-box{margin-top:6px;border-top:2px dashed #dcc394}.ts-doc{font-size:15px;line-height:1.45;overflow-wrap:anywhere;user-select:text}.ts-doc :is(h1,h2,h3,h4){margin:10px 0 6px;font-size:17px;line-height:1.25}.ts-doc :is(ul,ol){margin:0 0 8px;padding-left:22px}.ts-doc pre{overflow-x:auto;padding:8px;background:#fffdf5;border:1px solid #cfae78;border-radius:6px}.ts-doc table{display:block;overflow-x:auto;border-collapse:collapse}.ts-doc :is(td,th){padding:3px 7px;border:1px solid #cfae78;text-align:left}
+
+.phone .tsach{width:calc(100% - 8px);max-height:calc(var(--vvh,100dvh) - var(--top) - var(--bottom) - 76px)}
+.phone .ts-in{display:block;min-height:0;overflow-y:auto;border-radius:9px}.phone .ts-tu,.phone .ts-the{overflow:visible}.phone .ts-tu{padding:12px 10px 2px}.phone .ts-the{margin:0 10px 10px;padding:13px 12px}.phone .ts-tu h2{padding-right:34px}
+.phone .ts-bot,.phone .ts-other{min-height:46px}.phone .ts-the textarea{font-size:17px}.phone .ts-the summary{min-height:44px;padding:12px 0}.phone .ts-go,.phone .ts-undo,.phone .ts-again{min-height:48px}.phone .ts-all{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(orientation:landscape){.phone .tsach{width:100%;max-height:calc(var(--vvh,100dvh) - var(--top) - var(--bottom) - 34px)}.phone .ts-in{display:grid;overflow:hidden}.phone .ts-tu,.phone .ts-the{overflow-y:auto}.phone .ts-the{margin:8px 8px 8px 0}.phone .ts-tu h2{font-size:18px;margin-bottom:6px}}

@@ -19,7 +19,10 @@ import { createOffice } from './lib/office.mjs';
 import { createProjectApi } from './lib/project-api.mjs';
 import { createChatFacts } from './lib/chat-facts.mjs';
 import { createReception } from './lib/reception.mjs';
+import { createCouncilApi } from './lib/council-api.mjs';
+import { createWeekApi } from './lib/week-api.mjs';
 import { createFind } from './lib/find.mjs';
+import { createShelf } from './lib/skill-shelf.mjs';
 import { createApi } from './lib/api.mjs';
 import { createDevices } from './lib/phone-devices.mjs';
 import { createPhoneLog } from './lib/phone-log.mjs';
@@ -49,12 +52,14 @@ export async function startServer({
   const logs = createSessionLogs(sessionLogs);
   const chats = createChats({ collector, actions, media, seen, logs });
   const held = createHeld({ actions, chats, collector, media, file: path.join(mediaDir, 'hang-giu.json'), dryRun, every: heldEvery, blind: heldBlind });
-  const office = createOffice({ dir: mediaDir });
-  const projectApi = createProjectApi({ collector, dir: mediaDir, listed: office.projects, ...(newsOf ? { newsOf } : {}) });
+  const office = createOffice({ dir: mediaDir, game: path.resolve(gameDir) });
+  const projectApi = createProjectApi({ collector, dir: mediaDir, listed: office.projects, focus: () => week.focus(), ...(newsOf ? { newsOf } : {}) });
   // sổ phiên riêng cho việc đọc nền, để không đẩy chat sếp đang mở ra khỏi bộ nhớ
   const facts = createChatFacts({ collector, seen, media, logs: createSessionLogs(sessionLogs) });
   const reception = createReception({ collector, facts, held, dir: mediaDir, listed: office.projects, isPrivate: office.isPrivate });
-  const handle = createApi({ office, held, projectApi, reception, collector, chats, actions, media, seen, logs, find: createFind({ collector }) });
+  const council = createCouncilApi({ collector, held, chats, dir: mediaDir, listed: office.projects, isPrivate: office.isPrivate, topicsOf: office.topicsOf });
+  const week = createWeekApi({ collector, held, chats, projectApi, taste: reception.taste, dir: mediaDir, isPrivate: office.isPrivate });
+  const handle = createApi({ office, held, projectApi, reception, council, week, collector, chats, actions, media, seen, logs, find: createFind({ collector }), shelf: createShelf({ dir: mediaDir }) });
   const game = path.resolve(gameDir);
   const phone = createPhoneGate({ devices: createDevices({ file: phoneFile }), handle, game, name: office.name, log: createPhoneLog({ file: path.join(mediaDir, 'loi-dien-thoai.txt') }) });
   // Cookie không phân biệt cổng: chương trình khác trên 127.0.0.1 cũng nhận được. Nên cookie chỉ giữ mã xem tệp, cho <img>, <video>, <iframe>; API khác phải có mã thật.
@@ -82,7 +87,7 @@ export async function startServer({
         return serveFile(req, res, game, url.pathname, { name: office.name() });
       }
       if (!authorised(req, url)) return no(401, 'Sai mã. Mở lại bằng địa chỉ trong cửa sổ lệnh.');
-      if (await handle(req, res, url, { posts: ['/api/send', '/api/hang', '/api/open', '/api/upload', '/api/unattach', '/api/du-an', '/api/nhan-hang'] })) return;
+      if (await handle(req, res, url, { posts: ['/api/send', '/api/hang', '/api/open', '/api/upload', '/api/unattach', '/api/du-an', '/api/nhan-hang', '/api/hop-quyet', '/api/tuan'] })) return;
       if (url.pathname === '/api/phone' && req.method === 'GET') return json(req, res, 200, await phone.status());
       if (url.pathname === '/api/phone' && req.method === 'POST') {
         if (!origin) return no(403, 'Thiếu Origin');

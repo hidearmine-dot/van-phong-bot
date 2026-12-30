@@ -71,7 +71,7 @@ window.BuildingArt = (() => {
     for(const x of [e.x-e.half,e.x+e.half])box(x-5,868,10,30,2,'#b87d49',2);
   }
   function desk(d,on,t,p){
-    ctx.drawImage(d.back?img['desk-rear']:img.desk,d.x-57,d.y-83,114,86);prop(d.prop,d.x-38,d.y-43,23);
+    ctx.drawImage(d.back?img['desk-rear']:img.desk,d.x-57,d.y-83,114,86);if(typeof d.prop!=='string')prop(d.prop,d.x-38,d.y-43,23);else if(img[d.prop])ctx.drawImage(img[d.prop],d.x-49.5,d.y-66,23,23);
     if(d.back){if(on)code(d,t);return;}
     if(on){ctx.globalAlpha=.32+.12*Math.sin(t*3+d.x);ctx.strokeStyle='#a9f0ff';ctx.lineWidth=2.2;ctx.beginPath();ctx.moveTo(d.x+4,d.y-70);ctx.lineTo(d.x+46,d.y-70);ctx.stroke();ctx.globalAlpha=1;}
   }

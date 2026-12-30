@@ -5,6 +5,7 @@ import { NONE } from './projects.mjs';
 import { boxOf, goodsOf } from './goods.mjs';
 import { HUSH, KINDS, needsOf, redosOf } from './needs.mjs';
 import { createProjectBook } from './project-book.mjs';
+import { keyOf, promotions, scope, streak, withdraw } from './promotion.mjs';
 import { createTasteBook } from './taste-book.mjs';
 
 const SAY = { dung: 'Dùng được', roi: 'Rối mắt', sai: 'Sai ý' };
@@ -13,7 +14,10 @@ export function createReception({ collector, facts, held, dir, listed, isPrivate
   const projects = createProjectBook({ dir, listed });
   const titles = () => new Map(projects.read().projects.map(p => [p.id, p.ten]));
   const secrets = () => Object.values(projects.numbers().map).flatMap(s => [...(s?.diem ?? []), ...(s?.phu ?? []), ...(s?.chuoi ?? [])].map(x => x?.giaTri));
-  const taste = createTasteBook({ dir, nameOf: id => titles().get(id) ?? id, secrets });
+  const gone = id => { const { bots } = collector.facts(); return bots.length > 0 && !bots.some(b => b.id === id); }; // danh sách trống là chưa đọc được
+  const taste = createTasteBook({ dir, nameOf: id => titles().get(id) ?? id, secrets, gone });
+  const botName = id => collector.facts().bots.find(b => b.id === id)?.name ?? null, projectName = id => titles().get(id) ?? null;
+  const raises = book => { const r = promotions(book, { nameOf: botName, projectOf: projectName }); return { ...r, co: r.co.map(t => ({ ...t, mat: gone(t.botId) })) }; };
   let open = [];         // khoá các món đang chờ, theo lần ghép gần nhất
   let known = new Map(); // key -> món, để lúc ghi sổ không phải tin chữ của trang
 
@@ -21,6 +25,7 @@ export function createReception({ collector, facts, held, dir, listed, isPrivate
     const state = await collector.getState();
     if (!state.ok) return { ok: false, error: state.error };
     facts.run();
+    taste.refresh(); // bot vừa bị xoá thì quyền của nó rời khỏi so-gu.md, để bot trùng tên sau này không làm theo
     const book = taste.read(), { projects: list, given } = projects.read(), { bots } = collector.facts(), names = titles(), now = Date.now();
     const running = new Set(state.bots.flatMap(b => b.chats.filter(c => c.running).map(c => c.id))), asking = new Set(state.bots.flatMap(b => b.asks.map(a => a.chatId)));
     const goods = goodsOf({ bots: bots.map(b => ({ ...b, chats: (b.chats ?? []).map(c => ({ ...c, running: running.has(c.id) })) })), facts: facts.chats, projects: list, given: Object.fromEntries(Object.entries(given)), held: held.snapshot().giu, asking, now });
@@ -35,13 +40,13 @@ export function createReception({ collector, facts, held, dir, listed, isPrivate
       ...(n.loai === 'met' ? { viec: (bots.find(b => b.id === n.botId)?.items ?? []).filter(i => i.chat?.id === n.chatId).slice(0, 6).map(i => `#${i.number} ${i.title}`) } : {}),
     }));
     return { ok: true, mon: box.mon.map(view), con: box.con, sau: box.sau.slice(0, 10).map(view), daNhan: Object.keys(book.hang).filter(k => book.hang[k].y !== 'sau').slice(-60), nhu: needs, tat: book.tat.filter(k => KINDS.includes(k)),
-      soGu: book.gu.length, duong: book.gu.some(g => !g.rieng) ? taste.page.replaceAll('\\', '/') : null, loi: book.error, dangDoc: facts.busy };
+      soGu: book.gu.length, duong: book.gu.some(g => !g.rieng) ? taste.page.replaceAll('\\', '/') : null, thang: raises(book), loi: book.error, dangDoc: facts.busy };
   }
   let flight = null;
   async function read(q = {}) {
     if (q.gu !== undefined) {
-      const { gu, error } = taste.read(), names = titles();
-      return { ok: true, loi: error, gu: gu.toReversed().slice(0, 300).map(g => ({ id: g.id, luc: g.luc, mon: g.mon, duAn: names.get(g.duAn) ?? null, loai: g.loai, duoc: g.duoc, cau: g.cau, rieng: !!g.rieng })) };
+      const book = taste.read(), { gu, error } = book, names = titles();
+      return { ok: true, loi: error, thang: raises(book), gu: gu.toReversed().slice(0, 300).map(g => ({ id: g.id, luc: g.luc, mon: g.mon, duAn: names.get(g.duAn) ?? null, loai: g.loai, duoc: g.duoc, cau: g.cau, rieng: !!g.rieng })) };
     }
     const r = await (flight ??= build().finally(() => { flight = null; }));
     if (!r.ok) return r;
@@ -49,7 +54,7 @@ export function createReception({ collector, facts, held, dir, listed, isPrivate
     return q.rev === rev ? { ok: true, same: true, rev } : { ...r, rev };
   }
 
-  /** nhan: nhận một món (y: dung | roi | sai | them | sau). cat: để sau cả phần còn lại. xoa: bỏ một dòng gu. tat: bật tắt một loại nhu cầu. ke: thôi báo 7 ngày. go: sếp đã gỡ. */
+  /** nhan: nhận một món (y: dung | roi | sai | them | sau). cat: để sau cả phần còn lại. xoa: bỏ một dòng gu. tat: bật tắt một loại nhu cầu. ke: thôi báo 7 ngày. go: sếp đã gỡ. thang: cho tự quyết (y: duoc) hay chưa. rut: rút lại. */
   async function write(body = {}) {
     const no = error => ({ ok: false, error }), now = Date.now();
     const done = r => { flight = null; return r.ok ? read() : r; };
@@ -59,12 +64,23 @@ export function createReception({ collector, facts, held, dir, listed, isPrivate
       if (y !== 'sau' && y !== 'them' && !Object.hasOwn(SAY, y)) return no('Không rõ sếp chọn gì');
       const cau = y === 'them' ? String(body.cau ?? '').trim() : SAY[y];
       if (y === 'them' && !cau) return no('Chưa có chữ');
-      return done(taste.change(raw => {
+      let rut = false;
+      const r = await done(taste.change(raw => {
         const old = raw.hang[good.key];
         if (old && old.y !== 'sau') return; // bấm trùng, hoặc máy kia vừa nhận: giữ lần đầu
         raw.hang[good.key] = { y, luc: now };
         if (y !== 'sau') taste.note(raw, { good, rieng: isPrivate(collector.facts().bots.find(b => b.id === good.botId)), duoc: y === 'dung', cau, luc: now });
+        if (y !== 'sau' && y !== 'dung') rut = withdraw(raw, good.botId, good.duAn, now);
       }));
+      return rut ? { ...r, rut: { ten: botName(good.botId), noi: projectName(good.duAn) } } : r;
+    }
+    if (body.do === 'thang' || body.do === 'rut') {
+      const { botId, duAn } = body, k = keyOf(botId, duAn), ten = botName(botId), noi = projectName(duAn);
+      if (body.do === 'rut' && taste.read().thang[k]) return done(taste.change(raw => { withdraw(raw, botId, duAn, now, 'rut'); })); // bot hay dự án không còn thì vẫn rút được
+      if (!ten || !noi) return no('Không có bot hoặc dự án này');
+      const l = streak(taste.read(), botId, duAn);
+      if (!l) return no('Chưa đủ 10 lần liền dùng được');
+      return done(taste.change(raw => { if (raw.thang[k]?.tt === 'duoc') return; raw.thang[k] = body.y === 'duoc' ? { tt: 'duoc', luc: now, cau: scope(ten, noi, l) } : { tt: 'thoi', luc: now }; }));
     }
     if (body.do === 'cat') { const keys = open; return done(taste.change(raw => { for (const k of keys) raw.hang[k] ??= { y: 'sau', luc: now }; })); }
     if (body.do === 'xoa') { if (!taste.read().gu.some(g => g.id === body.id)) return no('Dòng này không còn trong sổ'); return done(taste.change(raw => { raw.gu = raw.gu.filter(g => g.id !== body.id); })); }
@@ -78,5 +94,5 @@ export function createReception({ collector, facts, held, dir, listed, isPrivate
     }
     return no('Không có lệnh này');
   }
-  return { read, write };
+  return { read, write, taste };
 }

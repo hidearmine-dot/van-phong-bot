@@ -11,17 +11,23 @@ window.OfficeSimulator = (() => {
     const home=N.snap(d.seat.x,d.seat.y);
     return {i,bot,slug:d.g,desk:d,off:{x:0,y:0},home,cell:home,goal:home,wanted:'desk',role:d.room,route:null,heading:'south',distance:0,status:'unknown',where:'desk',intent:'desk',stamp:i,changed:0,rise:0,retry:0};
   },actors=[],byId=new Map();
-  /** Bot có mặt trong Orca: ngồi vào bàn cầu nối đã xếp (bot.cho). Vào sau khi mở cửa thì đi từ cửa chính. false = hết chỗ. */
-  function adopt(bot){
+  // người vừa tới đứng ở cửa chính rồi mới đi vào; năm người cùng tới thì đứng năm ô cạnh nhau
+  const toDoor=a=>{const c=[[852,840],[828,864],[876,864],[804,840],[900,840]].map(p=>N.snap(...p)).find(c=>!actors.some(k=>k!==a&&k.cell===c));if(c!=null){a.cell=c;a.route=null;a.intent=null;}};
+  const rebuild=()=>{N.rebuild();window.PlayerNavigation.rebuild();resettle();};
+  /** Bot có mặt trong Orca: nhận chỗ cầu nối đã xếp (bot.cho). Vào sau khi mở cửa thì đi từ cửa chính (enter: cả khi vừa mở game). false = hết cả chỗ đứng. */
+  function adopt(bot,enter){
     if(byId.has(bot.slug))return true;const d=M.take(bot.slug,bot.cho);if(!d)return false;
-    if(d.added){N.rebuild();window.PlayerNavigation.rebuild();}
     const a=seat(d,{g:bot.slug,n:bot.name});actors.push(a);actors.sort((x,y)=>x.i-y.i);byId.set(a.slug,a);
-    if(d.added)for(const k of actors){k.home=N.snap(k.desk.seat.x,k.desk.seat.y);k.route=null;k.plannedGoal=null;if(!N.open[k.cell])k.cell=N.snap(...Object.values(N.point(k.cell)));}
-    if(ready){const at=N.snap(852,840);if(!actors.some(k=>k!==a&&k.cell===at))a.cell=at;}
+    if(d.added)rebuild();
+    if(ready)toDoor(a);else a.enter=enter;
     return true;
   }
-  /** Bot bị xoá khỏi Orca: rời văn phòng, trả bàn. */
-  function dismiss(slug){const a=byId.get(slug);if(!a)return;actors.splice(actors.indexOf(a),1);byId.delete(slug);posts.delete(slug);parcels=parcels.filter(p=>p.a!==a);M.leave(slug);if(meet?.actors.includes(a))meet=null;}
+  /** Bot bị xoá khỏi Orca: rời văn phòng, trả chỗ. */
+  function dismiss(slug){
+    const a=byId.get(slug);if(!a)return;actors.splice(actors.indexOf(a),1);byId.delete(slug);posts.delete(slug);parcels=parcels.filter(p=>p.a!==a);
+    if(meet)meet.actors=meet.actors.filter(k=>k!==a);
+    if(M.leave(slug))rebuild();
+  }
   const seconds=()=>(tick*stepMs+partial)/1000;
   const entry=(c,id)=>c instanceof Map?c.get(id):Array.isArray(c)?c.find(v=>v&&(v.slug??v.g??v.id)===id):c?.[id];
   /* Giữ hàm cũ: setState(danh sách bot, trạng thái, chat). Trạng thái: chữ, hoặc {status,since,to}. */
@@ -38,7 +44,7 @@ window.OfficeSimulator = (() => {
         a.status=status;a.changed=seconds();a.where='desk';a.stamp=data.since??++serial;
       }else if(status==='needs')a.stamp=stamp;
     }
-    if(!ready){ready=true;settle();}
+    if(!ready){ready=true;settle();for(const a of actors)if(a.enter){a.enter=false;toDoor(a);}}
   }
   function handoff(a,b){
     if(meet||!a||!b||a===b||[a,b].some(x=>['needs','error','unknown'].includes(x.status)))return false;
@@ -136,7 +142,7 @@ window.OfficeSimulator = (() => {
     if(p.moving)return p.heading+'-'+(Math.floor(p.distance/8.25)%4);
     const atDesk=!a.route&&a.cell===a.home&&a.wanted==='desk',s=seatOf(a,p);
     if(s){const dx=s.x-p.x,dy=s.y-p.y,left=Math.hypot(dx,dy);if(left>5)return (dy>0?'south-':'north-')+(Math.floor(left/8.25)%4);return s.far?'sit-south':'sit-north';}
-    if(atDesk&&a.status!=='unknown'){
+    if(atDesk&&a.status!=='unknown'&&a.desk.stand==null){
       if(a.status==='rest'&&!face&&seconds()-a.changed>14)return 'sleep';
       return a.desk.back?(face?'sit-south':a.status==='work'?'type-north':'sit-north'):'type';
     }

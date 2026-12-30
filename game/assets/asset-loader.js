@@ -12,12 +12,12 @@ window.GameAssets = (() => {
     im.onload=()=>im.decode().catch(()=>{}).then(()=>{img[key]=im;ok();});im.src=src;
   });
   const all=(list,late)=>Promise.all(Object.entries(list).map(e=>load(e,late))),again=ms=>new Promise(ok=>setTimeout(ok,ms));
-  const ready=all(inside);
   // mạng chập chờn: thử lại phần ngoài trời, không làm hỏng phần đang dùng
   const patient=list=>async()=>{for(let i=0;;i++)try{await all(Object.fromEntries(Object.entries(list).filter(([k])=>!img[k])),true);return true;}catch(e){if(i>4){console.warn(e.message);return false;}await again(1500*2**i);}};
+  const ready=all(inside);
   const showroom=ready.then(patient(window.StandArt.images)),outdoors=showroom.then(patient(outside));
   outdoors.catch(()=>{});
   /** Nạp thêm một hình khi cần tới, mỗi hình một lần. */
-  const asked=new Map(),need=(key,src)=>{if(!asked.has(key))asked.set(key,ready.then(patient({[key]:src})));return asked.get(key);},settled=()=>Promise.all([showroom,...asked.values()]);
+  const asked=new Map(),need=(key,src)=>{if(!asked.has(key))asked.set(key,ready.then(patient({[key]:src})).then(ok=>{if(!ok)asked.delete(key);return ok;}));return asked.get(key);},settled=()=>Promise.all([showroom,...asked.values()]);
   return {img,suit,need,settled,ready,showroom,outdoors,size:i=>({w:i.naturalWidth||i.width,h:i.naturalHeight||i.height})};
 })();

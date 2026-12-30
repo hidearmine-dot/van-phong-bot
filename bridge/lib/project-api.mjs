@@ -7,7 +7,7 @@ import { createRepoNews } from './repo-news.mjs';
 const dayOf = t => { const d = new Date(t); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
 const text = (v, n) => (typeof v === 'string' && v.trim() ? v.trim().slice(0, n) : null);
 
-export function createProjectApi({ collector, dir, listed, newsOf = createRepoNews(), clock = Date.now }) {
+export function createProjectApi({ collector, dir, listed, focus = () => null, newsOf = createRepoNews(), clock = Date.now }) {
   const book = createProjectBook({ dir, listed });
 
   async function build() {
@@ -15,7 +15,8 @@ export function createProjectApi({ collector, dir, listed, newsOf = createRepoNe
     if (!state.ok) return { ok: false, error: state.error };
     const { projects, given, today, error } = book.read(), nums = book.numbers(), { bots, book: kids } = collector.facts();
     const news = await Promise.all(projects.map(p => newsOf(p).catch(() => ({ ok: false, prs: [], commits: [], last: null }))));
-    const things = collectThings(bots, kids, projects, given, now), list = projects.map((p, i) => healthOf(p, { things, news: news[i], src: nums.map[p.id], bots, now }));
+    const things = collectThings(bots, kids, projects, given, now), list = projects.map((p, i) => healthOf(p, { things, news: news[i], src: nums.map[p.id], bots, now })), first = focus();
+    for (const p of list) if (p.id === first) p.don = true;
     // việc số một: chỉ của hôm nay; tự xong khi bản sửa đã gộp hoặc việc trong Orca đã đóng
     let one = today?.ngay === dayOf(now) && today.viec ? { ...today.viec } : null;
     if (one && !one.xongLuc) {

@@ -23,8 +23,8 @@ window.Morning = (() => {
   const leave=t=>{H.closeSheet();P.go(t);};
   function render(){
     if(!view)return;const d=frozen;
-    view.screen.replaceChildren(el('h2',null,L.phase().h<12?'Sáng nay, sếp cần biết 3 điều':'Hôm nay, sếp cần biết 3 điều'),...(d?d.hop.lines.map(l=>{const [t,c]=TAG[l.id],kids=[el('b',c,t),el('span',null,l.text,l.target?.kind==='url'?el('small',null,' Mở GitHub ↗'):null)];return l.target?btn('hopline',()=>leave(l.target),...kids):el('p','hopline',...kids);}):[el('p','hopline',el('span',null,P.error??'Đang ghép tin từ các bot…'))]),...(d?.loi??[]).slice(0,1).map(t=>el('p','fault',t)));
-    view.dock.replaceChildren(...dock());
+    view.screen.replaceChildren(el('h2',null,L.phase().h<12?'Sáng nay, sếp cần biết 3 điều':'Hôm nay, sếp cần biết 3 điều'),...(d?d.hop.lines.map(l=>{const [t,c]=TAG[l.id],kids=[el('b',c,t),el('span',null,l.text,l.target?.kind==='url'?el('small',null,' Mở GitHub ↗'):null)];return l.target?btn('hopline',()=>leave(l.target),...kids):el('p','hopline',...kids);}):[el('p','hopline',el('span',null,P.error??'Đang ghép tin từ các bot…'))]),...(d?.loi??[]).slice(0,1).map(t=>el('p','fault',t)),...window.Council.reminder(render));
+    view.dock.replaceChildren(...dock(),...(['chon','doi'].includes(step)?[window.Council.door()]:[]));
   }
   function dock(){
     const now=one(),bot=plan&&T.byId.get(plan.botId);

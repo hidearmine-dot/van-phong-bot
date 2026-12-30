@@ -3,6 +3,7 @@
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
+import { pageOf } from './promotion.mjs';
 import { putFile } from './put-file.mjs';
 
 const DAY = 24 * 3600e3, KEEP = 600, PER = 20;
@@ -21,9 +22,9 @@ export function hideMoney(text, secrets = []) {
 const one = (v, n) => String(v ?? '').replace(/\s+/g, ' ').trim().slice(0, n);
 const dayOf = t => { const d = new Date(t); return `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}/${d.getFullYear()}`; };
 
-export function createTasteBook({ dir, nameOf = id => id, secrets = () => [] }) {
+export function createTasteBook({ dir, nameOf = id => id, secrets = () => [], gone = () => false }) {
   const file = path.join(dir, 'so-gu.json'), page = path.join(dir, 'so-gu.md');
-  const blank = () => ({ gu: [], hang: {}, tat: [], ke: {}, xong: {} });
+  const blank = () => ({ gu: [], hang: {}, tat: [], ke: {}, xong: {}, thang: {} });
   let broken = false;
 
   function read() {
@@ -37,14 +38,14 @@ export function createTasteBook({ dir, nameOf = id => id, secrets = () => [] }) 
     } catch { broken = true; return { ...blank(), error: 'Sổ gu (so-gu.json) bị hỏng. Chưa ghi gì vào tệp đó.' }; }
   }
   /** Bản cho bot đọc: đúng lời sếp, mỗi dự án tối đa 20 dòng mới nhất. */
-  function markdown(gu) {
+  function markdown({ gu, thang }) {
     const by = new Map();
     for (const g of [...gu].sort((a, b) => b.luc - a.luc)) { if (g.rieng) continue; const k = g.duAn ?? ''; if (!by.has(k)) by.set(k, []); if (by.get(k).length < PER) by.get(k).push(g); }
     const names = [...by.keys()].sort((a, b) => !a - !b || String(nameOf(a)).localeCompare(String(nameOf(b)), 'vi'));
-    return ['# Gu của sếp', '', 'Đọc phần dự án của mình trước khi làm. Mỗi dòng: ngày, loại, dùng được hay làm lại, món gì, lời sếp. Game tự ghi tệp này, đừng sửa tay.', '',
+    return ['# Gu của sếp', '', 'Đọc phần dự án của mình trước khi làm. Mỗi dòng: ngày, loại, dùng được hay làm lại, món gì, lời sếp. Game tự ghi tệp này, đừng sửa tay.', '', ...pageOf(Object.fromEntries(Object.entries(thang ?? {}).filter(([k]) => !gone(k.split('|')[0]))), dayOf),
       ...(names.length ? names.flatMap(k => [`## ${k ? one(nameOf(k), 80) : 'Chưa rõ dự án'}`, '', ...by.get(k).map(g => `- ${dayOf(g.luc)} · ${g.loai} · ${g.duoc ? 'dùng được' : 'làm lại'} · ${g.mon} · "${g.cau}"`), '']) : ['Chưa có dòng nào.', ''])].join('\n');
   }
-  const publish = gu => { const s = markdown(gu); let old = null; try { old = fs.readFileSync(page, 'utf8'); } catch { /* chưa có */ } if (old !== s) putFile(page, s); };
+  const publish = raw => { const s = markdown(raw); let old = null; try { old = fs.readFileSync(page, 'utf8'); } catch { /* chưa có */ } if (old !== s) putFile(page, s); };
 
   function change(fn) {
     const raw = read();
@@ -55,7 +56,7 @@ export function createTasteBook({ dir, nameOf = id => id, secrets = () => [] }) 
     prune(raw.hang, h => now - h.luc > 10 * DAY); prune(raw.ke, t => t < now); prune(raw.xong, t => now - t > 30 * DAY);
     raw.gu = raw.gu.slice(-KEEP);
     try { fs.mkdirSync(dir, { recursive: true }); putFile(file, JSON.stringify(raw, null, 1)); } catch { return { ok: false, error: 'Máy tính không ghi được sổ gu' }; }
-    try { publish(raw.gu); } catch { /* lần ghi sau, hoặc lần mở sau, tự viết lại */ }
+    try { publish(raw); } catch { /* lần ghi sau, hoặc lần mở sau, tự viết lại */ }
     return { ok: true };
   }
   /** Ghi một nhận xét. good: món hàng ở cầu nối, không lấy chữ của trang. rieng: việc riêng của sếp, không chép sang bản cho cả nhóm bot đọc. */
@@ -67,7 +68,9 @@ export function createTasteBook({ dir, nameOf = id => id, secrets = () => [] }) 
   try { // lần đầu: tạo hai tệp trống. Đã có thì chỉ viết lại bản đọc từ sổ còn tốt
     fs.mkdirSync(dir, { recursive: true });
     if (!fs.existsSync(file)) fs.writeFileSync(file, JSON.stringify(blank(), null, 1), { flag: 'wx' });
-    const now = read(); if (!now.error) publish(now.gu);
+    const now = read(); if (!now.error) publish(now);
   } catch { /* đĩa chỉ đọc: read() vẫn chạy */ }
-  return { read, change, note, markdown, page, get broken() { return broken; } };
+  /** Viết lại bản đọc nếu nó khác sổ. */
+  const refresh = () => { try { const now = read(); if (!now.error) publish(now); } catch { /* lần sau */ } };
+  return { read, change, note, refresh, markdown, page, get broken() { return broken; } };
 }

@@ -33,7 +33,7 @@ window.ChatPage = act => {
     if(T.live&&a.item==null)return el('div','ask lock',head,el('p',null,'Chat này đang xin phép hoặc hỏi ngay trong Orca. Ở đây không duyệt quyền được.'),orca('Mở trong Orca để trả lời'));
     const busy=T.busy(m.b,a),one=(o,i)=>{const x=btn(i===a.recommended?'best':'',()=>act.answer(a,o),o,i===a.recommended?el('small',null,'★ bot đề xuất'):null);x.disabled=busy;return x;};
     const box=el('div','ask'+(a.old?' old':''),head,a.title&&a.title!==a.question?el('small','title',a.title):null,el('div','rich',...R.render(a.question||a.title)),
-      a.comment&&a.comment!==a.question?el('div','rich note',...R.render(a.comment)):null,el('div','options',...(a.options??[]).map(one),btn('own'+(m.aim===a?' on':''),()=>act.aim(a),m.aim===a?'✎ Đang viết trả lời câu này':'✎ Tự viết câu trả lời')));
+      a.comment&&a.comment!==a.question?el('div','rich note',...R.render(a.comment)):null,el('div','options',...(a.options??[]).map(one),btn('own'+(m.aim===a?' on':''),()=>act.aim(a),m.aim===a?'✎ Đang viết trả lời câu này':'✎ Tự viết câu trả lời')),T.live&&a.item!=null?btn('meet',()=>window.Council.fromAsk(m.b,a),'Khó chọn? Đem ra họp, hỏi 3 bot'):null);
     box.dataset.ask=T.askKey(m.b,a);return box;
   }
   const STATE={sending:'Đang gửi…',queued:'Đã nằm trong hàng chờ của Orca, giờ chỉ đẩy lên được trong Orca',received:'Bot đã nhận',running:'Bot đã nhận, đang làm',twin:'Vừa gửi y hệt cách đây vài giây nên không gửi lần nữa',now:{received:'Đã chen vào việc bot đang làm',running:'Đã chen vào việc bot đang làm'}};

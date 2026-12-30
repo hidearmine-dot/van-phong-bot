@@ -1,10 +1,11 @@
-// Xếp chỗ cho bot của người lạ: 1, 5, 16, 20 bot; cùng một bot luôn cùng một hình; cấu hình sửa tay; cấu hình hỏng. Không chạm Orca.
+// Xếp chỗ cho bot của người lạ: 1, 5, 16, 19, 40 bot; cùng một bot luôn cùng một hình; cấu hình sửa tay; cấu hình hỏng. Không chạm Orca.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { DESKS, LOOKS, arrange, createOffice } from '../lib/office.mjs';
+import { DESKS, LOOKS, PLACES, arrange, createOffice } from '../lib/office.mjs';
+import { RESERVE } from '../lib/looks.mjs';
 import { slugify } from '../lib/derive.mjs';
 
 const box = () => fs.mkdtempSync(path.join(os.tmpdir(), 'vp-cho-')), root = path.join(import.meta.dirname, '../..');
@@ -18,11 +19,25 @@ test('1, 5, 12, 16 bot tên lạ: ai cũng có bàn riêng và hình riêng', ()
     const { seats } = arrange(crew(n)), all = [...seats.values()];
     assert.equal(all.length, n); assert.equal(new Set(all.map(s => s.ban)).size, n, 'mỗi bot một bàn'); assert.equal(new Set(all.map(s => s.hinh + s.mau)).size, n, 'không ai trùng hình và màu');
     if (n <= 12) assert.ok(all.every(s => s.ban < 12 && s.mau === null), 'chưa quá 12 thì ngồi bàn sẵn có, hình gốc');
-    assert.ok(all.every(s => LOOKS.includes(s.hinh) && s.ban < DESKS.length));
+    assert.equal(all.filter(s => RESERVE.includes(s.hinh)).length, Math.max(0, n - 12), 'hết 12 hình thì tới hình dự bị'); assert.ok(all.every(s => s.mau === null && s.ban < DESKS.length));
   }
 });
-test('17 bot trở lên: 16 bàn đầy, bot dư không có bàn, không lỗi', () => {
-  const s = createOffice({ dir: box() }).dress(state(crew(20))); assert.equal(s.bots.length, 20); assert.equal(s.bots.filter(b => b.cho).length, 16);
+test('đông hơn: 19 bàn, rồi chỗ đứng, rồi mới hết chỗ; quá 16 bot thì dùng lại hình, đổi màu, không ai trùng', () => {
+  const many = Array.from({ length: 40 }, (_, i) => ({ name: 'Bot ' + i, slug: 'bot-' + i })), of = n => createOffice({ dir: box() }).dress(state(many.slice(0, n))).bots.map(b => b.cho);
+  const at19 = of(19), at20 = of(20), at40 = of(40); assert.ok(at19.every(c => c.ban < DESKS.length)); assert.equal(at20.filter(c => c.ban >= DESKS.length).length, 1);
+  assert.equal(at40.filter(Boolean).length, PLACES); assert.equal(new Set(at40.filter(Boolean).map(c => c.ban)).size, PLACES); assert.equal(new Set(at20.map(c => c.hinh + c.mau)).size, 20);
+});
+test('bot vào sau: có giờ vào để treo biển Mới, mở lại vẫn giờ đó; lần mở đầu tiên thì không ai là mới; bị xoá rồi tạo lại thì là mới', () => {
+  const dir = box(), first = createOffice({ dir }).dress(state(crew(5))); assert.ok(first.bots.every(b => b.cho.tu === undefined));
+  const o = createOffice({ dir }), s = o.dress(state(crew(6))), late = s.bots[5].cho; assert.ok(Date.now() - late.tu < 5000); assert.ok(s.bots.slice(0, 5).every(b => b.cho.tu === undefined));
+  o.dress({ ok: true, bots: [] }); assert.equal(createOffice({ dir }).dress(state(crew(6))).bots[5].cho.tu, late.tu, 'danh sách trống không phải là đã xoá');
+  const book = () => JSON.parse(fs.readFileSync(dir + '/cho-ngoi.json', 'utf8')); o.dress(state(crew(5))); assert.equal(book()[crew(6)[5].slug].vang, true);
+  const b = book(); b[crew(6)[5].slug].tu = 5; fs.writeFileSync(dir + '/cho-ngoi.json', JSON.stringify(b)); const again = createOffice({ dir }).dress(state(crew(6))).bots[5].cho; assert.ok(again.tu > 5); assert.deepEqual([again.ban, again.hinh], [late.ban, late.hinh]); assert.equal(book()[crew(6)[5].slug].vang, undefined);
+});
+test('người đứng thì đứng yên một chỗ khi có người mới; có bàn trống thì được ngồi', () => {
+  const list = n => Array.from({ length: n }, (_, i) => ({ slug: 'm' + String(i).padStart(2, '0') })), a = arrange(list(21)), stand = r => [...r.seats].filter(([, s]) => s.ban >= DESKS.length).map(([k, s]) => k + s.ban);
+  const b = arrange([{ slug: 'a' }, ...list(21)], {}, a.book); assert.deepEqual(stand(b).filter(k => k[0] === 'm').sort(), stand(a).sort()); assert.equal(stand(b).length, 3);
+  assert.equal(stand(arrange(list(21).slice(1), {}, a.book)).length, 1);
 });
 test('cùng một bot luôn cùng bàn cùng hình: mở lại, đổi thứ tự, thêm bot, bớt bot rồi thêm lại', () => {
   const dir = box(), first = view(createOffice({ dir }).dress(state(crew(5)))), same = (s, why) => { for (const k of Object.keys(first)) if (k in s) assert.equal(s[k], first[k], why + ': ' + k); };

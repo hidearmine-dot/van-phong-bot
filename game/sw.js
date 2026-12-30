@@ -1,7 +1,7 @@
 'use strict';
 /* Giữ khung game (trang, mã, hình) trên điện thoại. KHÔNG BAO GIỜ giữ /api hay nội dung chat.
    Mã và kiểu dáng có dấu ?b= của đúng bản đó. Trang mới chỉ được giữ khi đủ mọi tệp của nó, nên bản cũ và bản mới không trộn nhau. */
-const BOX='van-phong-khung-2';
+const BOX='van-phong-khung-3';
 const NOTE='<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Văn phòng bot</title><style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#9fcb62;color:#3a2418;font:600 17px/1.4 -apple-system,sans-serif}main{max-width:350px;margin:16px;padding:22px;text-align:center;background:#fff6df;border:3px solid #4a2e1f;border-radius:14px}h1{margin:0;font-size:23px}a{display:block;margin-top:12px;padding:13px;font-size:19px;color:inherit;text-decoration:none;background:#f9c100;border:3px solid #4a2e1f;border-radius:12px}a+a{background:#fff}</style></head><body><main id="cho"><h1>Chưa nối được với máy ở công ty</h1><p>Xem máy tính có đang bật game không, và Tailscale trên điện thoại có đang bật không.</p><a href="/">Thử lại</a><a href="/ghep?lai=1">Ghép lại</a></main></body></html>';
 const note=()=>new Response(NOTE,{status:200,headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store','Content-Security-Policy':"default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'none'"}});
 self.addEventListener('install',()=>self.skipWaiting());

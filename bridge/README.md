@@ -7,10 +7,10 @@
 **Thử không gửi thật:** đặt biến `DRY_RUN=1` rồi chạy `node start.mjs` (PowerShell: `$env:DRY_RUN=1; node start.mjs`). Trạng thái là thật, lệnh gửi và mở chat chỉ được in ra.
 
 ## Ai ngồi đâu, mang hình nào (`lib/office.mjs`)
-- Danh sách bot đọc từ Orca. Tự xếp 16 bàn; bot thứ 17 trở đi vẫn có trong danh sách nhưng không có bàn. Quá 12 bot thì hình dùng lại, đổi màu.
+- Danh sách bot đọc từ Orca. Tự xếp 19 bàn, rồi 19 chỗ đứng ở Khu nghỉ và hành lang. Bot thứ 39 trở đi vẫn có trong danh sách nhưng không có chỗ. Quá 16 bot thì hình dùng lại, đổi màu.
 - `du-lieu/van-phong.json`: tệp duy nhất người dùng sửa tay (tên văn phòng, phòng, hình, tên hiện, dự án). Tự tạo bản trống khi chưa có. Mẫu kèm chú thích: `van-phong.mau.json` ở gốc kho. Lưu xong là có tác dụng, không cần tắt mở. Tệp hỏng thì báo, dùng bản trước, không ghi đè.
 - `du-lieu/cho-ngoi.json`: máy tự ghi chỗ và hình đã xếp để lần sau không đổi. Xoá thì xếp lại từ đầu.
-- `/api/state` thêm `congTy`, `truongNhom`, `loiCauHinh`; mỗi bot thêm `ten` và `cho {ban, hinh, mau}` (`null` khi hết bàn).
+- `/api/state` thêm `congTy`, `truongNhom`, `loiCauHinh`; mỗi bot thêm `ten` và `cho {ban, hinh, mau, rieng?, dang?, tu?}` (`null` khi hết chỗ). `rieng` và `dang`: hình ở thư mục riêng. `tu`: giờ thấy bot lần đầu, chỉ có ở bot vào sau.
 
 ## API
 - `GET /api/state`: trạng thái các bot. Dạng dữ liệu: xem `../game/assets/data/sample-state.js`.
@@ -111,7 +111,7 @@ Bật bằng nút điện thoại trên trang máy tính. Khi bật, cầu nối
 - Cấu hình và danh sách máy: `du-lieu/phone.json` (tên máy, tài khoản chủ, khoá đường vào, mã băm chìa khoá từng máy). Chép cầu nối sang thư mục khác mà không mang theo tệp này thì khoá đổi, phải chạy lại lệnh Tailscale và ghép lại điện thoại.
 - Mỗi yêu cầu phải qua lần lượt: khoá đường vào do Serve thêm vào đường dẫn; không có dấu Funnel, đúng tên máy, HTTPS, địa chỉ thuộc mạng Tailscale; `Tailscale-User-Login` đúng tài khoản chủ; Origin; chìa khoá của máy đã ghép.
 - Mã ghép: 8 ký tự, một lần, 5 phút, sai 5 lần thì huỷ, đóng tấm trên máy tính là chết. Tối đa 10 máy; bỏ không 90 ngày thì phải ghép lại.
-- Từ điện thoại chỉ có `state`, `chat`, `track`, `send`, `hang`, `upload`, `media`, `unattach`. Không mở tab Orca, không quản lý việc ghép.
+- Từ điện thoại chỉ gửi được qua `send`, `hang`, `upload`, `unattach`, `du-an`, `nhan-hang`, `hop-quyet`, `tuan`; còn lại chỉ đọc. Không mở tab Orca, không quản lý việc ghép.
 - `GET|POST /api/phone` chỉ có ở cửa máy này: `{do: on|off|code|cancel|remove, id?}`.
 - `GET /api/state?rev=`: chưa có gì đổi thì chỉ trả `{ok, at, rev, same:true}`.
 - Khoá đường vào phân biệt Serve với trình duyệt hay máy khác, không chống được chương trình chạy sẵn trên chính máy tính này.
@@ -119,7 +119,8 @@ Bật bằng nút điện thoại trên trang máy tính. Khi bật, cầu nối
 - **Không để màn trắng:** `lib/pages.mjs` chèn `game/assets/phone/watch.css` và `watch.js` thẳng vào HTML (CSP chỉ mở đúng mã băm) và gắn `?b=<dấu bản>` vào mã, kiểu dáng. Đừng đưa `<script src>` hay `<link rel=stylesheet>` trở lại phần `<head>`: Safari sẽ không vẽ gì khi còn chờ. Mã chạy xong phải gọi `OpenWatch.ok()`.
 - `sw.js` chỉ giữ trang game khi đã đủ mọi tệp của đúng bản đó. Đổi bản thì đổi `BOX` trong `sw.js` và `BAN` trong `lib/pages.mjs`.
 - `/ghep?lai=1`: mở trang ghép cả khi máy đã ghép.
-- `POST /api/loi` (cả máy chưa ghép, vẫn phải qua Serve và đúng tài khoản): `{loi, dong, app, ban}`, tối đa 2 KB; mỗi giờ 30 dòng cho máy đã ghép, 6 dòng cho máy chưa ghép. Ghi vào `du-lieu/loi-dien-thoai.txt`, tối đa 64 KB, đã lọc mã, khoá, tên máy, lời chat.- Tên văn phòng trên trang ghép, trang báo lỗi và trang báo mất nối lấy từ `van-phong.json`.
+- `POST /api/loi` (cả máy chưa ghép, vẫn phải qua Serve và đúng tài khoản): `{loi, dong, app, ban}`, tối đa 2 KB; mỗi giờ 30 dòng cho máy đã ghép, 6 dòng cho máy chưa ghép. Ghi vào `du-lieu/loi-dien-thoai.txt`, tối đa 64 KB, đã lọc mã, khoá, tên máy, lời chat.
+- Tên văn phòng trên trang ghép, trang báo lỗi và trang báo mất nối lấy từ `van-phong.json`.
 
 Kiểm: `npm test`, `npm run test:ui -- phone`, `npm run test:ui -- mo-dien-thoai` (Tailscale giả, Orca giả).
 
@@ -138,3 +139,43 @@ Kiểm: `npm test`, `npm run test:ui -- phone`, `npm run test:ui -- mo-dien-thoa
 - Đọc chat ở nền, hai chat một lúc, chỉ đọc lại chat có đổi và chỉ khi có người đang mở game. Không gọi AI.
 - Kho: `so-gu.json` (cả món đã nhận, loại đã tắt, "Kệ") và `so-gu.md`. Tệp hỏng thì báo lỗi, không ghi đè. Số tiền bị che. Dòng của bot có `"rieng": true` trong `van-phong.json` không vào `so-gu.md`.
 - Kiểm: `test/reception.test.mjs`; giao diện `npm run test:ui -- nhan-hang`.
+
+## Họp quyết, thăng chức, thứ sáu (`lib/council*.mjs`, `asking.mjs`, `promotion.mjs`, `week*.mjs`, `safe-book.mjs`)
+- Gợi ý người họp: chữ trong `hopChuyen` của bot (`van-phong.json`), dự án bot lo, rồi tên các việc bot từng làm. Không khai `hopChuyen` vẫn gợi ý được. Bot có `"rieng": true` không được gợi ý, bạn vẫn chọn tay được. Người nói ngược là bot ít dính tới câu hỏi nhất, không phải bot đang giữ câu hỏi.
+- `asking.mjs` là cửa hỏi riêng từng bot ở một chat mới, dùng chung cho họp quyết và hộp thư: gửi qua `held.send`, mã tin cố định theo ghế nên bấm hai lần không thành hai tin. Cầu nối tắt giữa lúc gửi thì lần sau báo lỗi và chờ sếp bấm, không tự gửi lại. Chữ bot trả lời chỉ nằm trong bộ nhớ.
+- `GET /api/hop-quyet?rev=` trả `hop` (cuộc đang mở), `giao` (vừa chốt, chưa chọn giao ai), `nhac` (một quyết định đã đủ hai tuần). `POST` với `do`: `goi` (gợi ý ba bot, không gửi gì), `hoi`, `lai`, `chot`, `mo` (bấm nhầm, chọn lại), `gui`, `khoi`, `bo`, `ket`. Mỗi lúc một cuộc họp. Kho: `quyet-dinh.json`, tối đa 200 quyết định, số tiền bị che khi chốt.
+- Trả lời đúng mẫu là ba dòng Chọn, Vì sao, Đổi ý nếu. Sai mẫu thì `kieu: tho` kèm ba dòng đầu. Đủ hai ý là chốt được.
+- Thăng chức: mục `thang` trong `so-gu.json`, tính lại từ sổ gu mỗi lần đọc. `POST /api/nhan-hang` có thêm `thang` (`y`: duoc, thoi) và `rut`; `nhan` trả thêm `rut` khi vừa tự rút. `so-gu.md` có mục "Được tự quyết", kể cả dòng đã rút trong 60 ngày.
+- Bot có `"rieng": true` thì tổng kết thứ sáu không nêu tên việc của bot đó.
+- `GET /api/tuan?rev=&ke=1` trả bốn dòng (`dong`), dự án để chọn (`chon`), bot viết được thư (`ai`), hộp thư (`thu`). `POST` với `do`: `xem`, `don`, `hoi`, `lai`, `da`. Kho: `thu-sau.json`, không có chữ bot viết. Giờ thứ sáu theo giờ máy chạy cầu nối.
+- Bot bị xoá: ghế họp và lá thư có `kieu: khongcon` (ý đã viết thì giữ, `ten` lưu sẵn trong sổ), không đợi, không gửi lại. Mục `thang.co` có `mat: true`, dòng của nó rời `so-gu.md` ở lần đọc sau, vẫn `rut` được. Danh sách bot trống là chưa đọc được, không coi là đã xoá.
+- Chat mở ra để hỏi ý không báo "đã trả lời" (`quiet()` trong hai API, lọc ở `api.mjs`).
+- Kiểm: `test/council.test.mjs`, `promotion.test.mjs`, `week.test.mjs`. Orca giả có `launchMany`, `says`, `launchFail` để mỗi chat mới có mã riêng và câu trả lời riêng.
+
+## Tủ sách nghề (`lib/skill-shelf.mjs`)
+- `GET /api/tu-sach` đọc tệp `README.md` và các thư mục có `SKILL.md` trong thư mục sách. Chỉ đọc, không sửa gì.
+- Bày sách của bạn: tạo `du-lieu/tu-sach.json` ghi `{"thuMuc": "D:/sach-nghe"}`. Không có tệp này thì tủ bày bốn cuốn mẫu ở `bridge/sach-mau`.
+- Bảng trong `README.md` của thư mục sách quyết định ngăn, tên sách và cột "Hợp với" (tên ngắn của bot, cách nhau bằng dấu phẩy). Chép bảng ở `bridge/sach-mau/README.md` rồi sửa. Cuốn chưa có dòng vẫn hiện ở ngăn "Chưa xếp phòng".
+- Kiểm: `test/skill-shelf.test.mjs`; giao diện `npm run test:ui -- tu-sach`.
+
+## Hình nhân vật (`lib/looks.mjs`)
+Cầu nối phát hình theo thứ tự: hình ghi trong `van-phong.json`, thư mục riêng trùng tên bot, 12 hình có sẵn, 4 hình dự bị (`soc`, `canh-cut`, `vet`, `rua`, ở `game/assets/du-bi/`), rồi dùng lại và đổi màu.
+
+**Thêm nhân vật của bạn:** tạo thư mục `game/assets/nhan-vat/<tên>/`, tên chỉ gồm chữ thường không dấu, số và dấu gạch ngang. Không phải sửa mã. Có sẵn một ví dụ là `tac-ke-hoa`.
+
+| Tệp | Là gì |
+|---|---|
+| `dang.webp` (hoặc `dang.png`) | 18 khung 124x160 xếp một hàng, đúng thứ tự `poses` trong `game/assets/scene.js` |
+| `chan-dung.png` | 112x112 |
+| `do-tren-ban.png` | 144x144 |
+| `cho-ngoi.json` (không bắt buộc) | `{"phong": "truyen-thong"}`: phòng muốn ngồi, tên phòng như trong `van-phong.mau.json` |
+
+- Cho bot mặc: ghi `"hinh": "<tên thư mục>"` cho bot đó trong `van-phong.json`. Thư mục trùng tên ngắn của bot thì bot tự mặc.
+- Lưu xong thì tải lại trang. Thiếu tệp hay khai sai thì cả thư mục bị bỏ qua, bot dùng hình khác.
+- Đổi nội dung một hình đã dùng thì đổi luôn tên thư mục, vì điện thoại giữ hình cũ tới một ngày.
+- Kiểm: `test/characters.test.mjs`; giao diện `npm run test:ui -- nhan-vat`.
+
+## Bot mới và bot bị xoá
+- Bot thêm vào khi văn phòng đã có người thì đi từ cửa vào, mang biển "Mới" 24 giờ. Giờ tính từ lúc cầu nối thấy bot lần đầu (`tu` trong `cho-ngoi.json`). Mỗi máy diễn cảnh đi vào một lần.
+- Bot bị xoá trong Orca thì rời văn phòng, hình và bàn để cho người sau. Danh sách bot trống là chưa đọc được, không coi là đã xoá.
+- Kiểm: `test/office.test.mjs`; giao diện `npm run test:ui -- du-bi`, `npm run test:ui -- gap-nhau`.

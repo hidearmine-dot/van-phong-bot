@@ -4,6 +4,7 @@ const REAL=process.env.APPDATA;   // kho mockup và phiên giả, không đọc 
 exports.make=async(extra={})=>{
  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'ctyv2-')),file=path.join(dir,'s.json'),log=path.join(dir,'log');
  const T=await import('../bridge/fake/tiem-mau.mjs'),names=extra.names??T.BOTS.map(b=>b.name),office=extra.office===undefined?T.OFFICE:extra.office,book=extra.book===undefined?T.BOOK:extra.book;   // names, office, book: đổi khi thử văn phòng khác; null = để máy tự tạo
+ const {arrange}=await import('../bridge/lib/office.mjs');
  const now=Date.now(),chat=(id,title,ago,home)=>({id,title,home:!!home,lastActivityAt:now-ago,lastAsked:'x',lastSaid:'cũ',lastTurn:{state:'settled',at:now-ago,outcome:'success'}});
  const s={bots:names.map((n,i)=>({id:'b'+i,name:n,agent:'claude'})),agents:[],work:[],chatsOf:{},itemsOf:{},transcripts:{},wait:{status:'timed_out',stage:'queued'},...extra};
  names.forEach((n,i)=>{s.chatsOf[n]=[chat('c'+i,'Home',(i+1)*36e5,true),chat('d'+i,'Chat phụ '+i,(i+30)*36e5)];s.itemsOf[n]=[];s.transcripts['c'+i]={entries:[{kind:'message',role:'user',text:'chào '+i},{kind:'tool',name:'Bash',state:'completed'},{kind:'tool',name:'Read',state:'completed'},{kind:'message',role:'assistant',text:'Trả lời của **'+n+'**'}]};s.transcripts['d'+i]={entries:[{kind:'message',role:'assistant',text:'phụ '+i}]};});
@@ -14,7 +15,9 @@ exports.make=async(extra={})=>{
  const {spawn}=require('child_process'),c=spawn('node',['server.mjs'],{cwd:b2,env:{...process.env,CTY_DU_LIEU:b2+'/.data',APPDATA:process.env.APPDATA&&process.env.APPDATA!==REAL?process.env.APPDATA:dir,PORT:String(4900+Math.floor(Math.random()*90)),BRIDGE_ORCA_BIN:b2+'/fake/fake-orca.mjs',BRIDGE_FAKE_FILE:file,BRIDGE_FAKE_LOG:log,BRIDGE_REPO_BIN:b2+'/fake/fake-repo.mjs'}});let out='';c.stdout.on('data',d=>out+=d);c.stderr.on('data',d=>out+=d);
  for(let i=0;i<80&&!/http:\/\/127/.test(out);i++)await L.sleep(100);
  const calls=()=>fs.existsSync(log)?fs.readFileSync(log,'utf8').trim().split('\n').map(l=>JSON.parse(l).args):[];
- return {s,save,ask,names,now,chat,calls,sends:()=>calls().filter(a=>a[1]==='send'),reads:()=>calls().filter(a=>a[1]==='read').length,url:out.match(/http:\/\/127\S+/)[0],kill:()=>c.kill(),out:()=>out,dir};
+ // văn phòng đã mở từ trước với các bot này: bot thêm sau đó là người mới. Gọi trước khi mở trang
+ const quen=()=>fs.writeFileSync(b2+'/.data/cho-ngoi.json',JSON.stringify(arrange(names.map(n=>({slug:n.toLowerCase().replaceAll(' ','-')})),office?.bot??{}).book));
+ return {s,quen,save,ask,names,now,chat,calls,sends:()=>calls().filter(a=>a[1]==='send'),reads:()=>calls().filter(a=>a[1]==='read').length,url:out.match(/http:\/\/127\S+/)[0],kill:()=>c.kill(),out:()=>out,dir};
 };
 let bad=0;exports.ck=(n,v,x='')=>{if(!v)bad++;console.log(v?'OK  ':'HỎNG',n,v?'':x);};exports.bad=()=>bad;
 exports.until=async(f,ms=9000)=>{const t=Date.now();while(Date.now()-t<ms){if(await f())return true;await L.sleep(120);}return false;};

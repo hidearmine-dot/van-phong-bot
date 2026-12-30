@@ -44,7 +44,7 @@ window.Showroom = (() => {
   function face(x,p,q){                           // thẻ hình nhỏ của bot, dựng trên ghế khi bot đang bận ở chỗ khác
     const a=actor(p),w=25,h=29,l=q.x-w/2,t=q.y-h;x.save();x.lineJoin='round';
     x.beginPath();x.roundRect(l,t,w,h,3);x.fillStyle='#fffaf0';x.fill();x.lineWidth=2;x.strokeStyle='#4a2e1f';x.stroke();
-    if(a){const {sheet,sx,sy,sw,sh}=window.GameScene.bust(a);x.beginPath();x.rect(l+2.5,t+2.5,w-5,h-5);x.clip();x.fillStyle='#ffe3b0';x.fill();x.drawImage(sheet,sx,sy,sw,sh,l+2.5,t+3,w-5,(w-5)*sh/sw);}
+    const face=a&&window.GameScene.bust(a);if(face){const {sheet,sx,sy,sw,sh}=face;x.beginPath();x.rect(l+2.5,t+2.5,w-5,h-5);x.clip();x.fillStyle='#ffe3b0';x.fill();x.drawImage(sheet,sx,sy,sw,sh,l+2.5,t+3,w-5,(w-5)*sh/sw);}
     x.restore();
   }
   function ringLight(x,g,t){                      // đèn vòng: sáng ở vành và hắt ra ngoài, để trống vật ở giữa

@@ -1,4 +1,5 @@
-// Mở game trên điện thoại không bao giờ được trắng. node mo-dien-thoai.test.cjs [ghep|cham|hong|tat|doi-ban|nhat-ky] [webkit]
+// Mở game trên điện thoại không bao giờ được trắng. node mo-dien-thoai.test.cjs [ghep|cham|hong|tat|doi-ban|ban-cu|nhat-ky] [webkit]
+// ban-cu: nâng từ một bản cũ thật lúc mạng chậm, cần BAN_CU=<thư mục game của bản đó>, không có thì bỏ qua.
 // Mặc định dùng Chrome có sẵn. Thêm "webkit" thì cần PLAYWRIGHT=<thư mục node_modules/playwright> (npm install playwright ở một thư mục ngoài kho).
 const L=require('./lib.cjs'),P=require('./phone-lib.cjs'),{ck,until,bad}=require('./fake.cjs'),fs=require('fs'),path=require('path'),http=require('http'),net=require('net');
 const args=process.argv.slice(2),WK=args.includes('webkit'),only=args.find(a=>a!=='webkit'),URL0='https://'+P.HOST+'/';
@@ -45,7 +46,7 @@ const T={
     const k=await open(w);await k.go();await k.pair();await k.in();await k.close();
     const n=await open(w);w.hook=(q,r)=>/scene\.js/.test(q.url)&&(r.writeHead(200,{'content-type':'text/javascript'}),r.end('const = 1;'),true);
     await n.go();await n.pair();ck('mã hỏng: có câu báo và nút, không đợi mãi',await n.has(/Game gặp lỗi khi mở[\s\S]*Thử lại[\s\S]*Ghép lại/,9000));
-    ck('lỗi về tới nhật ký, có tên tệp và dòng',await until(()=>/lỗi \| .* \| v13 \| đã ghép \| .*\| \/assets\/scene\.js:1/.test(logOf(w)),4000),logOf(w));
+    ck('lỗi về tới nhật ký, có tên tệp và dòng',await until(()=>/lỗi \| .* \| v17 \| đã ghép \| .*\| \/assets\/scene\.js:1/.test(logOf(w)),4000),logOf(w));
     w.hook=null;await n.press('Thử lại');ck('sửa xong bấm Thử lại là vào',await n.in());await n.close();
   },
   async tat(w){
@@ -66,6 +67,14 @@ const T={
     slow(w,/^\/$/,5000);k.errors.length=0;await k.go();ck('trang mới về chậm: vào bằng trọn bản cũ, không trộn',await k.in()&&!k.errors.length&&!(await k.p.$('script[src*="effects-moi"]')),k.errors.join('\n'));
     w.hook=null;await L.sleep(3500);await k.go();ck('lần sau: trọn bản mới',await k.in()&&!k.errors.length&&!!(await k.p.$('script[src*="effects-moi"]')),k.errors.join('\n'));
     await k.shell();await L.sleep(1500);const b=await k.p.evaluate(async()=>{const o=new Set();for(const n of await caches.keys())for(const r of await (await caches.open(n)).keys()){const v=new URL(r.url).searchParams.get('b');if(v)o.add(v);}return o.size;});ck('kho chỉ giữ một bản',b===1,b);await k.close();
+  },
+  async 'ban-cu'(w){
+    if(!process.env.BAN_CU){console.log('    (bỏ qua: chưa có BAN_CU)');return;}
+    const g=w.f.dir+'/game',boxes=()=>k.p.evaluate(async()=>(await caches.keys()).join()),now=/const BOX='([^']+)'/.exec(fs.readFileSync(L.GAME+'/sw.js','utf8'))[1];fs.rmdirSync(g);fs.cpSync(process.env.BAN_CU,g,{recursive:true});
+    const k=await open(w,{icon:true});await k.go();await k.pair();await k.in();await k.go();await k.in();ck('đã giữ khung bản cũ',await k.shell()&&await boxes()!==now,await boxes());
+    fs.rmSync(g,{recursive:true,force:true});fs.cpSync(L.GAME,g,{recursive:true});slow(w,/^\/$/,5000);k.errors.length=0;await k.go();ck('đổi sang bản mới, mạng chậm: không trắng, không lỗi',await k.in()&&!k.errors.length&&/\S/.test(await k.text()),k.errors.join('\n'));
+    w.hook=null;await L.sleep(4000);await k.go();ck('lần sau: vào trọn bản mới, không lỗi',await k.in()&&!k.errors.length&&await k.p.evaluate(()=>!!window.Council&&!!window.Newcomers),k.errors.join('\n'));
+    ck('kho của bản cũ đã dọn',await until(async()=>await boxes()===now,9000));await k.close();
   },
   async 'nhat-ky'(w){
     const k=await open(w,{icon:true});await k.go();await k.has(/Ghép điện thoại/);ck('mở từ biểu tượng khi chưa ghép có trong nhật ký',await until(()=>/mở \| iPhone.*chưa ghép, chuyển sang trang ghép/.test(logOf(w)),3000));

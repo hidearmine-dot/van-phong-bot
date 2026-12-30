@@ -8,6 +8,8 @@ Mã trong kho theo [giấy phép riêng của kho](LICENSE), chỉ dành cho ng�
 |---|---|---|---|
 | 12 chân dung | `game/assets/characters/avatars/` | AI vẽ mới bằng công cụ tạo hình của Codex (OpenAI). 11 hình theo đề bài "nhân vật chibi gốc, không dựa trên nhân vật có bản quyền hay người thật". Hình `ky-lan` vẽ ngày 28/12/2026, đề bài bắt đầu bằng "Create a single original square 1:1 chibi bot avatar"; hình tham khảo chỉ là ba ảnh của chính bộ này (hai chân dung và ảnh tổng hợp), để giữ nét vẽ | AI |
 | Nhân vật đi, đứng, ngồi, gõ, ngủ | `game/assets/art/nguoi/bots.webp`, bản nhẹ trong `art/phone/` | AI vẽ từ 12 chân dung trên; cắt khung bằng công cụ agent-sprite-forge | AI |
+| 4 nhân vật dự bị: sóc, chim cánh cụt, vẹt, rùa (dáng, chân dung, đồ trên bàn) | `game/assets/du-bi/` | AI vẽ mới ngày 30/12/2026 bằng công cụ tạo hình của Codex (OpenAI); hình tham khảo chỉ là hình của chính bộ này, để giữ nét vẽ. Sau đó cắt khung và nén bằng mã | AI |
+| Nhân vật ví dụ: tắc kè hoa (dáng, chân dung, đồ trên bàn) | `game/assets/nhan-vat/tac-ke-hoa/` | Như dòng trên, vẽ cùng ngày | AI |
 | Sư tử Giám đốc và 5 màu áo | `game/assets/art/nguoi/su-tu*.webp`, `chan-dung-*.webp` | Hình gốc do AI vẽ cho dự án này. Màu áo do `game/tools/make-suits.cjs` nhuộm | AI |
 | Phòng, bàn ghế, đồ vật | `game/assets/art/trong/`, `game/assets/interior/`, `game/assets/phone/props.webp` | AI vẽ cho dự án này, rồi cắt, ghép và nén bằng mã | AI |
 | Phòng sản phẩm: phòng, 12 quầy, chuông, hộp quà, ghế, vải | `game/assets/art/quay/` | AI vẽ cho dự án này tháng 12/2026, rồi cắt lớp và nén bằng mã | AI |

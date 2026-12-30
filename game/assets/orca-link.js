@@ -87,8 +87,9 @@ window.OrcaLink = (() => {
   async function track(id){try{return live?await query('track',{id},20000):{ok:false};}catch(e){return {ok:false,error:e.message};}}
   const projects=rev=>soft('du-an',{rev},30000),projectsWrite=body=>call('du-an',body,30000).catch(e=>({ok:false,error:e instanceof TypeError?DEAD:e.name==='AbortError'?'Cầu nối trả lời quá lâu':e.message}));   // dự án, họp sáng
   const goods=(rev,book)=>soft('nhan-hang',book?{gu:1}:{rev},30000),goodsWrite=body=>call('nhan-hang',body,30000).catch(e=>({ok:false,error:e instanceof TypeError?DEAD:e.name==='AbortError'?'Cầu nối trả lời quá lâu':e.message}));   // nhận hàng, sổ gu, nhu cầu
+  const get=(path,params)=>soft(path,params??{},30000),put=(path,body)=>call(path,body,45000).catch(e=>({ok:false,unsure:!e.definite,error:e instanceof TypeError?DEAD:e.name==='AbortError'?'Cầu nối trả lời quá lâu':e.message}));   // họp quyết, tổng kết tuần
   async function phoneSetup(body){try{return await call('phone',body??null,20000);}catch(e){return {ok:false,error:e instanceof TypeError?DEAD:e.message};}}
   document.addEventListener('visibilitychange',()=>{if(!document.hidden&&(status.fetched||phone))poll();});
   if(remote){addEventListener('online',poll);addEventListener('offline',()=>{turn++;clearTimeout(timer);lose('Điện thoại đang mất mạng',true);});}
-  return {live,status,poll,send,queue,upload,unattach,mediaUrl,fileUrl,pageUrl,shotUrl,text,find,open,chat,track,phoneSetup,projects,projectsWrite,goods,goodsWrite,onChange(f){listeners.add(f);},get latest(){return latest;},get hang(){return hang;}};
+  return {live,status,poll,send,queue,upload,unattach,mediaUrl,fileUrl,pageUrl,shotUrl,text,find,open,chat,track,phoneSetup,projects,projectsWrite,goods,goodsWrite,get,put,onChange(f){listeners.add(f);},get latest(){return latest;},get hang(){return hang;}};
 })();

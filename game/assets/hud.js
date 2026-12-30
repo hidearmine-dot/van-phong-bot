@@ -11,8 +11,8 @@ window.Hud = (() => {
   const LABEL={ask:'Đang chờ sếp',err:'Đang gặp lỗi',work:'Đang làm',wait:'Đang đợi',rest:'Đang nghỉ',unknown:'Chưa rõ trạng thái'};
   api.stateOf=b=>!T.link.connected?'unknown':b.state==='ask'&&b.asks.length&&!T.freshAsks(b).length?'replied':b.state;
   api.label=b=>{const s=api.stateOf(b);return s==='replied'?b.asks.some(a=>T.mineHeld(b,a))?'Đang giữ câu trả lời của sếp':'Đã nhận câu trả lời':LABEL[s];};
-  // quá 16 bot thì người sau chưa có bàn, chưa có hình: ô chữ cái
-  api.pic=b=>{const d=M.deskBy[b.slug];if(!d)return el('em',null,(b.name||'?')[0]);const i=el('img');i.src='assets/characters/avatars/'+M.looks[d.look]+'.png';if(d.hue!=null)i.style.filter='hue-rotate('+d.hue+'deg)';i.alt='';i.draggable=false;return i;};
+  // hết cả chỗ đứng thì người sau chưa có hình: ô chữ cái
+  api.pic=b=>{const d=M.deskBy[b.slug];if(!d)return el('em',null,(b.name||'?')[0]);const i=el('img');i.src=d.art?d.art.dir+'chan-dung.png':'assets/characters/avatars/'+M.looks[d.look]+'.png';if(d.hue!=null)i.style.filter='hue-rotate('+d.hue+'deg)';i.alt='';i.draggable=false;return i;};
   function face(b,run){
     const s=api.stateOf(b),f=btn('face '+(s==='replied'?'wait':s),run,el('i'),api.pic(b),el('span',null,b.name));f.dataset.bot=b.slug;f.setAttribute('aria-label',b.name+', '+api.label(b));
     if(s==='ask'){const n=T.freshAsks(b).length;f.append(el('u',null,n>1?n+'!':'!'));}else if(s==='err')f.append(el('u',null,'!'));
@@ -28,7 +28,7 @@ window.Hud = (() => {
   function refresh(){
     const now=api.sorted(),was=order.map(b=>b.slug);          // đang mở sổ chat thì giữ nguyên thứ tự để phím số không nhảy
     order=window.Dialogue?.slug&&was.length?now.sort((a,b)=>(was.indexOf(a.slug)+1||99)-(was.indexOf(b.slug)+1||99)):now;
-    const key=order.map(b=>[b.slug,api.stateOf(b),T.freshAsks(b).length,T.running(b),window.Conversation.unread(b),window.Dialogue?.slug===b.slug]).join('|');
+    const key=order.map(b=>[b.slug,api.stateOf(b),T.freshAsks(b).length,T.running(b),window.Conversation.unread(b),window.Dialogue?.slug===b.slug,M.deskBy[b.slug]?.n]).join('|');
     if(key!==faceKey){faceKey=key;$('dock').replaceChildren(...order.map((b,i)=>{const f=face(b,()=>api.openBot(b.slug));f.classList.toggle('here',window.Dialogue?.slug===b.slug);if(i<9)f.append(el('small',null,String(i+1)));return f;}));}
     const w=T.waiting().length,q=T.waiting().reduce((n,b)=>n+Math.max(1,T.freshAsks(b).length),0),live=T.link.connected;
     $('clock-wait').textContent=!live?'Không rõ ai đang chờ':w?w+' người đang chờ sếp'+(q>w?' ('+q+' câu)':''):'Không ai chờ sếp';

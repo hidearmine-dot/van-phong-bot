@@ -40,10 +40,21 @@ Built on Windows. macOS and Linux have not been tried on real machines.
 - **Taste notes**: your comments are kept in `du-lieu/so-gu.md` for bots to read before their next task. Set `"rieng": true` on a bot in `van-phong.json` to keep its notes out of that file.
 - **Product room** (key V): one stand per project. A lit lamp means running work or something new, a red bell means it is stuck, a cloth means it has been idle.
 - **Who needs something**: a hint when a bot lacks permission, was sent back repeatedly, has an overlong chat, or has been idle for 7 days.
+- **Newcomers**: create a bot in Orca and a new character walks in, with a "Mới" (new) sign for 24 hours. Delete the bot and the character leaves.
+- **Decision meeting** (menu): ask one question, three bots answer separately, one of them argues against. You decide, and two weeks later the game asks whether it was the right call. Each meeting opens three new chats with real bots.
+- **Promotion**: after 10 approvals in a row on one project, the game suggests letting that bot act first and report later. It needs your consent, and one redo cancels it. Money, deleting data, merging, deploying and public posts still need your approval.
+- **Friday**: a four-line summary of the week, and an optional letterbox where bots write feedback for you.
+- **Skill shelf** (bookshelf in the director's room, or the menu): your skills shown as books you can hand to a bot. It starts with four sample books; to show yours, create `du-lieu/tu-sach.json` containing `{"thuMuc": "D:/my-skills"}`.
+
+![A new bot walks to its desk with a "Mới" sign](docs/anh/nguoi-moi.webp)
+
+![Decision meeting: three answers, one against](docs/anh/hop-quyet.webp)
+
+![Skill shelf with the sample books](docs/anh/tu-sach.webp)
 
 ## Customize
 
-Seats are assigned automatically for up to 16 bots. To change the office name, rooms, looks or project names, edit `du-lieu/van-phong.json` (created on first run) and reload the page; see [van-phong.mau.json](van-phong.mau.json). Floor plan: [floor-plan.js](game/assets/data/floor-plan.js). Details, in Vietnamese: [game/README.md](game/README.md).
+The office has 19 desks, then 19 standing places, assigned automatically. To add your own character, add an image folder under `game/assets/nhan-vat/` (see [bridge/README.md](bridge/README.md), in Vietnamese). To change the office name, rooms, looks or project names, edit `du-lieu/van-phong.json` (created on first run) and reload the page; see [van-phong.mau.json](van-phong.mau.json). Floor plan: [floor-plan.js](game/assets/data/floor-plan.js). Details, in Vietnamese: [game/README.md](game/README.md).
 
 ## Contribute
 

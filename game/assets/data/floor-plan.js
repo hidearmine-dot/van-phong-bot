@@ -30,11 +30,15 @@ window.OfficeLayout = (() => {
     ['engineering',588,180,0],['engineering',756,180,1],['engineering',588,348,2,true],['engineering',756,348,3,true],
     ['market',1068,228,4],['market',1236,228,5],['media',1404,228,6],['media',1572,228,7],
     ['consulting',1068,732,8],['consulting',1236,732,9],['director',300,252,10],['admin',204,732,11],
-    // bốn bàn chỉ kê khi quá 12 bot (hàng dưới, như phòng Kỹ thuật)
-    ['market',1068,348,4,true],['market',1236,348,5,true],['media',1404,348,6,true],['media',1572,348,7,true]
-  ].map(([room,sx,sy,prop,back=false],n)=>({n,g:null,room,prop,back,look:0,hue:null,seat:{x:sx,y:sy},x:sx+12,y:back?sy-24:sy+48}));
+    // bảy bàn chỉ kê khi quá 12 bot (hàng thứ hai, quay mặt ra ngoài)
+    ['market',1068,300,4],['market',1236,300,5],['media',1404,300,6],['media',1572,300,7],['consulting',1068,828,8],['consulting',1236,828,9],['admin',204,828,11]
+  ].map(([room,sx,sy,prop,back=false],n)=>({n,g:null,room,prop,own:prop,back,look:0,hue:null,art:null,seat:{x:sx,y:sy},x:sx+12,y:back?sy-24:sy+48}));
+  // hết bàn thì đứng ở Khu nghỉ, rồi hành lang (stand: không bàn, không vùng cản)
+  const standing=[[1452,732],[1428,684],[1548,684],[1452,780],[1548,732],...[...Array(14)].map((_,i)=>[1044+i*48,492])];
   const desks=plan.slice(0,12),deskBy={};
   const looks=['cu','tai-nghe','meo','robot','dai-bang','cao','tho','rong-xanh','ky-lan','gau','thu-ky','gau-meo'];   // thứ tự hàng trong nguoi/bots.webp
+  /* Hình ngoài 12 hình trên nằm riêng một thư mục, tải khi có bot dùng: dự bị (du-bi) hoặc tự thêm (nhan-vat, seat.rieng) */
+  const artOf=s=>s.rieng||!looks.includes(s.hinh)?{dir:'assets/'+(s.rieng?'nhan-vat/':'du-bi/')+s.hinh+'/',dang:s.dang??'dang.webp',img:(s.rieng?'own-':'du-bi-')+s.hinh,prop:(s.rieng?'do-':'do-du-bi-')+s.hinh}:null;
   const slots={
     director:[[156,276],[228,276],[84,276],[252,348],[108,348],[300,348],[60,324]],
     overflow:[[228,420],[276,420],[324,420],[372,420],[420,420],[468,420],[516,420],[564,420]],
@@ -101,18 +105,27 @@ window.OfficeLayout = (() => {
   const deskBox=p=>[p.x-53,p.y-34,p.x+53,p.y+2],boxOf=new Map();
   for(const p of desks)assembly.push(deskBox(p));
   for(const f of furniture)if(f.solid){boxOf.set(f,[f.x-f.solid,f.y-(f.depth??10),f.x+f.solid,f.y+1]);assembly.push(boxOf.get(f));}
-  /** Cho bot ngồi bàn số seat.ban. Bàn kê thêm thì cất đồ rời đứng đúng chỗ đó (added: phải tính lại đường đi). Không còn bàn thì trả null. */
+  /** Cho bot nhận chỗ số seat.ban: bàn, hoặc chỗ đứng khi hết bàn. Bàn kê thêm thì cất đồ rời đứng đúng chỗ đó (added: phải tính lại đường đi). Hết chỗ thì trả null. */
   function take(g,seat){
-    const d=plan[seat?.ban];if(!d||(d.g&&d.g!==g))return null;d.g=g;d.look=Math.max(0,looks.indexOf(seat.hinh));d.hue=Number.isFinite(seat.mau)?seat.mau:null;deskBy[g]=d;d.added=false;
-    if(!desks.includes(d)){
-      const {x,y}=d.seat;
-      for(const f of furniture.filter(f=>Math.abs(f.x-d.x)<82&&f.y>d.y-40&&f.y<y+30&&f.k!=='plant')){furniture.splice(furniture.indexOf(f),1);const i=assembly.indexOf(boxOf.get(f));if(i>=0)assembly.splice(i,1);}
-      desks.push(d);assembly.push(deskBox(d));d.added=true;
+    let d=plan[seat?.ban];const at=standing[seat?.ban-plan.length];
+    if(at)d={n:seat.ban,g:null,room:roomAt(...at)?.id??'hall',stand:seat.ban-plan.length,back:false,seat:{x:at[0],y:at[1]},x:at[0],y:at[1]};
+    if(!d||(d.g&&d.g!==g))return null;
+    d.g=g;d.art=artOf(seat);d.look=Math.max(0,looks.indexOf(seat.hinh));d.hue=Number.isFinite(seat.mau)?seat.mau:null;d.prop=d.art?.prop??d.own;deskBy[g]=d;d.added=false;
+    if(d.stand==null&&!desks.includes(d)){
+      const from=d.back?d.y-40:d.seat.y-20,to=(d.back?d.seat.y:d.y)+30;
+      d.moved=furniture.filter(f=>Math.abs(f.x-d.x)<82&&f.y>from&&f.y<to&&f.k!=='plant');
+      for(const f of d.moved){furniture.splice(furniture.indexOf(f),1);const i=assembly.indexOf(boxOf.get(f));if(i>=0)assembly.splice(i,1);}
+      d.box=deskBox(d);desks.push(d);assembly.push(d.box);d.added=true;
     }
     return d;
   }
-  /** Bot không còn trong Orca: trả bàn. */
-  function leave(g){const d=deskBy[g];if(d){d.g=null;delete deskBy[g];}}
+  /** Bot không còn trong Orca: trả chỗ. Bàn kê thêm thì dọn đi, đồ đã cất về chỗ cũ; trả true nếu phải tính lại đường đi. */
+  function leave(g){
+    const d=deskBy[g];if(!d)return false;d.g=null;delete deskBy[g];d.art=null;d.prop=d.own;d.hue=null;if(!d.box)return false;
+    desks.splice(desks.indexOf(d),1);assembly.splice(assembly.indexOf(d.box),1);d.box=null;
+    for(const f of d.moved){furniture.push(f);if(boxOf.has(f))assembly.push(boxOf.get(f));}
+    return true;
+  }
   /** Đặt vùng cản cho các quầy đang bày. Gọi xong phải tính lại đường đi. */
   let standBoxes=[];
   function setStands(list){

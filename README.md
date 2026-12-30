@@ -47,11 +47,23 @@ Dự án được làm trên Windows. macOS và Linux chưa được thử trên
 - **Sổ gu**: lời bạn dặn được ghi vào `du-lieu/so-gu.md`, để bot đọc trước khi làm việc sau. Bot làm chuyện riêng thì thêm `"rieng": true` trong `van-phong.json`, lời dặn sẽ không vào tệp này.
 - **Phòng sản phẩm** (phím V): mỗi dự án một quầy. Đèn sáng là có việc đang chạy hoặc món mới, chuông đỏ là đang vướng, vải phủ là lâu chưa làm. Chưa khai dự án thì game tạo sẵn một dự án đầu tiên.
 - **Nhân viên đang cần gì**: báo khi bot thiếu quyền, bị làm lại nhiều lần, chat quá dài hoặc rảnh 7 ngày. Tắt từng loại trong menu.
+- **Người mới**: tạo bot trong Orca thì trong game có người đi từ cửa vào bàn, mang biển "Mới" 24 giờ. Xoá bot thì người đó rời đi.
+- **Họp quyết** (trong menu): bạn hỏi một câu, ba bot trả lời riêng, một bot được giao nói ngược. Bạn chốt, và hai tuần sau game hỏi lại quyết định đó có đúng không. Mỗi cuộc họp mở ba chat mới với bot thật.
+- **Thăng chức**: một bot được bấm Dùng được 10 lần liền trong một dự án thì game đề nghị cho bot tự làm rồi báo sau. Bạn đồng ý mới có hiệu lực. Bot bị làm lại một lần là tự mất quyền. Tiền, xoá dữ liệu, gộp mã, đưa lên web, đăng công khai thì bot vẫn phải hỏi.
+- **Thứ sáu**: chiều thứ sáu có bốn dòng tổng kết tuần. Muốn thì bấm để các bot viết thư góp ý cho bạn.
+- **Tủ sách nghề** (kệ sách trong phòng Giám đốc, hoặc trong menu): các skill của bạn bày thành sách, chọn một cuốn rồi giao cho bot. Lúc đầu là bốn cuốn mẫu. Muốn bày sách của bạn thì tạo `du-lieu/tu-sach.json`, ghi `{"thuMuc": "D:/sach-nghe"}`.
+
+![Bot mới đi vào bàn, có biển "Mới"](docs/anh/nguoi-moi.webp)
+
+![Họp quyết: ba bot trả lời, một bot nói ngược](docs/anh/hop-quyet.webp)
+
+![Tủ sách nghề với sách mẫu](docs/anh/tu-sach.webp)
 
 ## Chỉnh phòng và nhân vật
 
-- Game tự xếp chỗ cho tối đa 16 bot. Muốn đổi tên văn phòng, bot nào ngồi phòng nào, mang hình nào, hay tên dự án: sửa `du-lieu/van-phong.json` (tự tạo khi chạy lần đầu) rồi tải lại trang. Cách viết xem [van-phong.mau.json](van-phong.mau.json). Thư mục `du-lieu/` là của riêng máy bạn, không đưa lên git.
+- Game tự xếp 19 bàn, đông hơn thì có thêm 19 chỗ đứng. Muốn đổi tên văn phòng, bot nào ngồi phòng nào, mang hình nào, hay tên dự án: sửa `du-lieu/van-phong.json` (tự tạo khi chạy lần đầu) rồi tải lại trang. Cách viết xem [van-phong.mau.json](van-phong.mau.json). Thư mục `du-lieu/` là của riêng máy bạn, không đưa lên git.
 - Bố trí phòng và bàn: [floor-plan.js](game/assets/data/floor-plan.js). Cảnh ngoài trời: [world-plan.js](game/assets/data/world-plan.js).
+- Thêm nhân vật của bạn: thêm một thư mục hình vào `game/assets/nhan-vat/`, xem [bridge/README.md](bridge/README.md), mục Hình nhân vật.
 - Thay hình và các phần khác: [game/README.md](game/README.md).
 
 Cách dễ nhất: nhờ AI của bạn. Ví dụ: "Đọc README.md và game/README.md, rồi đổi màu tường phòng họp. Chạy `node start.mjs --demo` cho tôi xem."
