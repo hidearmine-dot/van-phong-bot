@@ -64,7 +64,7 @@ Orca tắt: `ok:false`, mọi bot `unknown`, không giữ dữ liệu cũ.
 - Xem giờ từng lệnh: `BRIDGE_LOG=1`
 
 ## An toàn
-Chỉ nghe `127.0.0.1`; mã mới mỗi lần chạy; kiểm Host và Origin; không qua shell; chỉ có các API trên; mọi phản hồi kèm CSP chặn mã chèn, nối ra ngoài, ảnh ngoài và gán HTML bằng chuỗi. Nội dung chat chỉ nằm trong bộ nhớ vài giây, không ghi đĩa, không in ra; DRY_RUN chỉ in độ dài tin. Trước khi gọi CLI đã bỏ mọi biến `ORCA_*`, `CLAUDE*`. Sổ chống gửi trùng: `du-lieu/requests.json`. Không rõ tin đã tới chưa thì không tự gửi lại.
+Chỉ nghe `127.0.0.1`; mã mới mỗi lần chạy; cookie chỉ giữ một mã riêng để xem ảnh, tệp, không gọi được API; kiểm Host và Origin; không qua shell; chỉ có các API trên; mọi phản hồi kèm CSP chặn mã chèn, nối ra ngoài, ảnh ngoài và gán HTML bằng chuỗi. Nội dung chat chỉ nằm trong bộ nhớ vài giây, không ghi đĩa, không in ra; DRY_RUN chỉ in độ dài tin. Trước khi gọi CLI đã bỏ mọi biến `ORCA_*`, `CLAUDE*`. Sổ chống gửi trùng: `du-lieu/requests.json`. Không rõ tin đã tới chưa thì không tự gửi lại.
 
 ## Tiến trình, giờ, ảnh dán trong Orca (`lib/session-log.mjs`)
 - Nguồn: tệp phiên Claude `%APPDATA%/orca/claude-profiles/*/home/projects/<nhà bot>/*.jsonl`. Chỉ đọc, chỉ thư mục nhà của đúng bot.
@@ -81,8 +81,8 @@ Chỉ nghe `127.0.0.1`; mã mới mỗi lần chạy; kiểm Host và Origin; kh
 ## Kho dữ liệu chung và đổi bản
 - Kho nằm ở `du-lieu/` cạnh `start.mjs` (đổi bằng biến `CTY_DU_LIEU`). Git bỏ qua thư mục này. Khi tải bản mới của trò chơi, giữ lại thư mục đó hoặc trỏ `CTY_DU_LIEU` về nó.
 - Một kho chỉ một cầu nối. Mở cái thứ hai thì báo lỗi rồi thoát. Thử nghiệm phải đặt `CTY_DU_LIEU` sang thư mục khác.
-- `node tools/dung-em.mjs`: dừng êm. Cầu nối từ chối tin và tệp mới, chờ tin đang gửi có kết quả (tối đa 40 giây) rồi thoát. Lệnh đi qua ống riêng của máy (Windows: named pipe, macOS và Linux: socket trong thư mục tạm), không thêm API nào.
-- `node tools/chuyen-du-lieu.mjs <thư mục dữ liệu cũ> [--tat-ban-cu]`: chép dữ liệu từ kho khác sang kho này. Có `--tat-ban-cu` thì chờ bản cũ gửi xong rồi tắt giúp (chỉ Windows). Chạy lại được nhiều lần, chỉ đọc bản cũ. Đừng xoá thư mục cũ: chat cũ còn ghi đường dẫn tới ảnh ở đó.
+- `node bridge/tools/dung-em.mjs`: dừng êm. Cầu nối từ chối tin và tệp mới, chờ tin đang gửi có kết quả (tối đa 40 giây) rồi thoát. Lệnh đi qua ống riêng của máy (Windows: named pipe, macOS và Linux: socket trong thư mục tạm), không thêm API nào.
+- `node bridge/tools/chuyen-du-lieu.mjs <thư mục dữ liệu cũ> [--tat-ban-cu]`: chép dữ liệu từ kho khác sang kho này. Có `--tat-ban-cu` thì chờ bản cũ gửi xong rồi tắt giúp (chỉ Windows). Chạy lại được nhiều lần, chỉ đọc bản cũ. Đừng xoá thư mục cũ: chat cũ còn ghi đường dẫn tới ảnh ở đó.
 
 ## Ảnh và video
 - Orca CLI không có cờ đính kèm. Cầu nối lưu tệp vào `du-lieu/media`, rồi nối đường dẫn tuyệt đối vào cuối tin để bot tự mở. Khi đọc lại chat, đoạn đường dẫn được đổi thành mã tệp.
@@ -107,7 +107,7 @@ Chỉ nghe `127.0.0.1`; mã mới mỗi lần chạy; kiểm Host và Origin; kh
 ## Cửa điện thoại (mặc định tắt)
 Bật bằng nút điện thoại trên trang máy tính. Khi bật, cầu nối mở thêm cổng `127.0.0.1:4611`; Tailscale Serve chuyển HTTPS vào đó. Cổng bận thì báo lỗi, không tự đổi cổng.
 
-- Xem lệnh Tailscale: `node tools/phone-command.mjs` (chỉ in, không chạy). **Không bao giờ dùng `tailscale funnel`.**
+- Xem lệnh Tailscale: `node bridge/tools/phone-command.mjs` (chỉ in, không chạy). **Không bao giờ dùng `tailscale funnel`.**
 - Cấu hình và danh sách máy: `du-lieu/phone.json` (tên máy, tài khoản chủ, khoá đường vào, mã băm chìa khoá từng máy). Chép cầu nối sang thư mục khác mà không mang theo tệp này thì khoá đổi, phải chạy lại lệnh Tailscale và ghép lại điện thoại.
 - Mỗi yêu cầu phải qua lần lượt: khoá đường vào do Serve thêm vào đường dẫn; không có dấu Funnel, đúng tên máy, HTTPS, địa chỉ thuộc mạng Tailscale; `Tailscale-User-Login` đúng tài khoản chủ; Origin; chìa khoá của máy đã ghép.
 - Mã ghép: 8 ký tự, một lần, 5 phút, sai 5 lần thì huỷ, đóng tấm trên máy tính là chết. Tối đa 10 máy; bỏ không 90 ngày thì phải ghép lại.

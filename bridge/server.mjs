@@ -51,9 +51,12 @@ export async function startServer({
   const handle = createApi({ office, held, garden, collector, chats, actions, media, seen, logs, find: createFind({ collector }) });
   const game = path.resolve(gameDir);
   const phone = createPhoneGate({ devices: createDevices({ file: phoneFile }), handle, game });
+  // Cookie không phân biệt cổng: chương trình khác trên 127.0.0.1 cũng nhận được. Nên cookie chỉ giữ mã xem tệp, cho <img>, <video>, <iframe>; API khác phải có mã thật.
+  const viewToken = crypto.randomBytes(18).toString('base64url'), VIEWS = new Set(['/api/media', '/api/shot', '/api/file', '/api/page']);
   let cookieName;
 
-  const authorised = (req, url) => [cookieOf(req, cookieName), req.headers['x-bridge-token'], url.searchParams.get('k')].some(v => equal(v, token));
+  const authorised = (req, url) => [req.headers['x-bridge-token'], url.searchParams.get('k')].some(v => equal(v, token))
+    || (req.method === 'GET' && VIEWS.has(url.pathname) && equal(cookieOf(req, cookieName), viewToken));
 
   const server = http.createServer({ requestTimeout: 0 }, async (req, res) => {
     guardHeaders(res);
@@ -69,7 +72,7 @@ export async function startServer({
       const url = new URL(req.url, `http://${host}`);
       if (!url.pathname.startsWith('/api/')) {
         if (req.method !== 'GET') return no(405, 'Không hỗ trợ');
-        if (equal(url.searchParams.get('k'), token)) res.setHeader('Set-Cookie', `${cookieName}=${token}; HttpOnly; SameSite=Strict; Path=/`);
+        if (equal(url.searchParams.get('k'), token)) res.setHeader('Set-Cookie', `${cookieName}=${viewToken}; HttpOnly; SameSite=Strict; Path=/`);
         return serveFile(req, res, game, url.pathname);
       }
       if (!authorised(req, url)) return no(401, 'Sai mã. Mở lại bằng địa chỉ trong cửa sổ lệnh.');
@@ -94,7 +97,7 @@ export async function startServer({
   });
   try { await listen(port); } catch (e) { if (e.code !== 'EADDRINUSE') throw e; await listen(0); }
   const actual = server.address().port;
-  cookieName = `cty_k_${actual}`;
+  cookieName = `cty_xem_${actual}`;
   await phone.start();
   /** Dừng êm: đưa tin đang giữ sang hàng chờ của Orca, thôi nhận tin và tệp mới, chờ tin đang gửi có kết quả và trả lời xong cho trang rồi mới đóng. */
   let ending;
@@ -126,7 +129,7 @@ export async function main({ open = false } = {}) {
     setTimeout(() => process.exit(0), 100);
   };
   // Một kho dữ liệu chỉ một cầu nối: hai cái cùng ghi thì sổ chống gửi trùng sẽ sai
-  if (!await holdData(DATA, leave)) { console.error('Đã có một cầu nối khác đang chạy với cùng dữ liệu. Tắt nó trước: node tools/dung-em.mjs'); process.exit(1); }
+  if (!await holdData(DATA, leave)) { console.error('Đã có một cầu nối khác đang chạy với cùng dữ liệu. Tắt nó trước: node bridge/tools/dung-em.mjs'); process.exit(1); }
   for (const s of ['SIGINT', 'SIGTERM', 'SIGBREAK', 'SIGHUP']) process.on(s, () => leave());
   running = await startServer();
   const { url } = running;

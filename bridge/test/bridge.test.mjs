@@ -82,7 +82,33 @@ test('chặn Host, Origin, mã lạ; không lộ file ngoài thư mục game', a
   assert.equal(sends().length, 0);
   const page = await s.request(`/?k=${s.token}`, { headers: { 'x-bridge-token': '' } });
   const cookie = page.headers['set-cookie'][0].split(';')[0];
-  assert.equal((await s.request('/api/state', { headers: { 'x-bridge-token': '', cookie } })).status, 200);
+  assert.equal((await s.request('/api/state', { headers: { 'x-bridge-token': '', cookie } })).status, 401);
+});
+
+test('cookie chỉ mở được tệp xem, không gọi được API', async t => {
+  fs.writeFileSync(path.join(dir, 'index.html'), 'xin chào');
+  const own = fs.mkdtempSync(path.join(dir, '../cty-cookie-')); // có tải ảnh lên: đừng để lại thư mục trong kho chung của các bài khác
+  const s = await boot({}, { ledgerFile: path.join(own, 'requests.json') });
+  t.after(s.close);
+  const page = await s.request(`/?k=${s.token}`, { headers: { 'x-bridge-token': '' } });
+  const cookie = page.headers['set-cookie'][0].split(';')[0], only = { 'x-bridge-token': '', cookie };
+  assert.ok(!page.headers['set-cookie'].join().includes(s.token));
+  for (const u of ['state', 'chat?chatId=c1', 'du-an', 'find?q=a', 'track', 'text?id=a', 'phone', 'hang'])
+    assert.equal((await s.request('/api/' + u, { headers: only })).status, 401, u);
+  for (const u of ['send', 'hang', 'open', 'upload', 'unattach', 'du-an', 'phone', 'media', 'shot', 'file', 'page'])
+    assert.equal((await s.post('/api/' + u, {}, only)).status, 401, u);
+  assert.equal(sends().length, 0);
+  const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64');
+  const up = await s.request('/api/upload?name=a.png&botId=b1&chatId=c1', { method: 'POST', body: png, headers: { origin: `http://127.0.0.1:${s.port}`, 'content-type': 'application/octet-stream' } });
+  const id = up.json?.id ?? up.json?.file?.id;
+  assert.ok(id, JSON.stringify(up.json));
+  const see = headers => s.request('/api/media?id=' + id, { headers: { 'x-bridge-token': '', ...headers } }).then(r => r.status);
+  assert.equal(await see({ cookie }), 200);
+  assert.equal(await see({}), 401);
+  const name = cookie.split('=')[0];
+  assert.equal(await see({ cookie: `${name}=sai` }), 401);
+  assert.equal((await s.request('/api/state', { headers: { 'x-bridge-token': '', cookie: `${name}=${s.token}` } })).status, 401);
+  assert.equal((await s.request(`/api/state?k=${cookie.split('=')[1]}`, { headers: { 'x-bridge-token': '' } })).status, 401);
 });
 
 test('bấm hai lần chỉ gửi một tin', async t => {
