@@ -1,7 +1,7 @@
 name: test
 
 # Kho riêng tư dùng hạn mức Actions có hạn mỗi tháng, nên chạy ít thôi:
-# bài góp chỉ kiểm trên Windows (máy người chơi đang dùng), đẩy lên main thì kiểm thêm Ubuntu.
+# bài góp chỉ kiểm trên Windows (máy người chơi đang dùng), đẩy lên main hoặc bấm chạy tay thì kiểm thêm Ubuntu.
 on:
   workflow_dispatch:
   pull_request:
@@ -22,7 +22,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: ${{ fromJSON(github.event_name == 'push' && '["windows-latest","ubuntu-latest"]' || '["windows-latest"]') }}
+        os: ${{ fromJSON(github.event_name == 'pull_request' && '["windows-latest"]' || '["windows-latest","ubuntu-latest"]') }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 10
     steps:
