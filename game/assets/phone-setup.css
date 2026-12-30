@@ -1,0 +1,10 @@
+/* Tấm "Dùng trên điện thoại" trên máy tính */
+.setup{width:min(760px,94vw);max-height:92vh;padding:0 6px;border-width:32px;border-image:url(art/khung/thoai.webp) 51 fill stretch}.setup .body{max-height:calc(92vh - 110px);overflow-y:auto;padding:2px 4px}.setup h3{margin:14px 0 5px;font-size:18px}.setup p{margin:5px 0}
+.switch{display:flex;align-items:center;gap:14px;font-size:19px;font-weight:700}.switch i{position:relative;width:64px;height:34px;border:3px solid var(--ink);border-radius:19px;background:#b9a68c}.switch i::after{content:"";position:absolute;left:2px;top:2px;width:24px;height:24px;border-radius:50%;background:#fff;border:2px solid var(--ink);transition:left .12s}.switch.on i{background:var(--green)}.switch.on i::after{left:32px}
+.setup .big{padding:8px 18px;font-size:18px;font-weight:700;background:var(--gold);border:3px solid var(--ink)!important;border-radius:10px}.setup .big:disabled{opacity:.5;cursor:default}
+.setup .qr{display:grid;grid-template-columns:220px 1fr;gap:18px;align-items:center}.setup .qr canvas{width:220px;height:220px;border:3px solid var(--ink);background:#fff;image-rendering:pixelated}.setup .qr b.code{display:block;margin:4px 0;font:700 30px/1.2 Consolas,monospace;letter-spacing:.1em}
+.setup .cmd{display:block;padding:8px 11px;font:15px/1.45 Consolas,monospace;overflow-wrap:anywhere;color:#ffeccb;background:#3a2a20;border-radius:7px;user-select:all}.setup .bad{color:#a82715;font-weight:700}.setup .good{color:#3c6b1d;font-weight:700}
+.setup .device{display:flex;align-items:center;gap:12px;padding:7px 0;border-top:2px dashed #cfae7c}.setup .device span{flex:1}.setup .device small{display:block;font-size:15px;color:#7b5333}.setup .device button{padding:4px 14px;font-weight:700;color:#fff;background:var(--red);border:2.5px solid var(--ink)!important;border-radius:8px}
+.snd>.bye{padding:0;min-height:0;border-radius:50%;color:#fff}
+/* lần chạm đầu làm nút loa vẽ lại biểu tượng giữa lúc nhấn và nhả; hình không nhận chuột thì cú chạm không bị mất */
+#sound-tokens svg{pointer-events:none}

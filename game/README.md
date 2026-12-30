@@ -1,0 +1,31 @@
+# Phần game
+
+**Mở thật:** `node start.mjs` ở thư mục gốc (trạng thái và tin gửi đi qua Orca). **Xem thử đủ chức năng:** `node start.mjs --demo`. **Xem nhanh không cần Node:** bấm đúp `index.html`, không gửi gì thật.
+
+**Trò chuyện:** bấm bot để mở sổ bên phải. Enter gửi, Shift+Enter xuống dòng, Alt+1…9 đổi bot khi đang gõ, PageUp/PageDown lật trang, Esc đóng. Kéo mép trái để đổi bề rộng.
+
+Phím: WASD/mũi tên đi, Shift chạy, E nói chuyện, 1-9 gặp ngay từng bot, G giao việc, B bảng việc, M bản đồ, / tìm, Alt hiện tên, Esc tạm dừng. `?intro=1` xem lại cảnh vào cửa.
+
+| Muốn thay | Sửa ở |
+|---|---|
+| Bot nào ngồi phòng nào, mang hình nào, tên văn phòng, dự án | `du-lieu/van-phong.json`, không sửa mã (xem `van-phong.mau.json`) |
+| Bố trí phòng, bàn, chỗ chờ, vùng cản, ảnh nền | `assets/data/floor-plan.js` + `assets/art/trong/` |
+| Cảnh ngoài trời, vị trí cây/xe/hàng rào, đường dẫn hình | `assets/data/world-plan.js` + `assets/art/ngoai/` |
+| Sư tử Giám đốc | `assets/art/trong/` (15 khung một hàng: đứng, gõ, ngủ, nam ×4, đông ×4, bắc ×4) |
+| 12 nhân vật và chân dung | `assets/art/` (tờ `bots`, mỗi hàng một hình) + `assets/avatars/`; thứ tự hàng ở `looks` trong `floor-plan.js` |
+| Dữ liệu mẫu | `assets/data/sample-bots.js`, `sample-state.js`, `sample-projects.js` (mở `index.html`); `../bridge/fake/` (`--demo`) |
+
+Mã: `orca-link.js` gọi API; `coordination.js` ai chờ sếp, chống gửi trùng, theo dõi việc; `simulation.js` hoạt cảnh theo trạng thái; `boss-visits.js` sư tử tới cạnh người đang nói chuyện, về ghế khi có người vào phòng; bàn và hình của từng bot do cầu nối xếp (`cho` trong `/api/state`), 12 bàn có sẵn rồi 4 bàn kê thêm; `scene*.js`, `lighting.js` vẽ; `conversation.js` đọc chat, tin vừa gửi, chưa đọc; `dialogue.js` khung sổ và ô viết; `chat-page.js` trang chat; `chat-tree.js` + `chat-tree.css` cây chat mẹ và việc con; `rich-text.js` Markdown thành DOM an toàn; `old-asks.js` chồng việc cũ; `task-paper.js`, `task-board.js`, `panels.js`, `hud.js` giao diện.
+`window.setState(danhSachBot, trangThai, chat)` vẫn dùng được để ép trạng thái bằng tay (khi đó ngừng nghe Orca).
+`tools/make-images.cjs <thư mục hình gốc>`: nén hình gốc về đúng cỡ hiển thị, ghi vào `assets/art/` (bản `phone/` nhẹ hơn). Hình gốc cỡ lớn không nằm trong kho này; thay một hình thì sửa thẳng tệp trong `assets/art/`, giữ đúng cỡ và vị trí khung. Đổi nội dung một hình đã phát hành thì đổi tên tệp, vì điện thoại giữ hình theo tên.
+`asset-loader.js` nạp trong nhà trước, sân và mái sau; thiếu hình ngoài trời thì vẫn dùng được.
+
+## Điện thoại và âm thanh
+- `assets/device.js` nhận ra điện thoại; toàn bộ giao diện điện thoại nằm trong `assets/phone/`. Thử trên máy tính: thêm `?phone=1` rồi thu nhỏ cửa sổ.
+- `assets/audio/`: mọi tiếng do mã tạo ra bằng Web Audio, không có tệp âm thanh.
+- `sw.js` giữ khung game trên điện thoại, không giữ `/api`.
+
+## Vườn dự án, họp sáng, tủ đồ
+- `projects.js` đọc dữ liệu (60 giây một lần), `garden.js` vẽ cây và các tấm giấy, `morning.js` họp và gửi việc số một, `suits.js` tủ đồ, `company.css` kiểu dáng.
+- Chỗ trồng cây ở `WorldPlan.garden`. Hình áo do `tools/make-suits.cjs` nhuộm từ hình gốc.
+- Phím V: vườn. Phím H: họp sáng. Kiểm: `npm run test:ui -- cong-ty`.

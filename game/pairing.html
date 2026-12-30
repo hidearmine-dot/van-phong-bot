@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#9fcb62">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Văn phòng bot">
+  <title>Ghép điện thoại với Văn phòng bot</title>
+  <link rel="manifest" href="/app.webmanifest" crossorigin="use-credentials">
+  <link rel="apple-touch-icon" href="/assets/phone/icon-180.png">
+  <link rel="icon" href="/assets/phone/icon-192.png">
+  <link rel="stylesheet" href="/assets/phone/pairing.css">
+</head>
+<body>
+  <main>
+    <img src="/assets/phone/icon-192.png" alt="" width="96" height="96">
+    <h1>Ghép điện thoại này</h1>
+    <p id="lead">Trên máy tính ở công ty, mở game, bấm nút Điện thoại rồi bấm "Tạo mã ghép".</p>
+    <label for="code">Mã 8 chữ trên máy tính</label>
+    <input id="code" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" maxlength="12" placeholder="ABCD EFGH">
+    <button id="go" type="button">Ghép điện thoại này</button>
+    <p id="say" role="status"></p>
+    <p id="tip" class="tip">Muốn có biểu tượng sư tử như ứng dụng: bấm nút Chia sẻ của Safari, chọn "Thêm vào MH chính" trước, mở biểu tượng đó rồi gõ mã trong ứng dụng. Safari và ứng dụng được tính là hai máy.</p>
+  </main>
+  <script src="/assets/phone/pairing.js"></script>
+</body>
+</html>
