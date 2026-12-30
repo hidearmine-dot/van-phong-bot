@@ -1,0 +1,13 @@
+# Dữ liệu riêng của từng máy: không bao giờ đưa lên
+/du-lieu/
+.data/
+.env*
+
+node_modules/
+/shots/
+*.log
+*.tmp
+*.part
+*.moi
+.DS_Store
+Thumbs.db
