@@ -1,0 +1,25 @@
+// Chưa đọc, bong bóng, nhịp đọc, xin quyền, việc cũ. Chạy: node bao-tin.test.cjs
+const L=require('./lib.cjs'),{make,ck,until,bad}=require('./fake.cjs');(async()=>{const f=await make();f.ask(3,11,'c3',5*864e5,'Câu cũ rồi?',['Ừ','Thôi']);f.s.agents=[{orcaSessionId:'c4',workspace:f.names[4],state:'blocked',updatedAt:Date.now()-3e4}];f.save();
+const {b,p,errors}=await L.start(f.url,1366,768,{seen:true});await p.waitForFunction(()=>document.querySelectorAll('.face').length===12,{timeout:15000});await L.sleep(600);
+const count=(s,t)=>p.evaluate((s,t)=>[...document.querySelectorAll(s)].filter(n=>n.textContent.includes(t)).length,s,t),talk=()=>p.$eval('#talk',e=>!e.hidden);
+const reply=(i,id,text)=>{const at=Date.now(),c=f.s.chatsOf[f.names[i]].find(c=>c.id===id);Object.assign(c,{lastActivityAt:at,lastSaid:text,lastTurn:{state:'settled',at,outcome:'success'}});f.s.transcripts[id].entries.push({kind:'message',role:'assistant',text});f.s.agents=[...f.s.agents.filter(a=>a.orcaSessionId!==id),{orcaSessionId:id,workspace:f.names[i],state:'done',updatedAt:at}];f.save();};
+await p.click('[data-bot=tho-code]');await L.sleep(800);reply(8,'d8','mới một');reply(1,'c1','chat đang xem');
+ck('chân dung có số chưa đọc',await until(()=>p.$('[data-bot=ke-toan] .new'),14000));ck('tiêu đề tab có số',/1 mới/.test(await p.title()),await p.title());ck('chat đang xem không bị tính',!(await p.$('[data-bot=tho-code] .new'))&&await until(()=>count('.pages .bot','chat đang xem')));
+await L.sleep(300);await p.screenshot({path:L.OUT+'cty-n1.png'});
+await p.reload();await p.waitForFunction(()=>document.querySelectorAll('.face').length===12,{timeout:15000});await L.sleep(600);ck('tải lại trang vẫn nhớ chưa đọc',!!(await p.$('[data-bot=ke-toan] .new')));
+ck('bong bóng Đã trả lời trong cảnh, bấm mở đúng chat',await (async()=>{await p.evaluate(()=>{VanPhong.boss.x=1068;VanPhong.boss.y=800;VanPhong.camera.snap(VanPhong.boss);});await L.sleep(500);await p.screenshot({path:L.OUT+'cty-n2.png'});const q=await p.evaluate(()=>{const a=OfficeSimulator.byId.get('ke-toan'),p=OfficeSimulator.coordinates(a);const s=VanPhong.camera.screen(p.x,p.y-90);for(let dy=-30;dy<=30;dy+=6){const r=GameScene.pick(s.x,s.y+dy);if(r?.reply)return [s.x,s.y+dy];}return null;});if(!q)return false;await p.mouse.click(...q);await L.sleep(900);return await p.evaluate(()=>Dialogue.chatId)==='d8';})());
+ck('mở ra thì hết chưa đọc',await until(async()=>!(await p.$('[data-bot=ke-toan] .new'))&&!/mới/.test(await p.title())));
+// xin quyền: chỉ mở Orca
+await p.click('[data-bot=do-thi-truong]');await L.sleep(900);ck('xin quyền: chỉ có nút mở Orca, khoá gửi',await count('.ask.lock .orca','Mở trong Orca')===1&&!(await p.$('.options'))&&await p.$eval('.pen .seal',e=>e.disabled));await p.keyboard.type('thử');await p.keyboard.press('Enter');await L.sleep(500);ck('Enter cũng không gửi',f.sends().length===0);
+// nhịp đọc
+await p.click('[data-bot=don-kho]');await L.sleep(1200);let a=f.reads();await L.sleep(6200);const open=f.reads()-a;ck('chat mở: 2-3 giây một lần ('+open+' lần/6,2s)',open>=2&&open<=4);
+await p.evaluate(()=>{Object.defineProperty(document,'hidden',{value:true,configurable:true});document.dispatchEvent(new Event('visibilitychange'));});await L.sleep(500);a=f.reads();await L.sleep(4000);ck('tab ẩn thì ngừng đọc',f.reads()===a);
+await p.evaluate(()=>{Object.defineProperty(document,'hidden',{value:false,configurable:true});document.dispatchEvent(new Event('visibilitychange'));});await L.sleep(900);ck('hiện lại thì đọc tiếp',f.reads()>a);
+const w=()=>p.$eval('#talk',e=>e.offsetWidth),w0=await w();const g=await p.$eval('.grip',e=>{const r=e.getBoundingClientRect();return [r.x+10,300];});await p.mouse.move(...g);await p.mouse.down();await p.mouse.move(g[0]-200,300,{steps:4});await p.mouse.up();ck('kéo rộng được',await w()>w0+150);await p.screenshot({path:L.OUT+'cty-n3.png'});
+await p.keyboard.press('Escape');ck('Esc đóng sổ',!(await talk()));await L.sleep(400);a=f.reads();await L.sleep(3600);ck('đóng sổ thì ngừng đọc',f.reads()===a);
+// việc cũ
+await p.click('#clock-old');await L.sleep(300);await p.screenshot({path:L.OUT+'cty-n4.png'});ck('chồng việc cũ có câu',await count('.oldlist .memo','Câu cũ rồi?')===1);await p.click('.oldlist .memo');await L.sleep(900);ck('bấm là tới câu, trả lời được',await count('.ask.old .options button','Ừ')===1);
+await p.evaluate(()=>[...document.querySelectorAll('.options button')][0].click());ck('trả lời việc cũ kèm số việc',await until(()=>/việc #11/.test(f.sends().at(-1)?.[3]??'')));await p.keyboard.press('Escape');await L.sleep(200);
+const s=await p.evaluate(()=>{const c=VanPhong.camera;VanPhong.boss.x=200;VanPhong.boss.y=230;c.snap(VanPhong.boss);const M=OfficeLayout.pile;return c.screen(M.x,M.y-8);});ck('chồng giấy biến mất khi hết',await p.evaluate(()=>Coordination.oldAsks().length)===0);
+await p.keyboard.press('b');await L.sleep(300);ck('bảng việc vẫn có câu cũ',await count('.memo','Câu cũ rồi?')===1);
+process.exitCode=bad()?1:0;console.log('hỏng',bad(),errors.slice(0,3));await b.close();f.kill();process.exit(process.exitCode);})().catch(e=>{console.log(e);process.exit(1)});
