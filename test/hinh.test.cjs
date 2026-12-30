@@ -26,7 +26,7 @@ const f=await F.make(),b2=await L.pp.launch({executablePath:L.CH.path,headless:t
 let block=true,sum=0;const c=await p2.createCDPSession(),ids=new Map();await c.send('Network.enable');c.on('Network.responseReceived',e=>ids.set(e.requestId,e.response.url));c.on('Network.loadingFinished',e=>{if(!/^data:/.test(ids.get(e.requestId)||'data:'))sum+=e.encodedDataLength;});
 await p2.setRequestInterception(true);p2.on('request',r=>block&&/art\/(ngoai|phone\/(dat|mai|mat))/.test(r.url())?r.abort():r.continue());await p2.evaluateOnNewDocument(()=>localStorage.setItem('van-phong-vao-cua','1'));
 await p2.goto(f.url+'&phone=1');ck('Hình ngoài trời chưa về: vẫn vào được công ty',await until(()=>p2.evaluate(()=>document.getElementById('loading').hidden&&!GameAssets.img.roof)));
-await p2.evaluate(()=>{Boss.place({x:852,y:1090});});ck('Ra sân lúc chưa có mái: không trắng, không lỗi',await until(()=>p2.evaluate(()=>GameScene.roof===0&&GameCamera.y>1000&&GameScene.canvas.getContext('2d').getImageData(20,20,1,1).data[1]>120)));
+await p2.evaluate(()=>{Lighting.mode='day';Boss.place({x:852,y:1090});});ck('Ra sân lúc chưa có mái: không trắng, không lỗi',await until(()=>p2.evaluate(()=>GameScene.roof===0&&GameCamera.y>1000&&GameScene.canvas.getContext('2d').getImageData(20,20,1,1).data[1]>120)));
 block=false;ck('Có mạng lại thì tự nạp nốt sân và mái',await until(()=>p2.evaluate(()=>!!GameAssets.img.roof&&!!GameAssets.img.ground),15000));await L.sleep(600);
 ck('Điện thoại tải lần đầu dưới 4 MB',sum<4*1048576&&sum>1048576,(sum/1048576).toFixed(2));console.log('    tải lần đầu',(sum/1048576).toFixed(2),'MB');
 await b2.close();f.kill();process.exit(F.bad()?1:0);})().catch(e=>{console.error(e);process.exit(1);});
