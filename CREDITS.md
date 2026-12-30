@@ -15,7 +15,7 @@ Mã trong kho theo [giấy phép riêng của kho](LICENSE), chỉ dành cho ng�
 | Biểu tượng ứng dụng | `game/assets/phone/icon-*.png` | Làm từ hình của bộ trên | Như hình gốc |
 | Âm thanh, nhạc nền | `game/assets/audio/` | Mã Web Audio tự tạo tiếng lúc chạy. Không có tệp ghi âm, không dùng mẫu của ai | Theo LICENSE |
 | Phông chữ | không có tệp phông nào trong kho | Dùng phông có sẵn trên máy người xem (Candara, Trebuchet MS, phông tròn của hệ điều hành...) | Không phát hành phông nào |
-| Tạo mã QR | `game/assets/qr-code.js` | Mã viết trong dự án này; không thấy ghi công thư viện nào. "QR Code" là nhãn hiệu của DENSO WAVE | Theo LICENSE |
+| Tạo mã QR | `game/assets/qr-code.js` | Mã viết trong dự án này. Cách tính mã định dạng và mã phiên bản giống [QR Code generator library](https://www.nayuki.io/page/qr-code-generator-library), nên ghi công: Copyright (c) Project Nayuki, giấy phép MIT (chép ở cuối trang). "QR Code" là nhãn hiệu của DENSO WAVE | Theo LICENSE |
 
 ## Công cụ đã dùng lúc làm hình
 
@@ -28,3 +28,15 @@ Mã trong kho theo [giấy phép riêng của kho](LICENSE), chỉ dành cho ng�
 ## Không có trong kho
 
 Hình gốc cỡ lớn (khoảng 27 MB) không kèm theo. Hai tệp `game/tools/make-images.cjs` và `make-suits.cjs` cần bộ hình đó mới chạy được.
+
+## Giấy phép của Project Nayuki
+
+Chỉ áp dụng cho phần tính mã QR nói ở trên, không áp dụng cho phần còn lại của kho.
+
+> Copyright (c) Project Nayuki. (MIT License)
+> https://www.nayuki.io/page/qr-code-generator-library
+>
+> Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
+>
+> - The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
+> - The Software is provided "as is", without warranty of any kind, express or implied, including but not limited to the warranties of merchantability, fitness for a particular purpose and noninfringement. In no event shall the authors or copyright holders be liable for any claim, damages or other liability, whether in an action of contract, tort or otherwise, arising from, out of or in connection with the Software or the use or other dealings in the Software.

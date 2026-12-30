@@ -1,5 +1,7 @@
 'use strict';
-/* Tạo mã QR tại chỗ (không gọi dịch vụ ngoài): chữ thường, mức sửa lỗi M, cỡ 1 đến 10. QrCode(text) -> mảng hàng true/false. */
+/* Tạo mã QR tại chỗ (không gọi dịch vụ ngoài): chữ thường, mức sửa lỗi M, cỡ 1 đến 10. QrCode(text) -> mảng hàng true/false.
+   Cách tính mã định dạng, mã phiên bản giống thư viện QR Code generator của Project Nayuki, nên ghi công:
+   Copyright (c) Project Nayuki. (MIT License) https://www.nayuki.io/page/qr-code-generator-library */
 window.QrCode = text => {
   const EC=[10,16,26,18,24,16,18,22,22,26],BLOCKS=[1,1,1,2,2,4,4,4,5,5],TOTAL=[26,44,70,100,134,172,196,242,292,346],ALIGN=[[],[6,18],[6,22],[6,26],[6,30],[6,34],[6,22,38],[6,24,42],[6,26,46],[6,28,50]];
   const bytes=new TextEncoder().encode(text),v=TOTAL.findIndex((t,i)=>t-EC[i]*BLOCKS[i]>=bytes.length+(i>8?3:2));if(v<0)throw new Error('Chữ quá dài cho mã QR');

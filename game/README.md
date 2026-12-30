@@ -11,8 +11,8 @@ Phím: WASD/mũi tên đi, Shift chạy, E nói chuyện, 1-9 gặp ngay từng 
 | Bot nào ngồi phòng nào, mang hình nào, tên văn phòng, dự án | `du-lieu/van-phong.json`, không sửa mã (xem `van-phong.mau.json`) |
 | Bố trí phòng, bàn, chỗ chờ, vùng cản, ảnh nền | `assets/data/floor-plan.js` + `assets/art/trong/` |
 | Cảnh ngoài trời, vị trí cây/xe/hàng rào, đường dẫn hình | `assets/data/world-plan.js` + `assets/art/ngoai/` |
-| Sư tử Giám đốc | `assets/art/trong/` (15 khung một hàng: đứng, gõ, ngủ, nam ×4, đông ×4, bắc ×4) |
-| 12 nhân vật và chân dung | `assets/art/` (tờ `bots`, mỗi hàng một hình) + `assets/avatars/`; thứ tự hàng ở `looks` trong `floor-plan.js` |
+| Sư tử Giám đốc | `assets/art/nguoi/su-tu*.webp` (15 khung một hàng: đứng, gõ, ngủ, nam ×4, đông ×4, bắc ×4) |
+| 12 nhân vật và chân dung | `assets/art/nguoi/bots.webp` (mỗi hàng một hình) + `assets/characters/avatars/`; thứ tự hàng ở `looks` trong `floor-plan.js` |
 | Dữ liệu mẫu | `assets/data/sample-bots.js`, `sample-state.js`, `sample-projects.js` (mở `index.html`); `../bridge/fake/` (`--demo`) |
 
 Mã: `orca-link.js` gọi API; `coordination.js` ai chờ sếp, chống gửi trùng, theo dõi việc; `simulation.js` hoạt cảnh theo trạng thái; `boss-visits.js` sư tử tới cạnh người đang nói chuyện, về ghế khi có người vào phòng; bàn và hình của từng bot do cầu nối xếp (`cho` trong `/api/state`), 12 bàn có sẵn rồi 4 bàn kê thêm; `scene*.js`, `lighting.js` vẽ; `conversation.js` đọc chat, tin vừa gửi, chưa đọc; `dialogue.js` khung sổ và ô viết; `chat-page.js` trang chat; `chat-tree.js` + `chat-tree.css` cây chat mẹ và việc con; `rich-text.js` Markdown thành DOM an toàn; `old-asks.js` chồng việc cũ; `task-paper.js`, `task-board.js`, `panels.js`, `hud.js` giao diện.
