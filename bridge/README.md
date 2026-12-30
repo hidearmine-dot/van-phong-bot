@@ -1,0 +1,126 @@
+# Cầu nối trang game ↔ Orca
+
+**Chạy:** ở thư mục gốc gõ `node start.mjs` (Windows: bấm đúp `bridge/start.cmd` cũng được). Trình duyệt tự mở địa chỉ có mã riêng. Đóng cửa sổ lệnh là tắt. Cần Node 22 trở lên và lệnh `orca`, không cài gói nào.
+
+**Xem thử bằng dữ liệu bịa:** `node start.mjs --demo`. Dùng Orca giả trong `fake/`, dữ liệu nằm ở thư mục tạm, cổng 4620.
+
+**Thử không gửi thật:** đặt biến `DRY_RUN=1` rồi chạy `node start.mjs` (PowerShell: `$env:DRY_RUN=1; node start.mjs`). Trạng thái là thật, lệnh gửi và mở chat chỉ được in ra.
+
+## Ai ngồi đâu, mang hình nào (`lib/office.mjs`)
+- Danh sách bot đọc từ Orca. Tự xếp 16 bàn; bot thứ 17 trở đi vẫn có trong danh sách nhưng không có bàn. Quá 12 bot thì hình dùng lại, đổi màu.
+- `du-lieu/van-phong.json`: tệp duy nhất người dùng sửa tay (tên văn phòng, phòng, hình, tên hiện, dự án). Tự tạo bản trống khi chưa có. Mẫu kèm chú thích: `van-phong.mau.json` ở gốc kho. Lưu xong là có tác dụng, không cần tắt mở. Tệp hỏng thì báo, dùng bản trước, không ghi đè.
+- `du-lieu/cho-ngoi.json`: máy tự ghi chỗ và hình đã xếp để lần sau không đổi. Xoá thì xếp lại từ đầu.
+- `/api/state` thêm `congTy`, `truongNhom`, `loiCauHinh`; mỗi bot thêm `ten` và `cho {ban, hinh, mau}` (`null` khi hết bàn).
+
+## API
+- `GET /api/state`: trạng thái các bot. Dạng dữ liệu: xem `../game/assets/data/sample-state.js`.
+- `POST /api/open {botId, chatId}`
+- `POST /api/send {botId, chatId | "new", text, requestId, item?, files?, now?}` trả `{ok, accepted, chatId, error}`
+  - Chat đang bận thì tin được **giữ** ở cầu nối: trả thêm `held: true` và `hang`. `now: true` và chat mới thì không giữ. Không đọc được trạng thái chat thì gửi thẳng.
+- `POST /api/hang {do, id | botId+chatId, by?}`: `gui` (gửi luôn), `het` (gửi hết luôn, đúng thứ tự), `sua` (rút tin, trả `message`; bấm lại cùng `by` vẫn lấy được), `bo`. Hàng hiện tại nằm ở `hang` trong `/api/state`: `giu` đang giữ, `gui` vừa rời hàng. Mã: `lib/held.mjs`, tệp `du-lieu/hang-giu.json`.
+  - Bot xong lượt thì gửi tin đầu hàng, đợi lượt đó xong mới gửi tin sau. Tắt êm: chuyển hết sang hàng của Orca. Tắt đột ngột: tin thành `chua`, chỉ gửi khi sếp bấm.
+- Ghi chú cho `/api/send`:
+  - `item` là số việc đang trả lời. Có `item` thì tin được thêm `Trả lời việc #n "tên việc": ` ở đầu. Không có `item` thì chỉ thêm khi chữ trùng đúng một lựa chọn của câu hỏi trong chat đó.
+  - `files`: mã tệp đã tải lên (tối đa 10), có tệp thì `text` được trống. `now: true` thêm `--now`: chen vào lượt đang chạy.
+  - `chatId: "new"`: mở chat mới bằng `agent launch`, trả `chatId` thật. `hidden: true` nghĩa là Orca không mở dạng chat.
+- `POST /api/upload?chatId&name`: thân là nguyên tệp, `application/octet-stream`. Trả `{ok, id, kind}`. Với chat mới, `chatId` là `new.<botId>`. Khung hình, ảnh nhỏ: `?of=<mã>&role=frame|thumb&t&w&h&dur`.
+- `GET /api/media?id&v=thumb`: xem lại tệp theo mã, có Range.
+- `POST /api/unattach {id}`: bỏ tệp chưa gửi.
+- `GET /api/chat?botId&chatId&limit&rev`: đoạn chat đã làm sạch (tối đa 100 mục Orca), chỉ chat thuộc các bot trong Orca. Trả `{ok, at, state, more, rev, entries}`; gửi lại `rev` cũ mà chưa có gì mới thì trả `{ok, same:true}`.
+  - `entries[].k`: `me` sếp (kèm `q` câu đang trả lời, `media` tệp gửi từ game, `files` số tệp khác), `bot` (kèm `refs`: tệp được nhắc), `steps` bước công cụ (`list[]`: `t` câu mô tả hoặc tên bằng lời thường, `at`, `end`, `bad`, `run`), `mail` thư giữa các agent hoặc lịch hẹn, `event` (`pending` là đang chờ người), `error`.
+  - Có `at` (giờ) và `shots` (mã ảnh sếp dán trong Orca) khi `log` là `ok`. `turn`: giờ bắt đầu và số bước của lượt cuối. `log: none`: không nối được tệp phiên, chỉ có tên bước.
+- `GET /api/shot?id`: ảnh sếp dán trong Orca. `GET /api/file|page|text?id`: tệp bot nhắc tới. `GET /api/page?id&flow=1`: mockup trong dòng chat. Mã chỉ sinh ra khi đọc chat, hết khi tắt cầu nối.
+- `GET /api/find?botId&q`: tìm trong 40 chat mới nhất của bot (cả chat đã đóng), mỗi chat 100 mục cuối. Đệm 5 phút trong bộ nhớ.
+- `GET /api/track?id`: tin đã gửi đang ở đâu (`queued`, `submitted`, `running`, `done`, `refused`, `unknown`). `id` là `track` mà `/api/send` trả về; chỉ nhận mã do chính cầu nối này gửi.
+
+Vài trường dễ nhầm: `paused` (bot), `idle` (works), `since` và `old` (asks, chờ quá 3 ngày: không còn giữ bot ở trạng thái ask), `repliedAt` (chats, giờ trả lời xong gần nhất), `downSince` (khi mất kết nối).
+`asks[].item = null` nghĩa là chat đang đứng chờ bạn (xin quyền...), không gắn việc nào.
+
+## Chat mẹ và việc con (`lib/workers.mjs`)
+- Mỗi bot có thêm `kids[]`: `{id, dispatchId, parent, title, task, agent, state, startedAt, endedAt, open, finding?}`. `state`: `run`, `ask`, `wait`, `err`, `stop`, `done`. `finding`: đang tìm chat mẹ. `closed[]`: chat mẹ đã đóng mà còn việc con.
+- Tìm mẹ theo mã phiên của chat giao việc, ghi trong đề bài của worker. Không có thì mới dùng tên, và chỉ khi đúng một chat trùng tên. Vẫn không rõ thì `parent: null`, trang xếp vào "Việc khác".
+- Mỗi worker chỉ tra một lần (`worker-show`, `agent read`, đôi khi `worker-read`), rồi nhớ mã phiên, thư mục, giờ kết thúc trong `du-lieu/viec-con.json`. Không lưu nội dung chat.
+- Đọc và nhắn dùng lại `/api/chat`, `/api/send` với `chatId` là `id` của con. Chỉ nhận con thuộc việc của đúng bot đó. Chỉ gửi được khi `open`.
+- `worker-read` trả cả suy nghĩ và nguyên văn lệnh; cầu nối bỏ hai thứ này, chỉ lấy câu mô tả, tên công cụ, giờ, xong hay lỗi.
+
+## Trạng thái (ưu tiên từ trên xuống)
+| state | khi nào |
+|---|---|
+| ask | có việc Needs you, hoặc chat đang chờ người |
+| err | trong 24 giờ có worker hỏng, hoặc lượt chat gần nhất bị lỗi |
+| work | chat đang chạy, worker đang làm, hoặc việc In progress |
+| wait | việc Waiting, hoặc chỉ còn worker đứng yên |
+| rest | còn lại |
+| unknown | không đọc được |
+
+Orca tắt: `ok:false`, mọi bot `unknown`, không giữ dữ liệu cũ.
+
+## Nhịp đọc và tải máy
+- Không ai mở trang (quá 30 giây) thì không gọi lệnh nào.
+- `agent list` 4 giây một lần; bot có động tĩnh thì đọc lại ngay. Bot đang làm 10 giây, chờ/lỗi 30 giây, nghỉ 60 giây. Thư 15 giây.
+- Tối đa 4 lệnh cùng lúc. Mỗi lệnh khoảng 150–190 ms (lâu nhất đo được 390 ms). Lần đọc đầu khoảng 3 giây.
+- Đo 1 phút với trang đang mở: khoảng 110 lệnh. CPU của tiến trình Orca CLI con chưa đo được riêng.
+- Sổ chat đang mở: thêm một lệnh đọc mỗi 2 đến 3 giây (khoảng 175 ms một lần), và một lệnh chờ 1 giây khi có tin chưa xong. Đọc chậm thì tự giãn tới 10 giây. Đóng sổ hoặc ẩn tab thì ngừng.
+- Xem giờ từng lệnh: `BRIDGE_LOG=1`
+
+## An toàn
+Chỉ nghe `127.0.0.1`; mã mới mỗi lần chạy; kiểm Host và Origin; không qua shell; chỉ có các API trên; mọi phản hồi kèm CSP chặn mã chèn, nối ra ngoài, ảnh ngoài và gán HTML bằng chuỗi. Nội dung chat chỉ nằm trong bộ nhớ vài giây, không ghi đĩa, không in ra; DRY_RUN chỉ in độ dài tin. Trước khi gọi CLI đã bỏ mọi biến `ORCA_*`, `CLAUDE*`. Sổ chống gửi trùng: `du-lieu/requests.json`. Không rõ tin đã tới chưa thì không tự gửi lại.
+
+## Tiến trình, giờ, ảnh dán trong Orca (`lib/session-log.mjs`)
+- Nguồn: tệp phiên Claude `%APPDATA%/orca/claude-profiles/*/home/projects/<nhà bot>/*.jsonl`. Chỉ đọc, chỉ thư mục nhà của đúng bot.
+- Nối chat với tệp: các câu gần nhất của bot trong `agent read` phải có nguyên văn trong tin của bot ở đúng một tệp. Không tệp nào hoặc hai tệp cùng khớp thì không dùng.
+- Chỉ lấy câu mô tả, tên công cụ, giờ, xong hay lỗi. Không lấy suy nghĩ, lệnh, kết quả công cụ. Câu mô tả được che chỗ giống khoá.
+- Đọc 4 MB cuối, lùi thêm khi cần (tối đa 48 MB), sau đó chỉ đọc phần mới.
+- Bot Codex: không có, trang ghi rõ.
+
+## Tệp bot nhắc tới, mockup (`lib/seen-files.mjs`)
+- Mockup `::orca-visual{...}`: chỉ tên trần, chỉ trong thư mục hình của đúng chat đó.
+- Tệp khác: phải nằm trong nhà bot, `chat-scratch`, `~/orca/workspaces`, `~/Documents/outputs`, hoặc thư mục ghi trong `du-lieu/thu-muc-xem.json` (ví dụ `["D:\\du-an"]`). Bỏ thư mục ẩn, `node_modules`, tên giống khoá, ổ mạng, đường tắt ra ngoài.
+- Trang HTML chạy trong iframe `sandbox="allow-scripts"` và CSP `sandbox` riêng: nguồn `null`, không cookie, không mạng, không cửa sổ mới, không đổi được trang game. Trang chỉ báo ra chiều cao và bề rộng. Thư viện chỉ từ CDN Orca cho phép; trang có ảnh trên máy thì không có CDN. Ảnh tối đa 8 MB một tệp, 16 MB và 32 ảnh một trang.
+
+## Kho dữ liệu chung và đổi bản
+- Kho nằm ở `du-lieu/` cạnh `start.mjs` (đổi bằng biến `CTY_DU_LIEU`). Git bỏ qua thư mục này. Khi tải bản mới của trò chơi, giữ lại thư mục đó hoặc trỏ `CTY_DU_LIEU` về nó.
+- Một kho chỉ một cầu nối. Mở cái thứ hai thì báo lỗi rồi thoát. Thử nghiệm phải đặt `CTY_DU_LIEU` sang thư mục khác.
+- `node tools/dung-em.mjs`: dừng êm. Cầu nối từ chối tin và tệp mới, chờ tin đang gửi có kết quả (tối đa 40 giây) rồi thoát. Lệnh đi qua ống riêng của máy (Windows: named pipe, macOS và Linux: socket trong thư mục tạm), không thêm API nào.
+- `node tools/chuyen-du-lieu.mjs <thư mục dữ liệu cũ> [--tat-ban-cu]`: chép dữ liệu từ kho khác sang kho này. Có `--tat-ban-cu` thì chờ bản cũ gửi xong rồi tắt giúp (chỉ Windows). Chạy lại được nhiều lần, chỉ đọc bản cũ. Đừng xoá thư mục cũ: chat cũ còn ghi đường dẫn tới ảnh ở đó.
+
+## Ảnh và video
+- Orca CLI không có cờ đính kèm. Cầu nối lưu tệp vào `du-lieu/media`, rồi nối đường dẫn tuyệt đối vào cuối tin để bot tự mở. Khi đọc lại chat, đoạn đường dẫn được đổi thành mã tệp.
+- Tài liệu: PDF, TXT, MD, CSV, XLSX, DOCX (tối đa 50 MB, không nhận tệp có macro).
+- Nhận theo nội dung: PNG, JPEG, WebP, GIF (tối đa 25 MB), MP4, MOV, WebM (tối đa 500 MB). Cả kho tối đa 10 GB, ổ đĩa phải còn trống 2 GB. Tệp ghi dòng chảy ra đĩa.
+- Tệp đã gửi không tự xoá. Nháp bỏ quên quá 7 ngày thì dọn khi khởi động.
+- Đổi chỗ cầu nối thì trỏ `CTY_DU_LIEU` đúng kho; thiếu thì ảnh cũ trong chat chỉ còn dòng "Có tệp, mở trong Orca".
+- CSP chỉ nới một chỗ: `media-src blob:`, để trích khung hình từ video vừa chọn.
+
+## Chưa thử
+- **macOS và Linux.** Mã có đường riêng nhưng chưa chạy trên máy thật: thư mục dữ liệu của Orca (`~/Library/Application Support/orca`, `~/.config/orca`), lệnh `orca` (trên Linux tên này có thể trùng trình đọc màn hình Orca; trỏ đúng tệp bằng `BRIDGE_ORCA_BIN`), socket dừng êm, nhận đường dẫn tệp kiểu `/Users/...` trong chat, Tailscale.
+- Bài kiểm tự động dùng Orca, gh, Tailscale giả, không gửi tin thật.
+
+## Lệnh Orca đang dùng
+- Gửi vào chat có sẵn: `orca agent send`.
+- Chat mới: `orca agent launch --worktree=path:<nhà bot> --surface=chat --prompt=...`. CLI không có lệnh riêng "chat mới cho bot"; đây là cách tương đương mở tab mới trong nhà bot. Chưa chọn được model riêng của bot.
+- Mở chat: `orca bot chats open --focus`.
+
+## Kiểm
+Ở thư mục gốc: `npm test` (cầu nối), `npm install` rồi `npm run test:ui` (giao diện, cần Chrome). `node bridge/tools/snapshot.mjs` đọc Orca thật rồi so với CLI: chỉ đọc, không ghi, không gửi.
+
+## Cửa điện thoại (mặc định tắt)
+Bật bằng nút điện thoại trên trang máy tính. Khi bật, cầu nối mở thêm cổng `127.0.0.1:4611`; Tailscale Serve chuyển HTTPS vào đó. Cổng bận thì báo lỗi, không tự đổi cổng.
+
+- Xem lệnh Tailscale: `node tools/phone-command.mjs` (chỉ in, không chạy). **Không bao giờ dùng `tailscale funnel`.**
+- Cấu hình và danh sách máy: `du-lieu/phone.json` (tên máy, tài khoản chủ, khoá đường vào, mã băm chìa khoá từng máy). Chép cầu nối sang thư mục khác mà không mang theo tệp này thì khoá đổi, phải chạy lại lệnh Tailscale và ghép lại điện thoại.
+- Mỗi yêu cầu phải qua lần lượt: khoá đường vào do Serve thêm vào đường dẫn; không có dấu Funnel, đúng tên máy, HTTPS, địa chỉ thuộc mạng Tailscale; `Tailscale-User-Login` đúng tài khoản chủ; Origin; chìa khoá của máy đã ghép.
+- Mã ghép: 8 ký tự, một lần, 5 phút, sai 5 lần thì huỷ, đóng tấm trên máy tính là chết. Tối đa 10 máy; bỏ không 90 ngày thì phải ghép lại.
+- Từ điện thoại chỉ có `state`, `chat`, `track`, `send`, `hang`, `upload`, `media`, `unattach`. Không mở tab Orca, không quản lý việc ghép.
+- `GET|POST /api/phone` chỉ có ở cửa máy này: `{do: on|off|code|cancel|remove, id?}`.
+- `GET /api/state?rev=`: chưa có gì đổi thì chỉ trả `{ok, at, rev, same:true}`.
+- Khoá đường vào phân biệt Serve với trình duyệt hay máy khác, không chống được chương trình chạy sẵn trên chính máy tính này.
+
+Kiểm: `npm test` và `npm run test:ui -- phone` (Tailscale giả, Orca giả).
+
+## Dự án, vườn, họp sáng (`lib/projects.mjs`, `garden.mjs`, `project-book.mjs`, `repo-news.mjs`)
+- `GET /api/du-an?rev=` trả các dự án, ba dòng họp, việc số một, việc chưa rõ dự án. `POST /api/du-an` với `do`: `gan`, `lo`, `viec`, `xong`, `bo`, `boqua`.
+- Khai dự án ở mục `duAn` của `du-lieu/van-phong.json`. `du-lieu/du-an.json` là sổ máy ghi: bot được chọn lo trong game, việc đã gán, việc số một; khi `van-phong.json` không có `duAn` thì danh sách lấy từ đây. Tệp hỏng thì báo, không ghi đè. `du-lieu/so-du-an.json`: số kết quả, do bạn hay bot của bạn ghi, cầu nối chỉ đọc. Dạng: `{"duAn": {"<id>": {"chiSo": "Đơn mỗi tuần", "donVi": "đơn", "capNhat": "2026-01-08", "diem": [{"tu": "2026-01-01", "den": "2026-01-07", "giaTri": 12}]}}}`.
+- Đoán dự án theo repo, thư mục, cụm chữ. Cụm dài xét trước: có hai dự án "Bếp" và "Tin Bếp" thì việc "Tin Bếp: ..." không lẫn sang "Bếp". Dấu hiệu chỉ hai nơi thì để chưa rõ.
+- `gh pr list` và `git log` chỉ đọc, nhớ 15 phút, chỉ chạy khi có trang đang mở. Lỗi thì `la.loi`, không bao giờ thành số 0.
+- Số kết quả không vào log, không vào tin gửi bot. Kiểm bằng `test/projects.test.mjs`; `BRIDGE_REPO_BIN` thay gh và git bằng bản giả.

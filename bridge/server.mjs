@@ -1,0 +1,138 @@
+// Cầu nối trang game <-> Orca. Hai cửa, đều chỉ nghe 127.0.0.1: cửa máy này (mỗi lần chạy một mã riêng)
+// và cửa điện thoại (mặc định tắt, xem lib/phone-gate.mjs).
+import crypto from 'node:crypto';
+import { execFile } from 'node:child_process';
+import fs from 'node:fs';
+import http from 'node:http';
+import path from 'node:path';
+import { pathToFileURL } from 'node:url';
+import { DATA, ROOT } from './lib/orca.mjs';
+import { holdData } from './lib/one-at-a-time.mjs';
+import { createCollector } from './lib/collect.mjs';
+import { createActions } from './lib/act.mjs';
+import { createHeld } from './lib/held.mjs';
+import { createChats } from './lib/chat.mjs';
+import { createMedia } from './lib/media.mjs';
+import { createSeenFiles } from './lib/seen-files.mjs';
+import { createSessionLogs } from './lib/session-log.mjs';
+import { createOffice } from './lib/office.mjs';
+import { createGarden } from './lib/garden.mjs';
+import { createFind } from './lib/find.mjs';
+import { createApi } from './lib/api.mjs';
+import { createDevices } from './lib/phone-devices.mjs';
+import { createPhoneGate } from './lib/phone-gate.mjs';
+import { cookieOf, equal, guardHeaders, json, readJson, serveFile } from './lib/web.mjs';
+
+export async function startServer({
+  port = Number(process.env.PORT) || 4610,
+  gameDir = path.resolve(ROOT, '..', 'game'),
+  ledgerFile = path.join(DATA, 'requests.json'),
+  phoneFile = path.join(DATA, 'phone.json'),
+  token = crypto.randomBytes(18).toString('base64url'),
+  dryRun = !!process.env.DRY_RUN,
+  mediaDir = path.dirname(ledgerFile),
+  mediaLimits,
+  seenFiles = {},
+  sessionLogs = {},
+  botsDir,
+  newsOf,
+  heldEvery,
+  heldBlind,
+} = {}) {
+  const collector = createCollector({ botsDir, kidsFile: path.join(mediaDir, 'viec-con.json') });
+  const media = createMedia({ dir: mediaDir, limits: mediaLimits });
+  const seen = createSeenFiles({ rootsFile: path.join(mediaDir, 'thu-muc-xem.json'), ...seenFiles });
+  const actions = createActions({ collector, ledgerFile, media, dryRun });
+  const logs = createSessionLogs(sessionLogs);
+  const chats = createChats({ collector, actions, media, seen, logs });
+  const held = createHeld({ actions, chats, collector, media, file: path.join(mediaDir, 'hang-giu.json'), dryRun, every: heldEvery, blind: heldBlind });
+  const office = createOffice({ dir: mediaDir });
+  const garden = createGarden({ collector, dir: mediaDir, listed: office.projects, ...(newsOf ? { newsOf } : {}) });
+  const handle = createApi({ office, held, garden, collector, chats, actions, media, seen, logs, find: createFind({ collector }) });
+  const game = path.resolve(gameDir);
+  const phone = createPhoneGate({ devices: createDevices({ file: phoneFile }), handle, game });
+  let cookieName;
+
+  const authorised = (req, url) => [cookieOf(req, cookieName), req.headers['x-bridge-token'], url.searchParams.get('k')].some(v => equal(v, token));
+
+  const server = http.createServer({ requestTimeout: 0 }, async (req, res) => {
+    guardHeaders(res);
+    const no = (status, error) => json(req, res, status, { ok: false, error });
+    try {
+      const actual = server.address().port;
+      const host = req.headers.host;
+      if (host !== `127.0.0.1:${actual}` && host !== `localhost:${actual}`) return no(403, 'Host lạ');
+      const origin = req.headers.origin;
+      if (origin !== undefined && origin !== `http://${host}`) return no(403, 'Origin lạ');
+      if (req.headers['sec-fetch-site'] === 'cross-site' && req.url.startsWith('/api/')) return no(403, 'Trang khác gọi');
+
+      const url = new URL(req.url, `http://${host}`);
+      if (!url.pathname.startsWith('/api/')) {
+        if (req.method !== 'GET') return no(405, 'Không hỗ trợ');
+        if (equal(url.searchParams.get('k'), token)) res.setHeader('Set-Cookie', `${cookieName}=${token}; HttpOnly; SameSite=Strict; Path=/`);
+        return serveFile(req, res, game, url.pathname);
+      }
+      if (!authorised(req, url)) return no(401, 'Sai mã. Mở lại bằng địa chỉ trong cửa sổ lệnh.');
+      if (await handle(req, res, url, { posts: ['/api/send', '/api/hang', '/api/open', '/api/upload', '/api/unattach', '/api/du-an'] })) return;
+      if (url.pathname === '/api/phone' && req.method === 'GET') return json(req, res, 200, await phone.status());
+      if (url.pathname === '/api/phone' && req.method === 'POST') {
+        if (!origin) return no(403, 'Thiếu Origin');
+        const r = await readJson(req);
+        return r.body ? json(req, res, 200, await phone.admin(r.body)) : no(r.status, r.error);
+      }
+      return no(404, 'Không có API này');
+    } catch (e) {
+      console.error(e);
+      if (!res.headersSent) json(req, res, 500, { ok: false, accepted: false, error: 'Cầu nối lỗi: ' + e.message });
+    }
+  });
+  server.on('close', () => { collector.stop(); held.stop(); phone.close(); });
+
+  const listen = p => new Promise((resolve, reject) => {
+    server.once('error', reject);
+    server.listen(p, '127.0.0.1', () => { server.off('error', reject); resolve(); });
+  });
+  try { await listen(port); } catch (e) { if (e.code !== 'EADDRINUSE') throw e; await listen(0); }
+  const actual = server.address().port;
+  cookieName = `cty_k_${actual}`;
+  await phone.start();
+  /** Dừng êm: đưa tin đang giữ sang hàng chờ của Orca, thôi nhận tin và tệp mới, chờ tin đang gửi có kết quả và trả lời xong cho trang rồi mới đóng. */
+  let ending;
+  const drain = (ms = 40000) => ending ??= (async () => {
+    media.stop();
+    const until = Date.now() + ms, left = await held.close(Math.min(25000, ms * .7)); // hàng giữ sang Orca trước, rồi mới thôi gửi
+    actions.stop();
+    while ((actions.busy() || media.busy()) && Date.now() < until) await new Promise(r => setTimeout(r, 50));
+    const clean = !actions.busy() && !left;
+    await new Promise(r => setTimeout(r, 300)); // câu trả lời cuối kịp về tới trang
+    await new Promise(r => { server.close(r); server.closeAllConnections(); });
+    return clean;
+  })();
+  return { drain, held, server, port: actual, token, url: `http://127.0.0.1:${actual}/?k=${token}` };
+}
+
+/** Mở trình duyệt mặc định. Không mở được thì thôi, địa chỉ vẫn in trong cửa sổ lệnh. */
+function openPage(url) {
+  const [file, args] = process.platform === 'win32' ? ['rundll32', ['url.dll,FileProtocolHandler', url]] : process.platform === 'darwin' ? ['open', [url]] : ['xdg-open', [url]];
+  execFile(file, args, () => {});
+}
+
+export async function main({ open = false } = {}) {
+  let running = null, leaving = null;
+  const leave = async reply => {
+    if (!leaving) console.log('Đang dừng: chờ tin đang gửi xong…');
+    const clean = await (leaving ??= running ? running.drain() : Promise.resolve(true));
+    reply?.(clean); console.log(clean ? 'Đã dừng.' : 'Đã dừng, có tin chưa rõ kết quả. Mở chat kiểm tra trước khi gửi lại.');
+    setTimeout(() => process.exit(0), 100);
+  };
+  // Một kho dữ liệu chỉ một cầu nối: hai cái cùng ghi thì sổ chống gửi trùng sẽ sai
+  if (!await holdData(DATA, leave)) { console.error('Đã có một cầu nối khác đang chạy với cùng dữ liệu. Tắt nó trước: node tools/dung-em.mjs'); process.exit(1); }
+  for (const s of ['SIGINT', 'SIGTERM', 'SIGBREAK', 'SIGHUP']) process.on(s, () => leave());
+  running = await startServer();
+  const { url } = running;
+  console.log(`Cầu nối đang chạy: ${url}`);
+  console.log(process.env.DRY_RUN ? 'DRY_RUN: không gửi, không mở chat thật.' : 'Đóng cửa sổ này để tắt.');
+  if (open) openPage(url);
+}
+
+if (process.argv[1] && fs.existsSync(process.argv[1]) && import.meta.url === pathToFileURL(fs.realpathSync(process.argv[1])).href) await main({ open: process.argv.includes('--open') });
