@@ -78,14 +78,14 @@ window.Conversation = (() => {
     }
   }
   const born=id=>/^new\./.test(id);           // 'new.<bot>': chat chưa mở, tin đầu tiên sẽ mở
-  function post({bot,chatId,text,ask=null,quiet=false,files=[],now=false}){
-    const m=add({id:++serial,quiet,botId:bot.id,chatId,text:text.trim(),files,now,ask:ask&&{item:ask.item,version:ask.version,question:ask.question,title:ask.title},had:chats.has(chatId)?copies(chatId,{text,files:files.some(a=>!a.sid)?[]:files})*!files.length:null,at:Date.now()});return run(m);
+  function post({bot,chatId,text,ask=null,quiet=false,files=[],now=false,req=null}){
+    const m=add({id:++serial,quiet,botId:bot.id,chatId,text:text.trim(),files,now,req,ask:ask&&{item:ask.item,version:ask.version,question:ask.question,title:ask.title},had:chats.has(chatId)?copies(chatId,{text,files:files.some(a=>!a.sid)?[]:files})*!files.length:null,at:Date.now()});return run(m);
   }
   function run(m){
     m.state='sending';m.error='';unsent();emit();
     const go=async()=>{                      // cùng một chat thì gửi lần lượt, đúng thứ tự sếp gõ
       const up=m.files.length?await A.ready(m.files):{ok:true,ids:[]};unsent();
-      const bot=T.byId.get(m.botId),r=!up.ok?up:bot?await T.deliver({bot,chatId:born(m.chatId)?'new':m.chatId,text:m.text,ask:m.ask,files:up.ids,now:m.now}):{ok:false,error:'Không thấy bot này'};
+      const bot=T.byId.get(m.botId),r=!up.ok?up:bot?await T.deliver({bot,chatId:born(m.chatId)?'new':m.chatId,text:m.text,ask:m.ask,files:up.ids,now:m.now,req:m.req}):{ok:false,error:'Không thấy bot này'};
       if(r.track)taken.add(r.track);
       if(r.held&&!r.twin){drop(m,true);return r;}             // cầu nối đang giữ: hiện ở hàng giữ, không phải tin đã gửi
       if(r.ok)Object.assign(m,{state:r.twin?'twin':r.queued?'queued':'received',track:r.track??null});else Object.assign(m,{state:'error',error:r.error||'Chưa gửi được'});

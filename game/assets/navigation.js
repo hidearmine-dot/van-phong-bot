@@ -1,11 +1,12 @@
 'use strict';
 window.OfficeNavigation = (() => {
-  const M=window.OfficeLayout, width=M.width/M.cell, height=M.height/M.cell, total=width*height;
-  const point=id=>({x:(id%width+.5)*M.cell,y:(Math.floor(id/width)+.5)*M.cell});
-  const cellAt=(x,y)=>Math.floor(y/M.cell)*width+Math.floor(x/M.cell);
+  const M=window.OfficeLayout, width=(M.width-M.left)/M.cell, height=(M.height-M.top)/M.cell, total=width*height;
+  const point=id=>({x:M.left+(id%width+.5)*M.cell,y:M.top+(Math.floor(id/width)+.5)*M.cell});
+  const cellAt=(x,y)=>Math.floor((y-M.top)/M.cell)*width+Math.floor((x-M.left)/M.cell);
   const open=new Uint8Array(total);
-  const link=()=>Array.from({length:total},(_,id)=>{
-    if(!open[id])return [];
+  const touch=(b,id,more)=>{if(!b)return true;const p=point(id),m=(more+1)*M.cell+M.bodyRadius;return p.x>b[0]-m&&p.x<b[2]+m&&p.y>b[1]-m&&p.y<b[3]+m;};
+  const link=(old,box)=>Array.from({length:total},(_,id)=>{
+    if(old&&!touch(box,id,1))return old[id];if(!open[id])return [];
     const a=point(id);
     return [id-width,id+width,...(id%width?[id-1]:[]),...((id+1)%width?[id+1]:[])].filter(n=>{
       if(!open[n])return false;
@@ -13,8 +14,8 @@ window.OfficeNavigation = (() => {
       return [1,2,3,4,5].every(k=>M.clear(a.x+(b.x-a.x)*k/6,a.y+(b.y-a.y)*k/6));
     });
   }),edges=[];
-  /** Tính lại chỗ đi được, sau khi kê thêm bàn. */
-  function rebuild(){for(let i=0;i<total;i++){const p=point(i);open[i]=Number(M.clear(p.x,p.y));}edges.splice(0,edges.length,...link());}
+  /** Tính lại chỗ đi được, sau khi kê thêm bàn. Có box [trái,trên,phải,dưới] thì chỉ tính lại vùng đó. */
+  function rebuild(box){for(let i=0;i<total;i++){if(!touch(box,i,0))continue;const p=point(i);open[i]=Number(M.clear(p.x,p.y));}edges.splice(0,edges.length,...link(box&&[...edges],box));}
   rebuild();
   const snap=(x,y)=>{
     const start=cellAt(x,y);
@@ -24,6 +25,13 @@ window.OfficeNavigation = (() => {
       const p=point(i),d=(p.x-x)**2+(p.y-y)**2;
       if(d<dist){best=i;dist=d;}
     }
+    return best;
+  };
+
+  /** Ô đi được gần nhất chưa ai giữ, trong cùng phòng; -1 nếu quá xa. */
+  const near=(x,y,taken)=>{
+    let best=-1,dist=70*70;
+    for(let i=0;i<total;i++)if(open[i]&&!taken.has(i)){const p=point(i),d=(p.x-x)**2+(p.y-y)**2;if(d<dist){best=i;dist=d;}}
     return best;
   };
 
@@ -101,5 +109,5 @@ window.OfficeNavigation = (() => {
     return null;
   }
 
-  return {rebuild,point,cellAt,snap,locate,staticPath,plan,open,edges};
+  return {rebuild,point,cellAt,snap,near,locate,staticPath,plan,open,edges};
 })();

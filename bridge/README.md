@@ -116,11 +116,25 @@ Bật bằng nút điện thoại trên trang máy tính. Khi bật, cầu nối
 - `GET /api/state?rev=`: chưa có gì đổi thì chỉ trả `{ok, at, rev, same:true}`.
 - Khoá đường vào phân biệt Serve với trình duyệt hay máy khác, không chống được chương trình chạy sẵn trên chính máy tính này.
 
-Kiểm: `npm test` và `npm run test:ui -- phone` (Tailscale giả, Orca giả).
+- **Không để màn trắng:** `lib/pages.mjs` chèn `game/assets/phone/watch.css` và `watch.js` thẳng vào HTML (CSP chỉ mở đúng mã băm) và gắn `?b=<dấu bản>` vào mã, kiểu dáng. Đừng đưa `<script src>` hay `<link rel=stylesheet>` trở lại phần `<head>`: Safari sẽ không vẽ gì khi còn chờ. Mã chạy xong phải gọi `OpenWatch.ok()`.
+- `sw.js` chỉ giữ trang game khi đã đủ mọi tệp của đúng bản đó. Đổi bản thì đổi `BOX` trong `sw.js` và `BAN` trong `lib/pages.mjs`.
+- `/ghep?lai=1`: mở trang ghép cả khi máy đã ghép.
+- `POST /api/loi` (cả máy chưa ghép, vẫn phải qua Serve và đúng tài khoản): `{loi, dong, app, ban}`, tối đa 2 KB; mỗi giờ 30 dòng cho máy đã ghép, 6 dòng cho máy chưa ghép. Ghi vào `du-lieu/loi-dien-thoai.txt`, tối đa 64 KB, đã lọc mã, khoá, tên máy, lời chat.- Tên văn phòng trên trang ghép, trang báo lỗi và trang báo mất nối lấy từ `van-phong.json`.
 
-## Dự án, vườn, họp sáng (`lib/projects.mjs`, `garden.mjs`, `project-book.mjs`, `repo-news.mjs`)
+Kiểm: `npm test`, `npm run test:ui -- phone`, `npm run test:ui -- mo-dien-thoai` (Tailscale giả, Orca giả).
+
+## Dự án (Phòng sản phẩm), họp sáng (`lib/projects.mjs`, `project-api.mjs`, `project-book.mjs`, `repo-news.mjs`)
 - `GET /api/du-an?rev=` trả các dự án, ba dòng họp, việc số một, việc chưa rõ dự án. `POST /api/du-an` với `do`: `gan`, `lo`, `viec`, `xong`, `bo`, `boqua`.
-- Khai dự án ở mục `duAn` của `du-lieu/van-phong.json`. `du-lieu/du-an.json` là sổ máy ghi: bot được chọn lo trong game, việc đã gán, việc số một; khi `van-phong.json` không có `duAn` thì danh sách lấy từ đây. Tệp hỏng thì báo, không ghi đè. `du-lieu/so-du-an.json`: số kết quả, do bạn hay bot của bạn ghi, cầu nối chỉ đọc. Dạng: `{"duAn": {"<id>": {"chiSo": "Đơn mỗi tuần", "donVi": "đơn", "capNhat": "2026-01-08", "diem": [{"tu": "2026-01-01", "den": "2026-01-07", "giaTri": 12}]}}}`.
+- Khai dự án ở mục `duAn` của `du-lieu/van-phong.json`. `du-lieu/du-an.json` là sổ máy ghi: bot được chọn lo trong game, việc đã gán, việc số một; `quay` là hình cái quầy. Khi `van-phong.json` không có `duAn` thì danh sách lấy từ đây. Tệp hỏng thì báo, không ghi đè. `du-lieu/so-du-an.json`: số kết quả, do bạn hay bot của bạn ghi, cầu nối chỉ đọc. Dạng: `{"duAn": {"<id>": {"chiSo": "Đơn mỗi tuần", "donVi": "đơn", "capNhat": "2026-01-08", "diem": [{"tu": "2026-01-01", "den": "2026-01-07", "giaTri": 12}]}}}`.
 - Đoán dự án theo repo, thư mục, cụm chữ. Cụm dài xét trước: có hai dự án "Bếp" và "Tin Bếp" thì việc "Tin Bếp: ..." không lẫn sang "Bếp". Dấu hiệu chỉ hai nơi thì để chưa rõ.
 - `gh pr list` và `git log` chỉ đọc, nhớ 15 phút, chỉ chạy khi có trang đang mở. Lỗi thì `la.loi`, không bao giờ thành số 0.
 - Số kết quả không vào log, không vào tin gửi bot. Kiểm bằng `test/projects.test.mjs`; `BRIDGE_REPO_BIN` thay gh và git bằng bản giả.
+
+## Nhận hàng, sổ gu, nhu cầu (`lib/goods.mjs`, `needs.mjs`, `taste-book.mjs`, `chat-facts.mjs`, `reception.mjs`)
+- `GET /api/nhan-hang?rev=` trả `mon` (tối đa 5), `con` (còn bao nhiêu), `sau` (món để sau), `daNhan`, `nhu` (tối đa 3), `tat`, `soGu`, `duong` (đường dẫn `so-gu.md`, chỉ có khi sổ có dòng), `dangDoc`. `?gu=1` trả các dòng sổ gu.
+- `POST /api/nhan-hang` với `do`: `nhan` (`key`, `y`: dung, roi, sai, them, sau; `cau`), `cat` (cất hết), `xoa` (`id`), `tat` (`loai`, `tat`), `ke` (`botId`, `loai`), `go`.
+- Gửi tin vẫn qua `/api/send`. Mỗi món có mã cố định `ma` làm `requestId`, nên hai máy cùng bấm cũng chỉ một tin.
+- Luật là hàm thuần ở `goods.mjs` (72 giờ, 5 món) và `needs.mjs` (ngưỡng mệt 6, làm lại 2, rảnh 7 ngày, Kệ 7 ngày).
+- Đọc chat ở nền, hai chat một lúc, chỉ đọc lại chat có đổi và chỉ khi có người đang mở game. Không gọi AI.
+- Kho: `so-gu.json` (cả món đã nhận, loại đã tắt, "Kệ") và `so-gu.md`. Tệp hỏng thì báo lỗi, không ghi đè. Số tiền bị che. Dòng của bot có `"rieng": true` trong `van-phong.json` không vào `so-gu.md`.
+- Kiểm: `test/reception.test.mjs`; giao diện `npm run test:ui -- nhan-hang`.

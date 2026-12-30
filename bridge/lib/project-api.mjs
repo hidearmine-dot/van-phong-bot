@@ -1,4 +1,4 @@
-// API vườn dự án và họp sáng: ghép việc trong Orca, hàng mới ở kho mã, số kết quả. Không gọi AI. Số kết quả không vào log, không vào tin gửi bot.
+// API dự án (Phòng sản phẩm) và họp sáng: ghép việc trong Orca, hàng mới ở kho mã, số kết quả. Không gọi AI. Số kết quả không vào log, không vào tin gửi bot.
 import crypto from 'node:crypto';
 import { createProjectBook } from './project-book.mjs';
 import { NONE, collectThings, healthOf, meetingOf, unclear } from './projects.mjs';
@@ -7,7 +7,7 @@ import { createRepoNews } from './repo-news.mjs';
 const dayOf = t => { const d = new Date(t); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
 const text = (v, n) => (typeof v === 'string' && v.trim() ? v.trim().slice(0, n) : null);
 
-export function createGarden({ collector, dir, listed, newsOf = createRepoNews(), clock = Date.now }) {
+export function createProjectApi({ collector, dir, listed, newsOf = createRepoNews(), clock = Date.now }) {
   const book = createProjectBook({ dir, listed });
 
   async function build() {

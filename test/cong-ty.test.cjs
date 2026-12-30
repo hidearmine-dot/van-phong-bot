@@ -1,4 +1,4 @@
-// Vườn dự án, họp sáng, tủ đồ. Cầu nối thật, Orca/gh/git giả, số giả. node cong-ty.test.cjs [pc|hd|port|land]
+// Phòng sản phẩm với cầu nối thật, họp sáng, tủ đồ. Cầu nối thật, Orca/gh/git giả, số giả. node cong-ty.test.cjs [pc|hd|port|land]
 const L=require('./lib.cjs'),{ck,until,bad,make}=require('./fake.cjs'),P=require('./phone-lib.cjs'),fs=require('fs');const mode=process.argv[2]||'pc',tel=mode==='port'||mode==='land',SHOT=process.env.SHOTS;
 const day=n=>{const d=new Date(Date.now()-n*864e5);return [d.getFullYear(),d.getMonth()+1,d.getDate()].map(x=>String(x).padStart(2,'0')).join('-');};
 const numbers={duAn:{'cua-hang':{chiSo:'Lãi ròng mỗi tuần',donVi:'USD',capNhat:day(1),nguon:'số giả để kiểm',diem:[{tu:day(8),den:day(2),giaTri:12345}],phu:[]},bep:{chiSo:'Ý tưởng được chọn',donVi:'ý',capNhat:day(20),nguon:'số giả để kiểm',diem:[{tu:day(30),den:day(20),giaTri:0}],phu:[{ten:'Món mới trong 7 ngày',giaTri:60},{ten:'Món đang nếm thử',giaTri:25}]}}};
@@ -20,21 +20,21 @@ const at=h=>p.evaluate(h=>{const d=new Date();d.setHours(h,15);Lighting.setClock
 await at(14);ck('buổi chiều không mời',!(await seen('#invite')));await at(8);ck('buổi sáng có lời mời',await until(()=>seen('#invite')));await L.sleep(200);
 if(!tel){const d=await p.evaluate(()=>{const i=document.querySelector('#invite').getBoundingClientRect();return i.width*i.height/(innerWidth*innerHeight);});ck('lời mời nhỏ, không chắn việc',d<.05,d);}await shot('0-loi-moi');
 await tap('#invite .no');ck('bấm một cái là tắt',await until(async()=>!(await seen('#invite'))));await until(()=>file().homNay?.boQua);await p.reload();await until(()=>p.evaluate(()=>window.Projects?.data&&document.getElementById('loading').hidden),15000);await at(8);await L.sleep(400);ck('mở lại trong ngày không mời nữa',!(await seen('#invite')));
-// ---- vườn
-await (tel?hit('.tools button','Vườn'):tap('#token-garden'));
-if(tel){ck('điện thoại: lưới 2 cột (ngang 4), đủ 8 cây',await until(()=>p.evaluate(n=>document.querySelectorAll('.plot:not(.unsure)').length===8&&getComputedStyle(document.querySelector('.plots')).gridTemplateColumns.split(' ').length===n,mode==='land'?4:2)));await L.sleep(500);await fits('vườn');}
-else{await L.sleep(1500);ck('nhảy ra vườn, sếp đứng ngoài sân',await p.evaluate(()=>!Boss.inside()));
-  ck('8 cây đều nằm trong màn',await p.evaluate(()=>WorldPlan.garden.every(g=>{const s=GameCamera.screen(g.x,g.y);return s.x>20&&s.x<innerWidth-20&&s.y>60&&s.y<innerHeight-60;})));}
-await shot('1-vuon');
-const note=id=>p.evaluate(id=>Garden.notes(Projects.byId(id)).map(n=>n.t).join('|'),id);
-ck('Cửa hàng: không ai lo',/Không ai lo/.test(await note('cua-hang')));ck('Bếp: vướng, chưa ai nhận, 5 ngày',/Vướng: chưa ai nhận, 5 ngày/.test(await note('bep')),await note('bep'));ck('gh lỗi thì ghi chưa đọc được, không ghi 0',/Chưa đọc được hàng mới/.test(await note('lop-hoc')),await note('lop-hoc'));ck('không có số thì ghi Chưa có số',/Chưa có số/.test(await note('ban-tin')));
-// bấm cây
-if(tel)await hit('.plot','Bếp thử món');else{const s=await p.evaluate(()=>{const i=Projects.data.duAn.findIndex(d=>d.id==='bep'),g=WorldPlan.garden[i];return GameCamera.screen(g.x,g.y-60);});await p.mouse.click(s.x,s.y);}
-ck('bấm cây ra tấm đúng 4 dòng',await until(()=>p.evaluate(()=>document.querySelectorAll('.pjcard .fact').length===4)));const card=await text('.pjcard');ck('Bếp hiện chuỗi 60, 25, 0',/60 món mới → 25 đang nếm thử → 0 món lên thực đơn/.test(card),card);ck('số cũ hơn 10 ngày thì ghi ngày',/Số cũ, ghi ngày \d+\/\d+/.test(card));await L.sleep(300);await fits('tấm dự án');await shot('2-the-du-an');
-await hit('.acts button','Xem hết');await L.sleep(300);ck('Xem hết có người phụ trách',/Phụ trách/.test(await text('.pjcard')));await fits('xem hết');
+// ---- Phòng sản phẩm
+await (tel?hit('.tools button','Sản phẩm'):tap('#token-room'));
+if(tel){ck('điện thoại: lưới 2 cột (ngang 4), đủ 8 quầy',await until(()=>p.evaluate(n=>document.querySelectorAll('.plot:not(.unsure)').length===8&&getComputedStyle(document.querySelector('.plots')).gridTemplateColumns.split(' ').length===n,mode==='land'?4:2)));await L.sleep(500);await fits('phòng sản phẩm');}
+else{await L.sleep(1500);ck('mở phòng, sếp đứng trong phòng',await p.evaluate(()=>Boss.inside()&&OfficeLayout.areaAt(Boss.x,Boss.y).id==='products'));
+  ck('8 quầy đều nằm trong màn',await p.evaluate(()=>Showroom.stands().length===8&&Showroom.stands().every(g=>{const s=GameCamera.screen(g.x,g.y);return s.x>20&&s.x<innerWidth-20&&s.y>60&&s.y<innerHeight-60;})));}
+await shot('1-phong-san-pham');
+const note=id=>p.evaluate(id=>{const p=Projects.byId(id);return ProjectCard.brief(p).map(n=>n[1]).join('|')+'|'+JSON.stringify(Showroom.look(p));},id);
+ck('Cửa hàng: không ai lo',/Chưa có ai lo.*"who":"ghe"/.test(await note('cua-hang')));ck('Bếp: chuông đỏ, chờ người nhận 5 ngày',/Chờ người nhận 5 ngày.*"bell":true/.test(await note('bep')),await note('bep'));ck('gh lỗi thì ghi chưa đọc được, không ghi 0',/Chưa đọc được món mới.*chua-ro.*"cover":false/.test(await note('lop-hoc')),await note('lop-hoc'));ck('Bản tin có món mới: đèn sáng, có quà',/1 món mới.*sang.*"gifts":1/.test(await note('ban-tin')),await note('ban-tin'));
+// bấm quầy
+if(tel)await hit('.plot','Bếp thử món');else{const s=await p.evaluate(()=>{const g=Showroom.stands().find(g=>g.p.id==='bep');return GameCamera.screen(g.x-20,g.y-50);});await p.mouse.click(s.x,s.y);}
+ck('bấm quầy ra tấm gỗ nhỏ, tối đa hai nút',await until(()=>p.evaluate(()=>{const n=document.querySelectorAll('.woodcard .acts button').length;return n>0&&n<3&&/Bếp/.test(document.querySelector('.woodcard h2').textContent);})));await L.sleep(900);await fits('tấm gỗ');await shot('2-tam-go');await hit('.woodcard .all','Xem hết');ck('Xem hết ra đủ 4 dòng',await until(()=>p.evaluate(()=>document.querySelectorAll('.pjcard .fact').length===4)));const card=await text('.pjcard');ck('Bếp hiện chuỗi 60, 25, 0',/60 món mới → 25 đang nếm thử → 0 món lên thực đơn/.test(card),card);ck('số cũ hơn 10 ngày thì ghi ngày',/Số cũ, ghi ngày \d+\/\d+/.test(card));await L.sleep(300);await fits('tấm dự án');await shot('2b-xem-het');
+ck('Xem hết có người phụ trách',/Phụ trách/.test(await text('.pjcard')));await fits('xem hết');
 await hit('.acts button','Giao việc');ck('Giao việc: điền sẵn bot phụ trách',await until(()=>p.evaluate(()=>Hud.sheetName==='paper'||/paper|giay/.test(Hud.sheetName??'')||!!document.querySelector('.paper textarea'))));const paper=await p.evaluate(()=>document.querySelector('.paper')?.innerText+'\n'+document.querySelector('.paper textarea')?.value);ck('đúng bot phụ trách và tên dự án',/Dò thị trường/.test(paper)&&/Dự án Bếp thử món/.test(paper),paper);await p.evaluate(()=>{Hud.closeSheet();Coordination.setDraft('paper','');});
 // chưa rõ dự án: gán một lần rồi nhớ
-await p.evaluate(()=>Garden.unclear());await L.sleep(300);await fits('gán dự án');await shot('3-chua-ro');
+await p.evaluate(()=>ProjectCard.unclear());await L.sleep(300);await fits('gán dự án');await shot('3-chua-ro');
 for(let i=0;i<4&&!/Đọc lại hợp đồng/.test(await text('.what'));i++){await hit('.chips button','Không thuộc');await L.sleep(500);}
 await hit('.chips button','Cửa hàng online');ck('gán một lần là nhớ',await until(()=>Object.values(file().gan).includes('cua-hang')),JSON.stringify(file().gan));await until(async()=>!/Đọc lại hợp đồng/.test(await text('.what')));ck('không hỏi lại việc đã gán',await p.evaluate(()=>!Projects.data.chuaRo.some(t=>/hợp đồng/.test(t.title))));await p.evaluate(()=>Hud.closeSheet());
 // ---- họp sáng
@@ -63,10 +63,10 @@ await p.evaluate(()=>Suits.open());await L.sleep(500);await fits('tủ đồ');a
 await p.reload();await until(()=>p.evaluate(()=>window.Projects?.data&&document.getElementById('loading').hidden),15000);ck('nhớ áo, mở lại chỉ tải đúng một màu',(await got()).filter((n,i,a)=>a.indexOf(n)===i).join()==='su-tu-do.webp',(await got()).join());
 ck('tự đổi: sáng đen, tối tím, lễ đỏ',await p.evaluate(()=>{const g=(m,d,h)=>Suits.auto(new Date(2026,m-1,d,h)).id;return g(12,30,9)==='den'&&g(12,30,20)==='tim'&&g(9,2,9)==='do'&&g(2,17,9)==='do'&&g(4,26,9)==='do'&&g(3,3,9)==='den';}));
 // ---- chưa cần bot: chọn trong Xem hết, họp thôi nhắc; chọn bot thì cờ mất
-const cuaHang=()=>file().duAn.find(d=>d.id==='cua-hang'),xemHet=async()=>{await p.evaluate(()=>{Hud.closeSheet();Garden.card('cua-hang');});await hit('.acts button','Xem hết');await L.sleep(300);};
+const cuaHang=()=>file().duAn.find(d=>d.id==='cua-hang'),xemHet=async()=>{await p.evaluate(()=>{Hud.closeSheet();ProjectCard.card('cua-hang');});await hit('.woodcard .all','Xem hết');await L.sleep(300);};
 await xemHet();await fits('xem hết, chưa ai lo');await hit('.lead button','Chưa cần bot');ck('ghi cờ chưa cần bot',await until(()=>cuaHang().chuaCanBot===true));
 ck('thẻ ghi chưa cần bot, vẫn chọn được bot',await until(async()=>/Phụ trách: chưa cần bot/.test(await text('.pjcard'))&&!!(await by('.lead button','Chọn bot'))));await fits('chưa cần bot');await shot('8-chua-can-bot');
-ck('nhãn cây đổi',/Chưa cần bot/.test(await note('cua-hang'))&&!/Không ai lo/.test(await note('cua-hang')),await note('cua-hang'));ck('dự án khác vẫn ghi không ai lo',/Không ai lo/.test(await note('video')));
+ck('quầy bỏ ghế, thôi nhắc',/"who":"khong"/.test(await note('cua-hang'))&&!/Chưa có ai lo/.test(await note('cua-hang')),await note('cua-hang'));ck('dự án khác vẫn ghi chưa có ai lo',/Chưa có ai lo/.test(await note('video')));
 await p.evaluate(()=>{Hud.closeSheet();Morning.open();});await until(()=>p.evaluate(()=>document.querySelectorAll('.tv .hopline b').length===3));await L.sleep(600);const hop=await text('.morning');ck('họp không nhắc Cửa hàng chưa có ai lo',!/chưa có ai lo|Giao một bot lo Cửa hàng online/.test(hop),hop);await shot('9-hop-khong-nhac');
 await xemHet();await hit('.lead button','Chọn bot');await hit('.pjcard .face','Soi lỗi');ck('chọn bot thì cờ tự mất',await until(()=>cuaHang().bot==='soi-loi'&&!('chuaCanBot' in cuaHang())),JSON.stringify(cuaHang()));await p.evaluate(()=>Hud.closeSheet());
 // ---- chưa cần bot mà số kết quả bằng 0: họp phải để sếp chọn người, không tự gửi

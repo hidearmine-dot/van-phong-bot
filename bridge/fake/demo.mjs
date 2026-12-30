@@ -1,4 +1,5 @@
 // Bản xem thử: Orca giả với tiệm bánh bịa, dữ liệu trong thư mục tạm, xoá khi tắt. Không gọi Orca, GitHub hay Tailscale thật.
+import crypto from 'node:crypto';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -7,6 +8,8 @@ import { BOOK, BOTS, OFFICE } from './tiem-mau.mjs';
 
 const MIN = 60e3, HOUR = 60 * MIN, DAY = 24 * HOUR;
 const here = name => fileURLToPath(new URL(name, import.meta.url));
+
+const MOCKUP = '<!doctype html><meta charset="utf-8"><style>body{margin:0;font:18px sans-serif;background:#fff6e4;color:#4a2e1f}main{max-width:880px;margin:auto;padding:32px}h1{font-size:40px;margin:0 0 18px}.b{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}.b div{background:#fff;border-radius:16px;padding:18px}.b i{display:block;height:120px;border-radius:12px;background:#f3c777;margin-bottom:12px}a{display:inline-block;margin-top:22px;padding:16px 28px;border-radius:14px;background:#d9632f;color:#fff}</style><main><h1>Tiệm bánh Nắng</h1><div class="b"><div><i></i>Bánh cốm</div><div><i></i>Bánh su kem</div><div><i></i>Hộp quà Tết</div></div><a>Đặt bánh</a></main>';
 
 export function scenario(now = Date.now()) {
   const id = n => `demo-${String(n).padStart(2, '0')}`, dayOf = ms => { const d = new Date(now - ms); return [d.getFullYear(), d.getMonth() + 1, d.getDate()].map(x => String(x).padStart(2, '0')).join('-'); };
@@ -36,11 +39,15 @@ export function scenario(now = Date.now()) {
   item(6, 14, 'Bài về bánh cốm', 'waiting', 52 * MIN, { wait: { text: 'Đợi tới 20 giờ', at: now - 52 * MIN } });
   s.chatsOf[name(2)][0].lastTurn = { state: 'settled', at: now - 33 * MIN, outcome: 'failed' }; s.chatsOf[name(2)][0].lastActivityAt = now - 33 * MIN;
   item(4, 15, 'Đọc lại hợp đồng thuê quầy', 'in_progress', 2 * HOUR);
+  // hàng chờ nhận ở quầy sảnh: một bản vẽ trong chat và hai việc vừa xong
+  s.doneOf = {}; const done = (i, number, title, ago, closeNote) => { s.doneOf[name(i)] = [{ number, title, status: 'done', updatedAt: now - ago, closedAt: now - ago, chat: { id: id(i + 20) }, links: [], closeNote }]; };
+  done(2, 21, 'Cửa hàng online: sửa nút đặt bánh', 50 * HOUR, 'Nút bấm một lần là nhận đơn.\nĐã thử 12 đơn.'); done(7, 22, 'Lọc tin trùng', 51 * HOUR, 'Bản tin không còn lặp tin.');
+  s.transcripts[id(21)] = said('Vẽ thử trang đặt bánh', 'Bản vẽ đây ạ.\n\n::orca-visual{file="trang-dat-banh.html" title="Cửa hàng online: trang đặt bánh"}');
   const pr = (repo, number, title, made, merged) => ({ number, title, state: merged ? 'MERGED' : 'OPEN', isDraft: false, createdAt: new Date(now - made).toISOString(), mergedAt: merged ? new Date(now - merged).toISOString() : null, url: `https://github.com/${repo}/pull/${number}` });
   s.repo = { 'tiem-nang/bep-moi': { open: [pr('tiem-nang/bep-moi', 14, 'feat: thang điểm nếm thử', 5 * DAY)], merged: [pr('tiem-nang/bep-moi', 12, 'feat: xếp món theo điểm', 4 * DAY, 3 * DAY)] }, 'tiem-nang/tin-bep': { merged: [pr('tiem-nang/tin-bep', 30, 'feat: bộ lọc tin', 20 * HOUR, HOUR)] }, 'tiem-nang/lop-hoc': { merged: [pr('tiem-nang/lop-hoc', 8, 'feat: bài học nhồi bột', 3 * DAY, 2 * DAY)] } };
   const kyg = (den, giaTri) => ({ tu: dayOf(den + 7 * DAY), den: dayOf(den), giaTri });
   const numbers = { duAn: { 'cua-hang': { chiSo: 'Đơn mỗi tuần', donVi: 'đơn', capNhat: dayOf(DAY), nguon: 'số bịa để xem thử', diem: [kyg(15 * DAY, 31), kyg(8 * DAY, 36), kyg(DAY, 44)], phu: [] }, bep: { chiSo: 'Ý được chọn', donVi: 'ý', capNhat: dayOf(DAY), nguon: 'số bịa để xem thử', diem: [kyg(DAY, 0)], phu: [{ ten: 'Món mới trong 7 ngày', giaTri: 9 }, { ten: 'Món đang nếm thử', giaTri: 4 }] } } };
-  return { s, numbers };
+  return { s, numbers, mockup: { chat: id(21), name: 'trang-dat-banh.html', html: MOCKUP } };
 }
 
 /** Tin gửi trong bản xem thử: bot giả làm vài giây rồi trả lời, để thấy đủ một vòng. */
@@ -66,7 +73,8 @@ function answer(dir, s, save) {
 }
 
 export async function prepare() {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'van-phong-bot-demo-')), data = path.join(dir, 'du-lieu'), file = path.join(dir, 'orca.json'), { s, numbers } = scenario();
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'van-phong-bot-demo-')), data = path.join(dir, 'du-lieu'), file = path.join(dir, 'orca.json'), { s, numbers, mockup } = scenario();
+  const box = path.join(dir, 'orca/chat-scratch', crypto.createHash('sha256').update(mockup.chat).digest('hex').slice(0, 32)); fs.mkdirSync(box, { recursive: true }); fs.writeFileSync(path.join(box, mockup.name), mockup.html);
   // ghi ra tệp cạnh rồi đổi tên: Orca giả không bao giờ đọc phải tệp viết dở
   const save = () => { fs.writeFileSync(file + '.moi', JSON.stringify(s)); for (let i = 0; ; i++) try { fs.renameSync(file + '.moi', file); return; } catch (e) { if (i > 200) throw e; } };
   save(); fs.mkdirSync(data); fs.writeFileSync(path.join(dir, 'lenh.log'), '');

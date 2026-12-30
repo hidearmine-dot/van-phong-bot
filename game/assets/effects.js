@@ -1,7 +1,7 @@
 'use strict';
 /* Bụi chân, lá rụng, xe chạy, mây trôi, thư bay. */
 window.Effects = (() => {
-  const W=window.WorldPlan,bits=[],cars=[],letters=[],shaken=new Map(),clouds=Array.from({length:9},(_,i)=>({x:i*330-400+(i%3)*90,y:-260+((i*431)%1650),s:.8+(i%4)*.28}));
+  const W=window.WorldPlan,bits=[],cars=[],letters=[],shaken=new Map(),clouds=Array.from({length:12},(_,i)=>({x:W.bounds.x+40+i*330+(i%3)*90,y:-260+((i*431)%1650),s:.8+(i%4)*.28}));
   let stride=0,nextCar=2.5,side=0,time=0;
   const rnd=(a,b)=>a+Math.random()*(b-a);
   function footstep(x,y,outdoor){
@@ -21,7 +21,7 @@ window.Effects = (() => {
     nextCar-=dt;
     if(nextCar<0){const l=W.road.lanes[side=1-side];cars.push({k:Math.random()<.5?'car-side':'van-side',dir:l.dir,y:l.y,x:l.dir>0?W.bounds.x-120:W.bounds.x+W.bounds.w+120,v:rnd(170,240)});nextCar=rnd(6,15);}
     for(let i=cars.length;i--;){const c=cars[i];c.x+=c.v*c.dir*dt;if(c.x<W.bounds.x-160||c.x>W.bounds.x+W.bounds.w+160)cars.splice(i,1);}
-    for(const c of clouds){c.x+=11*dt;if(c.x>2400)c.x=-720;}
+    for(const c of clouds){c.x+=11*dt;if(c.x>W.bounds.x+W.bounds.w+260)c.x=W.bounds.x-280;}
     for(let i=letters.length;i--;){const l=letters[i];l.t+=dt/l.time;if(l.t>=1){letters.splice(i,1);l.done?.();}}
   }
   const sway=(p,t)=>{const since=time-(shaken.get(p)??-9);return Math.sin(t*1.1+p.x*.013)*.012+(since<.9?Math.sin(since*26)*.055*(1-since/.9):0);};

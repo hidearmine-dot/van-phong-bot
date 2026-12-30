@@ -17,9 +17,5 @@ window.Device = (() => {
     vv?.addEventListener('resize',fit);vv?.addEventListener('scroll',fit);addEventListener('resize',fit);fit();
     for(const k of ['gesturestart','gesturechange'])document.addEventListener(k,e=>e.preventDefault(),{passive:false});   // Safari: chụm tay chỉ phóng cảnh, không phóng trang
   }
-  if(remote&&'serviceWorker' in navigator){              // giữ khung game trên máy để máy công ty tắt vẫn mở ra và báo rõ
-    const make=u=>u==='/sw.js'?u:null,rule=window.trustedTypes?.createPolicy('cty-sw',{createScriptURL:make});
-    navigator.serviceWorker.register(rule?rule.createScriptURL('/sw.js'):'/sw.js').catch(()=>{});
-  }
   return {phone,remote,standalone,font};
 })();

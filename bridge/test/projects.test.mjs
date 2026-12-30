@@ -1,4 +1,4 @@
-// Dự án, vườn, họp sáng: gán đúng dự án, số thiếu/cũ/hỏng, gh lỗi, luật 3 dòng, việc số một. node --test (Orca, gh và git giả)
+// Dự án, họp sáng: gán đúng dự án, số thiếu/cũ/hỏng, gh lỗi, luật 3 dòng, việc số một. node --test (Orca, gh và git giả)
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -48,7 +48,7 @@ test('Bếp hiện chuỗi 60, 25, 0 và nhắc chọn ý', () => {
   const src = { ...num(0), phu: [{ ten: 'Món mới trong 7 ngày', giaTri: 60 }, { ten: 'Món đang nếm thử', giaTri: 25 }] }, h = health('bep', { src });
   assert.deepEqual(h.so.chuoi.map(c => c.giaTri), [60, 25, 0]); assert.equal(h.buoc.kind, 'so0');
 });
-test('lá mới, lá vàng, vướng, không ai lo', () => {
+test('món mới, lâu chưa làm, vướng, không ai lo', () => {
   const h = health('bep', { news: news([pr(1, 'feat: nút lọc', { mergedAt: now - D }), pr(2, 'docs: ghi chú', { mergedAt: now - D }), pr(3, 'fix: cũ', { mergedAt: now - 8 * D }), pr(14, 'luật chấm', { state: 'OPEN', createdAt: now - 5 * D }), pr(15, 'mới mở', { state: 'OPEN', createdAt: now - H })]) });
   assert.equal(h.la.n, 1); assert.equal(h.la.vang, false); assert.deepEqual(h.vuong.map(v => [v.kind, v.number, v.who]), [['pr', 14, null]]);
   assert.equal(health('bep', { news: news([pr(1, 'x', { mergedAt: now - 15 * D })]) }).la.vang, true); assert.equal(health('bep', { news: news([pr(1, 'x', { mergedAt: now - 13 * D })]) }).la.vang, false);
@@ -66,7 +66,7 @@ test('chưa cần bot: thôi nhắc, chỗ vướng vẫn hiện, dự án khác
   const zero = healthOf({ ...byId('bep'), bot: null, botMa: null, chuaCanBot: true }, { things: [], news: null, src: num(0), bots: BOTS, now });
   assert.deepEqual([zero.buoc.kind, zero.buoc.botId], ['so0', null]); const pick = meetingOf([zero], now).picks[0]; assert.equal(pick.botId, null); assert.ok(!pick.nhanLo); assert.match(pick.tin, /3 món ngon nhất/); // trang thấy botId null thì hỏi sếp giao cho ai
 });
-test('gh lỗi: báo chưa đọc được, không báo 0 hay lá vàng', async () => {
+test('gh lỗi: báo chưa đọc được, không báo 0 hay lâu chưa làm', async () => {
   let fail = true, calls = 0; const read = createRepoNews({ keep: 20, run: async (tool, a) => { calls++; assert.deepEqual([tool, a[0], a[1]], ['gh', 'pr', 'list']); if (fail) throw new Error('mạng'); return '[]'; } }), n = await read(byId('bep'));
   assert.equal(n.ok, false); const h = health('bep', { news: n }); assert.deepEqual([h.la.loi, h.la.vang, h.la.chua], [true, false, false]);
   assert.match(meetingOf([h], now).lines[0].text, /^Chưa đọc được kho mã của Bếp thử món/); assert.equal(await read(byId('cua-hang')), null);

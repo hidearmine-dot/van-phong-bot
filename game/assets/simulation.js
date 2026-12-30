@@ -21,7 +21,7 @@ window.OfficeSimulator = (() => {
     return true;
   }
   /** Bot bị xoá khỏi Orca: rời văn phòng, trả bàn. */
-  function dismiss(slug){const a=byId.get(slug);if(!a)return;actors.splice(actors.indexOf(a),1);byId.delete(slug);M.leave(slug);if(meet?.actors.includes(a))meet=null;}
+  function dismiss(slug){const a=byId.get(slug);if(!a)return;actors.splice(actors.indexOf(a),1);byId.delete(slug);posts.delete(slug);parcels=parcels.filter(p=>p.a!==a);M.leave(slug);if(meet?.actors.includes(a))meet=null;}
   const seconds=()=>(tick*stepMs+partial)/1000;
   const entry=(c,id)=>c instanceof Map?c.get(id):Array.isArray(c)?c.find(v=>v&&(v.slug??v.g??v.id)===id):c?.[id];
   /* Giữ hàm cũ: setState(danh sách bot, trạng thái, chat). Trạng thái: chữ, hoặc {status,since,to}. */
@@ -48,10 +48,20 @@ window.OfficeSimulator = (() => {
   function gather(slugs){const list=slugs.map(s=>byId.get(s)).filter(a=>a&&a.status!=='unknown').slice(0,M.meetingSeats.length);meet=list.length?{actors:list,until:0,limit:Infinity,hold:true}:meet;return list.length;}
   const adjourn=()=>{if(meet?.hold)meet=null;};
   function breaks(){                       // người nghỉ thay phiên ra khu cà phê, tối đa hai người
-    const free=actors.filter(a=>a.status==='rest'&&a.role!=='director'&&!meet?.actors.includes(a)),turn=Math.floor(seconds()/38);
+    const free=actors.filter(a=>a.status==='rest'&&a.role!=='director'&&!meet?.actors.includes(a)&&!posts.has(a.slug)),turn=Math.floor(seconds()/38);
     for(const a of free)a.where='desk';
     if(free.length&&seconds()>5)for(let i=0;i<Math.min(2,free.length);i++)free[(turn+i)%free.length].where='lounge';
   }
+  /* giao hàng: ôm hộp ra quầy sảnh, đặt xuống rồi về. Lần lượt từng người. */
+  let parcels=[];const canCarry=a=>!['needs','error','unknown'].includes(a.status)&&a.slug!==talk&&!meet?.actors.includes(a);
+  function carry(slug){const a=byId.get(slug);if(!a||parcels.length>2||parcels.some(p=>p.a===a))return false;parcels.push({a,until:0,limit:0});return true;}
+  function handDown(){const p=parcels[0];if(!p)return;p.limit||=seconds()+70;if(!canCarry(p.a)||seconds()>p.limit){parcels.shift();return;}if(!p.a.route&&p.a.cell===p.a.goal&&p.a.wanted==='dock'){p.until||=seconds()+1.6;if(seconds()>p.until)parcels.shift();}}
+  /* Phòng sản phẩm: bot phụ trách mà đang rảnh thì ngồi ở quầy của mình. Bận việc hay chờ sếp thì vẫn ở bàn, ở phòng Giám đốc. */
+  const posts=new Map(),idle=a=>a.status==='rest'||a.status==='wait';let early=true;
+  function setPosts(list){posts.clear();for(const p of list)posts.set(p.slug,p);if(ready&&early&&seconds()<20&&!talk){early=false;desires();for(const a of actors)if(a.wanted==='stand'){a.cell=a.goal;a.route=null;a.intent='stand';const s=posts.get(a.slug).seat,q=N.point(a.cell);a.off={x:s.x-q.x,y:s.y-q.y};}}}   // vừa mở game: đã ngồi sẵn, không diễn cảnh đi
+  const postOf=a=>!a.route&&a.wanted==='stand'&&a.intent==='stand'&&a.cell===a.goal?posts.get(a.slug)?.id??null:null;
+  /** Đồ đạc vừa đổi chỗ: tính lại chỗ đứng của mọi người. */
+  function resettle(){for(const a of actors){a.home=N.snap(a.desk.seat.x,a.desk.seat.y);a.route=null;a.plannedGoal=null;if(!N.open[a.cell]){const q=N.point(a.cell);a.cell=N.snap(q.x,q.y);}}}
   /* Đang nói chuyện với một bot đang nghỉ thì bot đứng lại tại chỗ, không bỏ đi giữa câu chuyện */
   let talk=null,halt=null;
   function desires(){
@@ -60,7 +70,9 @@ window.OfficeSimulator = (() => {
     for(const a of actors){
       if(meet?.actors.includes(a)){a.goal=slot('meeting',meet.actors.indexOf(a));a.wanted='meeting';}
       else if(queue.includes(a)){const q=queue.indexOf(a);const n=M.slots.director.length;a.goal=q<n?slot('director',q):slot('overflow',q-n);a.wanted=q<n?'director':'overflow';}
-      else if(a.slug===talk&&a.status==='rest'&&(halt??=a.cell)!==a.home){a.goal=halt;a.wanted=a.where='lounge';}
+      else if(parcels[0]?.a===a&&canCarry(a)){a.goal=slot('dock',0);a.wanted='dock';}
+      else if(posts.has(a.slug)&&idle(a)&&(a.slug!==talk||postOf(a))){a.goal=posts.get(a.slug).cell;a.wanted='stand';}
+      else if(a.slug===talk&&(a.status==='rest'||posts.has(a.slug)&&idle(a))&&(halt??=a.cell)!==a.home){a.goal=halt;a.wanted=a.where='lounge';}
       else if(rest.includes(a)&&a.slug!==talk){a.goal=slot('lounge',a.i%M.slots.lounge.length);if(rest.some(b=>b!==a&&b.i<a.i&&b.goal===a.goal))a.goal=slot('lounge',a.i+1);a.wanted='lounge';}
       else{a.goal=a.home;a.wanted='desk';}
     }
@@ -70,7 +82,7 @@ window.OfficeSimulator = (() => {
     const log=audit.arrivals[a.slug]??={};log[a.intent]=(log[a.intent]??0)+1;
   }
   function stage(){
-    desires();
+    handDown();desires();
     if(meet&&!meet.hold){
       if(meet.actors.some(a=>['needs','error'].includes(a.status))||seconds()>meet.limit)meet=null;
       else if(meet.actors.every(a=>!a.route&&a.cell===a.goal)){meet.until||=seconds()+14;if(seconds()>meet.until)meet=null;}
@@ -114,7 +126,7 @@ window.OfficeSimulator = (() => {
     let left=partial+Math.max(0,ms);while(left>=stepMs){left-=stepMs;partial=0;finishTick();}partial=left;
   }
   // ghế họp: chỉ là chỗ VẼ. Trên bản đồ đi lại, bot vẫn đứng ở ô cạnh ghế.
-  const seatOf=(a,p)=>!p.moving&&!a.route&&a.wanted==='meeting'&&a.intent==='meeting'&&a.cell===a.goal&&meet?.actors.includes(a)?M.meetingSeats[meet.actors.indexOf(a)]:null;
+  const seatOf=(a,p)=>!p.moving&&postOf(a)?posts.get(a.slug).seat:!p.moving&&!a.route&&a.wanted==='meeting'&&a.intent==='meeting'&&a.cell===a.goal&&meet?.actors.includes(a)?M.meetingSeats[meet.actors.indexOf(a)]:null;
   function place(a,dt=0){                  // toạ độ để vẽ, bấm và treo biển tên: trượt dần vào ghế hoặc ra khỏi ghế
     const p=coordinates(a),s=seatOf(a,p),o=a.off,tx=s?s.x-p.x:0,ty=s?s.y-p.y:0,d=Math.hypot(tx-o.x,ty-o.y),go=dt*(s?95:190);
     if(d<=go){o.x=tx;o.y=ty;}else{o.x+=(tx-o.x)/d*go;o.y+=(ty-o.y)/d*go;}
@@ -130,6 +142,6 @@ window.OfficeSimulator = (() => {
     }
     return face==='east'||face==='west'?face+'-1':face==='north'?'north-1':'stand';
   }
-  const api={actors,byId,audit,checking:false,advance,coordinates,place,pose,setState,adopt,dismiss,listen(slug){talk=slug;halt=null;},handoff,gather,adjourn,seconds,stepMs,get paused(){return paused;},set paused(v){paused=!!v;},get meeting(){return meet;},get tick(){return tick;}};
+  const api={actors,byId,audit,checking:false,advance,coordinates,place,pose,setState,adopt,dismiss,setPosts,postOf,resettle,carry,carrying:a=>parcels[0]?.a===a&&a.wanted==='dock',listen(slug){talk=slug;halt=null;},handoff,gather,adjourn,seconds,stepMs,get paused(){return paused;},set paused(v){paused=!!v;},get meeting(){return meet;},get tick(){return tick;}};
   return api;
 })();

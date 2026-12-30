@@ -1,20 +1,21 @@
 'use strict';
 /* Đường đi của sếp: cả trong nhà lẫn ngoài sân, tự tìm đường và lách mép cửa. */
 window.PlayerNavigation = (() => {
-  const M=window.OfficeLayout,W=window.WorldPlan,B=W.building,R=M.bodyRadius,step=12,{x0,y0,x1,y1}=W.walk;
-  const inBuilding=(x,y)=>x>B.x&&x<B.r&&y>12&&y<896;
+  const M=window.OfficeLayout,W=window.WorldPlan,B=W.building,Z=M.wing,R=M.bodyRadius,step=12,{x0,y0,x1,y1}=W.walk;
+  const inWing=(x,y)=>x>Z.x&&x<=Z.r&&y>Z.y&&y<Z.b,inBuilding=(x,y)=>x>B.x&&x<B.r&&y>12&&y<896||inWing(x,y);
   function clear(x,y){
     if(x<x0||x>x1||y<y0||y>y1)return false;
     if(inBuilding(x,y))return !M.obstacles.some(b=>M.hit(x,y,b,R));
     if(M.hit(x,y,[B.x,B.y,B.r,B.b],R)&&Math.abs(x-M.entrance.x)>M.entrance.half-R)return false;
+    if(M.hit(x,y,[Z.x,Z.y,Z.r,Z.b],R))return false;
     if(y>B.b-R&&y<B.b+20&&M.obstacles.some(b=>b[3]>880&&M.hit(x,y,b,R)))return false;
     return !W.solids.some(b=>M.hit(x,y,b,R));
   }
-  const w=Math.floor((x1-x0)/step),h=Math.floor((y1-y0)/step),open=new Uint8Array(w*h);
+  const w=Math.floor((x1-x0)/step),h=Math.floor((y1-y0)/step),open=new Uint8Array(w*h),free=new Uint8Array(w*h);
   const at=(i,j)=>({x:x0+(i+.5)*step,y:y0+(j+.5)*step});
   const cost=new Float32Array(w*h),from=new Int32Array(w*h);
   // chỉ giữ ô nối được với cổng, để bấm vào đâu cũng tới được chỗ gần nhất
-  function rebuild(){for(let j=0;j<h;j++)for(let i=0;i<w;i++){const p=at(i,j);open[j*w+i]=clear(p.x,p.y)?1:0;}
+  function rebuild(b){for(let j=0;j<h;j++)for(let i=0;i<w;i++){const p=at(i,j);if(!b||p.x>b[0]-R-step&&p.x<b[2]+R+step&&p.y>b[1]-R-step&&p.y<b[3]+R+step)free[j*w+i]=clear(p.x,p.y)?1:0;}open.set(free);
     const s=Math.floor((W.start.y-y0)/step)*w+Math.floor((W.start.x-x0)/step),q=[s],seen=new Uint8Array(w*h);seen[s]=1;
     for(let k=0;k<q.length;k++)for(const n of [q[k]-1,q[k]+1,q[k]-w,q[k]+w])if(n>=0&&n<open.length&&open[n]&&!seen[n]){seen[n]=1;q.push(n);}
     for(let i=0;i<open.length;i++)open[i]=open[i]&seen[i];}
@@ -55,5 +56,5 @@ window.PlayerNavigation = (() => {
     while(i<raw.length){let k=raw.length-1;while(k>i&&!sight(cur,raw[k]))k--;out.push(raw[k]);cur=raw[k];i=k+1;}
     return out;
   }
-  return {rebuild,clear,path,sight,inBuilding,snap(x,y){const n=nearest(x,y);return n<0?null:at(n%w,(n/w)|0);}};
+  return {rebuild,clear,path,sight,inBuilding,inWing,snap(x,y){const n=nearest(x,y);return n<0?null:at(n%w,(n/w)|0);}};
 })();

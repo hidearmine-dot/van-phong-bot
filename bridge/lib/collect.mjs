@@ -187,7 +187,7 @@ export function createCollector({ botsDir = path.join(os.homedir(), '.orca', 'bo
   const nameOfChat = id => { const b = botOfChat.get(id?.toLowerCase()); return b ? bots.find(x => x.id === b)?.name ?? null : null; };
 
   /** Dữ liệu gốc cho lớp dự án (chỉ dùng trong cầu nối, không gửi ra trang). */
-  const facts = () => ({ book: workers.book, bots: bots.map(b => { const d = data.get(b.id) ?? {}; return { id: b.id, name: b.name, slug: slugOf(b), items: d.items, done: d.done, work: d.work, read: !!d.at || !!d.items }; }) });
+  const facts = () => ({ book: workers.book, bots: bots.map(b => { const d = data.get(b.id) ?? {}; return { id: b.id, name: b.name, slug: slugOf(b), paused: !!b.paused, home: path.join(botsDir, slugOf(b)), items: d.items, done: d.done, work: d.work, chats: d.chats, all: d.all, read: !!d.at || !!d.items }; }), agents });
 
   return { getState, facts, lookup, chatState, touch, nameOfChat, stop: () => clearInterval(timer) };
 }

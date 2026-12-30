@@ -4,13 +4,13 @@
 
 **Trò chuyện:** bấm bot để mở sổ bên phải. Enter gửi, Shift+Enter xuống dòng, Alt+1…9 đổi bot khi đang gõ, PageUp/PageDown lật trang, Esc đóng. Kéo mép trái để đổi bề rộng.
 
-Phím: WASD/mũi tên đi, Shift chạy, E nói chuyện, 1-9 gặp ngay từng bot, G giao việc, B bảng việc, M bản đồ, / tìm, Alt hiện tên, Esc tạm dừng. `?intro=1` xem lại cảnh vào cửa.
+Phím: WASD/mũi tên đi, Shift chạy, E nói chuyện, 1-9 gặp ngay từng bot, G giao việc, B bảng việc, V Phòng sản phẩm, H họp sáng, R nhận hàng, M bản đồ, / tìm, Alt hiện tên, Esc tạm dừng. `?intro=1` xem lại cảnh vào cửa.
 
 | Muốn thay | Sửa ở |
 |---|---|
 | Bot nào ngồi phòng nào, mang hình nào, tên văn phòng, dự án | `du-lieu/van-phong.json`, không sửa mã (xem `van-phong.mau.json`) |
 | Bố trí phòng, bàn, chỗ chờ, vùng cản, ảnh nền | `assets/data/floor-plan.js` + `assets/art/trong/` |
-| Cảnh ngoài trời, vị trí cây/xe/hàng rào, đường dẫn hình | `assets/data/world-plan.js` + `assets/art/ngoai/` |
+| Cảnh ngoài trời, vị trí cây cảnh/xe/hàng rào, đường dẫn hình | `assets/data/world-plan.js` + `assets/art/ngoai/` |
 | Sư tử Giám đốc | `assets/art/nguoi/su-tu*.webp` (15 khung một hàng: đứng, gõ, ngủ, nam ×4, đông ×4, bắc ×4) |
 | 12 nhân vật và chân dung | `assets/art/nguoi/bots.webp` (mỗi hàng một hình) + `assets/characters/avatars/`; thứ tự hàng ở `looks` trong `floor-plan.js` |
 | Dữ liệu mẫu | `assets/data/sample-bots.js`, `sample-state.js`, `sample-projects.js` (mở `index.html`); `../bridge/fake/` (`--demo`) |
@@ -24,8 +24,18 @@ Mã: `orca-link.js` gọi API; `coordination.js` ai chờ sếp, chống gửi t
 - `assets/device.js` nhận ra điện thoại; toàn bộ giao diện điện thoại nằm trong `assets/phone/`. Thử trên máy tính: thêm `?phone=1` rồi thu nhỏ cửa sổ.
 - `assets/audio/`: mọi tiếng do mã tạo ra bằng Web Audio, không có tệp âm thanh.
 - `sw.js` giữ khung game trên điện thoại, không giữ `/api`.
+- `assets/phone/watch.js` canh lúc mở trang: quá 8 giây hoặc có lỗi thì hiện câu báo và nút Thử lại. Lỗi ghi ở `du-lieu/loi-dien-thoai.txt`.
 
-## Vườn dự án, họp sáng, tủ đồ
-- `projects.js` đọc dữ liệu (60 giây một lần), `garden.js` vẽ cây và các tấm giấy, `morning.js` họp và gửi việc số một, `suits.js` tủ đồ, `company.css` kiểu dáng.
-- Chỗ trồng cây ở `WorldPlan.garden`. Hình áo do `tools/make-suits.cjs` nhuộm từ hình gốc.
-- Phím V: vườn. Phím H: họp sáng. Kiểm: `npm run test:ui -- cong-ty`.
+## Phòng sản phẩm, họp sáng, tủ đồ
+- Phòng nằm ở cánh trái, cạnh phòng Giám đốc (`products` trong `floor-plan.js`, chỗ đặt quầy ở `stands`). Mỗi dự án một quầy, tám quầy một trang.
+- Đọc một quầy: đèn sáng = có việc đang chạy hoặc có món mới; tắt = không có gì; đèn không tắt không sáng = chưa đọc được kho mã; chuông đỏ = có chỗ vướng; 1 đến 3 hộp quà = món mới; phủ vải = lâu chưa làm. Bot phụ trách rảnh thì ngồi ở quầy, đang bận thì có thẻ hình; ghế trống = chưa có ai lo; không ghế = chưa cần bot.
+- Chọn hình quầy cho dự án: `quay` trong `du-lieu/van-phong.json`. Dự án không ghi thì tự nhận một quầy chung, chọn theo id nên không đổi.
+- Thay hình: sửa tệp trong `assets/art/quay/`; đổi cỡ hay chỗ đặt chuông, quà, ghế thì sửa `assets/data/stand-places.js`.
+- `projects.js` đọc dữ liệu (60 giây một lần), `showroom.js` xếp và vẽ quầy, `project-card.js` các tấm giấy và lưới trên điện thoại, `showroom.css`, `morning.js` họp và gửi việc số một, `suits.js` tủ đồ, `company.css` kiểu dáng.
+- Hình áo do `tools/make-suits.cjs` nhuộm từ hình gốc.
+- Phím V: Phòng sản phẩm. Phím H: họp sáng. Kiểm: `npm run test:ui -- cong-ty`, `npm run test:ui -- phong-san-pham`.
+
+## Nhận hàng, sổ gu, nhu cầu nhân viên
+- `assets/receiving.js`: thùng hàng (phím R, nút hộp, quầy ở sảnh, thẻ trên điện thoại), mỗi lần một món; sổ gu.
+- `assets/needs.js`: mỗi lần một nhân viên, một câu; bật tắt từng loại trong menu.
+- `Receiving.guLine()` là dòng chỉ bot đọc sổ gu, nối vào tin giao việc, tin họp sáng và tin làm lại.

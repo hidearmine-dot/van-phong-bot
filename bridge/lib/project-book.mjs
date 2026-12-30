@@ -2,6 +2,7 @@
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { putFile } from './put-file.mjs';
 import { SEED } from './project-seed.mjs';
 
 const MAX_GIVEN = 1000;
@@ -29,11 +30,11 @@ export function createProjectBook({ dir, listed = () => null }) {
     if (error) return { ok: false, error: 'Sổ dự án đang hỏng nên chưa ghi được' };
     fn(raw);
     const keys = Object.keys(raw.gan ??= {}); for (const k of keys.slice(0, Math.max(0, keys.length - MAX_GIVEN))) delete raw.gan[k];
-    try { fs.writeFileSync(bookFile + '.moi', JSON.stringify(raw, null, 1)); fs.renameSync(bookFile + '.moi', bookFile); return { ok: true }; } catch { return { ok: false, error: 'Không ghi được sổ dự án' }; }
+    try { putFile(bookFile, JSON.stringify(raw, null, 1)); return { ok: true }; } catch { return { ok: false, error: 'Không ghi được sổ dự án' }; }
   }
   function numbers() {
     let text;
-    try { text = fs.readFileSync(numberFile, 'utf8'); } catch { return { map: {}, error: null }; } // chưa có tệp: từng cây ghi "chưa có số"
+    try { text = fs.readFileSync(numberFile, 'utf8'); } catch { return { map: {}, error: null }; } // chưa có tệp: từng dự án ghi "chưa có số"
     try { return { map: JSON.parse(text.replace(/^\uFEFF/, '')).duAn ?? {}, error: null }; } catch { return { map: {}, error: 'Tệp số kết quả (so-du-an.json) bị hỏng' }; }
   }
   return { read, change, numbers };

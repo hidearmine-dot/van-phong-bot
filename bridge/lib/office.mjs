@@ -98,5 +98,13 @@ export function createOffice({ dir }) {
     return { ...state, congTy: { ten, bien: bien ?? ten.toLocaleUpperCase('vi'), ngan: bien ?? ten }, truongNhom: text(c.truongNhom, 80) ? slugOf(c.truongNhom) : null, loiCauHinh: error,
       bots: state.bots.map(b => ({ ...b, ten: text(wish[b.slug]?.ten, 40), cho: made?.seats.get(b.slug) ?? null })) };
   }
-  return { dress, projects: () => { const l = config().duAn; return Array.isArray(l) && l.length ? l.map(p => (plainObject(p) ? { ...p, ...(text(p.bot, 80) ? { bot: slugOf(p.bot) } : {}), ...(text(p.botMa, 80) ? { botMa: slugOf(p.botMa) } : {}) } : p)) : null; } };
+  /** Tên văn phòng, cho trang ghép và các trang báo lỗi. */
+  const name = () => text(config().congTy?.ten, 40) ?? START.congTy.ten;
+  /** Bot có "rieng": true: lời sếp dặn bot này không chép sang so-gu.md cho bot khác đọc. Chưa đọc được cấu hình lần nào thì coi là riêng cho chắc. */
+  function isPrivate(bot) {
+    const c = config(); if (error && c === START) return true;
+    const mine = [bot?.slug, slugify(bot?.name ?? '')];
+    return Object.entries(plainObject(c.bot) ?? {}).some(([k, v]) => v?.rieng === true && mine.includes(slugify(k)));
+  }
+  return { dress, name, isPrivate, projects: () => { const l = config().duAn; return Array.isArray(l) && l.length ? l.map(p => (plainObject(p) ? { ...p, ...(text(p.bot, 80) ? { bot: slugOf(p.bot) } : {}), ...(text(p.botMa, 80) ? { botMa: slugOf(p.botMa) } : {}) } : p)) : null; } };
 }

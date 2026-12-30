@@ -4,7 +4,7 @@
 import { spawn } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
-const dir = import.meta.dirname, modes = { 'bot-la': ['1', '5', '16', '5 phone', '16 phone'], 'cay-chat': ['', 'phone', 'land'], 'cong-ty': ['pc', 'hd', 'port', 'land'], 'hang-cho': ['pc', 'nho', 'port'], media: ['', 'phone'], phone: ['', 'land'], 'su-tu': ['pc', 'nho', 'port', 'calm'], 'tai-lieu': ['', 'phone'], 'tien-trinh': ['', 'phone'] };
+const dir = import.meta.dirname, modes = { 'bot-la': ['1', '5', '16', '5 phone', '16 phone'], 'cay-chat': ['', 'phone', 'land'], 'cong-ty': ['pc', 'hd', 'port', 'land'], 'hang-cho': ['pc', 'nho', 'port'], media: ['', 'phone'], 'mo-dien-thoai': ['ghep', 'cham', 'hong', 'tat', 'doi-ban', 'nhat-ky'], 'nhan-hang': ['pc', 'hd', 'nho', 'port', 'land'], phone: ['', 'land'], 'phong-san-pham': ['pc', 'hd', 'nho', 'port'], 'su-tu': ['pc', 'nho', 'port', 'calm'], 'tai-lieu': ['', 'phone'], 'tien-trinh': ['', 'phone'] };
 const only = process.argv[2] ?? '', limit = Number(process.env.SONG_SONG) || 3;
 const jobs = fs.readdirSync(dir).filter(f => f.endsWith('.test.cjs')).flatMap(f => (modes[f.split('.')[0]] ?? ['']).map(m => ({ f, m, name: (f.split('.')[0] + ' ' + m).trim() }))).filter(j => j.name.includes(only));
 const run = j => new Promise(done => {

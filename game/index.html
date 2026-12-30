@@ -14,6 +14,13 @@
   <link rel="manifest" href="app.webmanifest" crossorigin="use-credentials">
   <link rel="apple-touch-icon" href="assets/phone/icon-180.png">
   <link rel="icon" href="assets/phone/icon-192.png">
+  <!--canh-kieu-->
+</head>
+<body>
+  <!-- Chữ này và lớp canh phải đứng trước mọi tệp: Safari không vẽ gì khi còn chờ tệp ở phần head. -->
+  <canvas id="world" aria-label="Văn phòng bot"></canvas>
+  <div id="loading" class="plank">Đang mở cửa công ty…</div>
+  <!--canh-ma-->
   <link rel="stylesheet" href="assets/game.css">
   <link rel="stylesheet" href="assets/panels.css">
   <link rel="stylesheet" href="assets/chat.css">
@@ -24,15 +31,14 @@
   <link id="snd-style" rel="stylesheet" href="assets/audio/settings-panel.css">
   <link rel="stylesheet" href="assets/phone/phone.css">
   <link rel="stylesheet" href="assets/company.css">
+  <link rel="stylesheet" href="assets/showroom.css">
+  <link rel="stylesheet" href="assets/receiving.css">
   <script src="assets/device.js"></script>
-</head>
-<body>
-  <canvas id="world" aria-label="Văn phòng bot"></canvas>
-  <div id="loading" class="plank">Đang mở cửa công ty…</div>
+  <script src="assets/phone/keep-shell.js"></script>
   <div id="hud" hidden>
     <div id="clock" class="hanging"><i class="rope"></i><div class="plank"><b id="clock-time">--:--</b><span id="clock-part"></span><button id="clock-wait" type="button"></button><button id="clock-old" type="button" hidden></button></div></div>
     <div id="corner"><canvas id="minimap" title="Bấm để đi tới. Phím M phóng to"></canvas>
-      <div id="tokens"><button id="token-meet" type="button" title="Họp sáng (phím H)"><svg viewBox="0 0 32 32"><rect x="4" y="5" width="24" height="16" rx="2" fill="#bfe6ec"/><path d="M9 11h9M9 15h13M12 27h8M16 21v6"/></svg></button><button id="token-garden" type="button" title="Vườn dự án (phím V)"><svg viewBox="0 0 32 32"><path d="M16 28V17" stroke-width="4"/><circle cx="16" cy="11" r="8" fill="#a9d873"/><path d="M8 28h16"/></svg></button><button id="token-search" type="button" title="Tìm bot, chat (phím /)"><svg viewBox="0 0 32 32"><circle cx="13" cy="13" r="8.5" fill="#bfe6ec"/><path d="M19.5 19.5 28 28" stroke-width="5"/></svg></button><button id="token-paper" type="button" title="Giao việc (phím G)"><svg viewBox="0 0 32 32"><path d="M6 4h14l6 6v18H6z" fill="#fffaf0"/><path d="M11 13h10M11 18h10M11 23h6" stroke-width="2"/></svg></button><button id="token-phone" type="button" title="Dùng trên điện thoại" hidden><svg viewBox="0 0 32 32"><rect x="9" y="3" width="14" height="26" rx="3" fill="#fffaf0"/><path d="M14 25h4"/></svg></button><button id="token-board" type="button" title="Bảng việc (phím B)"><svg viewBox="0 0 32 32"><rect x="3" y="5" width="26" height="21" rx="2" fill="#e0b071"/><path d="M11.7 5v21M20.3 5v21" stroke-width="1.8"/><path d="M5.6 9h3.6v5H5.6zM14 9h3.6v5H14zM22.6 9h3.6v5h-3.6zM5.6 17h3.6v5H5.6z" fill="#fffaf0" stroke-width="1.4"/></svg></button></div></div>
+      <div id="tokens"><button id="token-goods" type="button" title="Nhận hàng (phím R)"><svg viewBox="0 0 32 32"><path d="M4 11 16 5l12 6v13l-12 6-12-6z" fill="#e0b071"/><path d="M4 11l12 6 12-6M16 17v13M10 8l12 6"/></svg></button><button id="token-need" type="button" title="Nhân viên đang cần gì" hidden><svg viewBox="0 0 32 32"><path d="M5 5h22v15H15l-6 6v-6H5z" fill="#fffaf0"/><path d="M16 9v5M16 17v.4" stroke-width="3"/></svg></button><button id="token-meet" type="button" title="Họp sáng (phím H)"><svg viewBox="0 0 32 32"><rect x="4" y="5" width="24" height="16" rx="2" fill="#bfe6ec"/><path d="M9 11h9M9 15h13M12 27h8M16 21v6"/></svg></button><button id="token-room" type="button" title="Phòng sản phẩm (phím V)"><svg viewBox="0 0 32 32"><path d="M4 19h24v4H4zM7 23v6M25 23v6" fill="#e0b071"/><path d="M11 19v-7h10v7z" fill="#fffaf0"/><path d="M16 12v7M16 12c-6-1-5-7 0-3 5-4 6 2 0 3"/></svg></button><button id="token-search" type="button" title="Tìm bot, chat (phím /)"><svg viewBox="0 0 32 32"><circle cx="13" cy="13" r="8.5" fill="#bfe6ec"/><path d="M19.5 19.5 28 28" stroke-width="5"/></svg></button><button id="token-paper" type="button" title="Giao việc (phím G)"><svg viewBox="0 0 32 32"><path d="M6 4h14l6 6v18H6z" fill="#fffaf0"/><path d="M11 13h10M11 18h10M11 23h6" stroke-width="2"/></svg></button><button id="token-phone" type="button" title="Dùng trên điện thoại" hidden><svg viewBox="0 0 32 32"><rect x="9" y="3" width="14" height="26" rx="3" fill="#fffaf0"/><path d="M14 25h4"/></svg></button><button id="token-board" type="button" title="Bảng việc (phím B)"><svg viewBox="0 0 32 32"><rect x="3" y="5" width="26" height="21" rx="2" fill="#e0b071"/><path d="M11.7 5v21M20.3 5v21" stroke-width="1.8"/><path d="M5.6 9h3.6v5H5.6zM14 9h3.6v5H14zM22.6 9h3.6v5h-3.6zM5.6 17h3.6v5H5.6z" fill="#fffaf0" stroke-width="1.4"/></svg></button></div></div>
     <div id="lost" class="hanging" hidden><i class="rope"></i><div class="plank"><b id="lost-title"></b><span id="lost-text"></span></div></div>
     <div id="place" aria-live="polite"></div>
     <div id="prompt" hidden></div>
@@ -47,6 +53,8 @@
   <script src="assets/data/sample-projects.js"></script>
   <script src="assets/data/floor-plan.js"></script>
   <script src="assets/data/world-plan.js"></script>
+  <script src="assets/data/stand-places.js"></script>
+  <script src="assets/data/stands.js"></script>
   <script src="assets/sample-orca.js"></script>
   <script src="assets/orca-link.js"></script>
   <script src="assets/coordination.js"></script>
@@ -66,7 +74,8 @@
   <script src="assets/scene-building.js"></script>
   <script src="assets/hud.js"></script>
   <script src="assets/projects.js"></script>
-  <script src="assets/garden.js"></script>
+  <script src="assets/showroom.js"></script>
+  <script src="assets/project-card.js"></script>
   <script src="assets/scene.js"></script>
   <script src="assets/svg-icon.js"></script>
   <script src="assets/media/viewer.js"></script>
@@ -85,6 +94,8 @@
   <script src="assets/task-board.js"></script>
   <script src="assets/panels.js"></script>
   <script src="assets/morning.js"></script>
+  <script src="assets/receiving.js"></script>
+  <script src="assets/needs.js"></script>
   <script src="assets/phone/waiting-cards.js"></script>
   <script src="assets/qr-code.js"></script>
   <script src="assets/phone-setup.js"></script>

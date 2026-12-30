@@ -75,7 +75,7 @@ export const unclear = (things, now = Date.now()) => things.filter(t => t.projec
 const dayMs = d => { const m = /^(\d{4})-(\d\d)-(\d\d)$/.exec(d ?? ''); return m ? new Date(+m[1], m[2] - 1, +m[3]).getTime() : null; };
 const vnDay = d => { const m = /^\d{4}-(\d\d)-(\d\d)$/.exec(d ?? ''); return m ? `${+m[2]}/${+m[1]}` : ''; };
 
-/** Số kết quả để vẽ cây. cao: 0..1, chỉ so với chính dự án đó các kỳ trước. */
+/** Số kết quả của dự án. cao: 0..1, chỉ so với chính dự án đó các kỳ trước. */
 export function numberOf(src, p, now = Date.now()) {
   const points = (Array.isArray(src?.diem) ? src.diem : []).filter(d => Number.isFinite(d?.giaTri)).sort((a, b) => String(a.den).localeCompare(String(b.den)));
   if (!points.length) return { co: false, cao: 0, huong: null };
@@ -140,7 +140,7 @@ export function healthOf(p, { things, news, src, bots, now = Date.now() }) {
   else if (stuck.length) step = { id: stuck[0].id, kind: 'stuck', text: 'Gỡ chỗ vướng ở trên', botId: stuck[0].botId };
   else if (planned.length) step = { id: planned[0].key, kind: 'lam', text: 'Làm tiếp: ' + cut(planned[0].title), title: planned[0].title, botId: planned[0].botId, chatId: planned[0].chatId, since: planned[0].since, target: chat(planned[0]) };
   else step = { id: 'giao:' + p.id, kind: 'giao', text: 'Chưa có việc nào đang chạy. Giao một việc' };
-  return { id: p.id, ten: p.ten, trongTam: !!p.trongTam, thuTu: p.thuTu ?? 99, bot: ref(bot), chuaCanBot: !bot && !!p.chuaCanBot, coder: ref(coder), so, la: leaf, hang: ships.slice(0, 12), vuong: stuck.slice(0, 8), soVuong: stuck.length, buoc: step,
+  return { id: p.id, ten: p.ten, quay: typeof p.quay === 'string' ? p.quay : null, trongTam: !!p.trongTam, thuTu: p.thuTu ?? 99, bot: ref(bot), chuaCanBot: !bot && !!p.chuaCanBot, coder: ref(coder), so, la: leaf, hang: ships.slice(0, 12), vuong: stuck.slice(0, 8), soVuong: stuck.length, buoc: step,
     dangLam: doing.slice(0, 6).map(t => ({ text: cut(t.title), bot: name(t.botId), target: chat(t) })) };
 }
 

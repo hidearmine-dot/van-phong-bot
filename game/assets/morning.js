@@ -49,7 +49,7 @@ window.Morning = (() => {
   }
   function ready(b){                               // hiện đúng người nhận và đúng chữ sẽ gửi, rồi đếm 5 giây
     const chat=(pick?.chatId&&T.chatOf(b,pick.chatId))||T.homeChat(b);if(!chat){H.whisper(b.name+' chưa có chat nào để nhận việc.');return;}
-    plan={botId:b.id,chat:{id:chat.id,title:chat.title},text:pick?pick.tin:'Việc số một hôm nay.\n'+own.trim()+'\n'+NOTICE,ten:pick?.ten??own.trim().split('\n')[0].slice(0,120),pick};
+    plan={botId:b.id,chat:{id:chat.id,title:chat.title},text:(pick?pick.tin:'Việc số một hôm nay.\n'+own.trim()+'\n'+NOTICE)+window.Receiving.guLine(),ten:pick?.ten??own.trim().split('\n')[0].slice(0,120),pick};
     step='dem';render();const end=performance.now()+WAIT;clearInterval(timer);
     timer=setInterval(()=>{if(step!=='dem'){clearInterval(timer);return;}const left=end-performance.now(),u=view?.dock.querySelector('.undo');if(u)u.textContent='Hoàn tác ('+Math.max(1,Math.ceil(left/1000))+')';if(left<=0){clearInterval(timer);commit();}},120);
   }

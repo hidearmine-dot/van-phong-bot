@@ -2,7 +2,7 @@
 /* Sư tử là sếp: nói chuyện với ai thì tới đứng cạnh người đó, có người vào phòng chờ thì về ghế ngồi tiếp. */
 window.BossVisits = (() => {
   const M=window.OfficeLayout,N=window.OfficeNavigation,P=window.PlayerNavigation,S=window.OfficeSimulator,B=window.Boss,{phone}=window.Device,calm=matchMedia('(prefers-reduced-motion:reduce)');
-  const SOON=1.8,QUIET=3000;                     // tới nơi trong chừng 2 giây; sếp vừa tự đi trong 3 giây thì không kéo về
+  const SOON=1.8,QUIET=3000;                     // tới nơi trong chừng 2 giây; sếp vừa tự đi trong 3 giây, hay đang xem Phòng sản phẩm, thì không kéo về
   let talk=null,goal=null,hand=-1e9,auto=false,here=new Set();
   const still=()=>phone||calm.matches;           // điện thoại: khung chat che cảnh, chỉ đổi chỗ đứng
   const apart=(a,b)=>a[2]<=b[0]||a[0]>=b[2]||a[3]<=b[1]||a[1]>=b[3],body=(x,y)=>[x-16,y-58,x+16,y];
@@ -43,7 +43,7 @@ window.BossVisits = (() => {
       // người mới vào phòng chờ: tính cả lúc vừa đứng dậy đi lẫn lúc vừa tới nơi
       const now=new Set();let knock=false;
       for(const a of S.actors)if(a.wanted==='director'){const k=a.slug+(a.route?'':'|toi');now.add(k);if(!here.has(k))knock=true;}
-      here=now;if(knock&&!talk&&!sheet&&!B.sit&&B.inside()&&!S.meeting?.hold&&performance.now()-hand>QUIET)home();
+      here=now;if(knock&&!talk&&!sheet&&!B.sit&&B.inside()&&!window.Showroom.inRoom()&&!S.meeting?.hold&&performance.now()-hand>QUIET)home();
     }
   };
 })();

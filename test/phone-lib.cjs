@@ -12,9 +12,12 @@ exports.world=async(setup=()=>{},more={})=>{
   w.cfg=cfg;w.pipe=()=>say({Web:{[HOST+':443']:{Handlers:{'/':{Proxy:`http://127.0.0.1:${phonePort}/${cfg().key}`}}}}});   // như người dùng đã chạy lệnh
   const srv=https.createServer({key:fs.readFileSync(key),cert:fs.readFileSync(crt)},(q,r)=>{
     if(w.down==='treo')return;if(w.down){r.writeHead(502);return r.end();}
+    if(w.hook&&w.hook(q,r,()=>pass(q,r)))return;pass(q,r);
+  });
+  const pass=(q,r)=>{
     const headers={...q.headers,'x-forwarded-host':q.headers.host,'x-forwarded-proto':'https','x-forwarded-for':'100.101.1.2','tailscale-user-login':w.login};w.hits.push(q.method+' '+q.url);
     const p=http.request({host:'127.0.0.1',port:phonePort,method:q.method,path:'/'+cfg().key+q.url,headers},a=>{r.writeHead(a.statusCode,a.headers);a.on('data',c=>w.bytes+=c.length);a.pipe(r);});p.on('error',()=>{r.writeHead(502);r.end();});q.pipe(p);
-  });
+  };
   w.port=await free();await new Promise(ok=>srv.listen(w.port,'127.0.0.1',ok));
   const dead=[];srv.on('connection',s=>{dead.push(s);});w.cut=()=>{w.closed=true;srv.close();dead.forEach(s=>s.destroy());};
   w.admin=async body=>{const u=new URL(f.url),r=await fetch(u.origin+'/api/phone',{method:'POST',headers:{'content-type':'application/json',origin:u.origin,'x-bridge-token':u.searchParams.get('k')},body:JSON.stringify(body)});return r.json();};

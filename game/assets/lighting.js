@@ -23,7 +23,7 @@ window.Lighting = (() => {
     c.setTransform(cam.z*q,0,0,cam.z*q,w/2-cam.x*cam.z*q,h/2-cam.y*cam.z*q);
     for(const k of clouds)c.drawImage(cloud,k.x-210*k.s,k.y-80*k.s,420*k.s,160*k.s);
     if(roof<1){
-      c.globalAlpha=1-roof;c.fillStyle=css(p.room);c.fillRect(12,12,1680,884);
+      c.globalAlpha=1-roof;c.fillStyle=css(p.room);c.fillRect(12,12,1680,884);{const z=M.wing;c.fillRect(z.x,z.y,12-z.x,z.b-z.y);}
       for(const r of M.rooms)if(!busy.has(r.id)){c.fillStyle=p.night>.4?'rgba(58,58,104,.42)':'rgba(120,104,96,.13)';c.fillRect(r.x,r.y,r.w,r.h);}
       c.globalAlpha=1;
     }
@@ -35,17 +35,17 @@ window.Lighting = (() => {
       const inn=1-roof;
       if(inn>.02){
         for(const r of M.rooms){const on=busy.has(r.id);spot(r.x+r.w*.24,r.y+70,150,(on?.62:.16)*inn);spot(r.x+r.w*.78,r.y+70,150,(on?.62:.16)*inn);if(on)spot(r.x+r.w/2,r.y+230,210,.4*inn);}
-        for(const x of [120,420,720,1020,1320,1590])spot(x,456,130,.45*inn);spot(852,700,190,.7*inn);
+        for(const x of [-650,-375,-110,120,420,720,1020,1320,1590])spot(x,456,130,.45*inn);spot(852,700,190,.7*inn);
         for(const d of screens)spot(d.x+8,d.y-46,54,.5*inn);
       }
-      if(roof>.02){for(const x of [146,428,1268,1558])spot(x-0,820,110,.75*roof);spot(852,840,170,.95*roof);spot(870,690,170,.5*roof);}
+      if(roof>.02){for(const x of [-650,-90])spot(x,450,110,.75*roof);for(const x of [146,428,1268,1558])spot(x-0,820,110,.75*roof);spot(852,840,170,.95*roof);spot(870,690,170,.5*roof);}
       c.globalAlpha=1;
     }
     ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.globalCompositeOperation='multiply';ctx.imageSmoothingEnabled=true;ctx.drawImage(cv,0,0,ctx.canvas.width,ctx.canvas.height);ctx.restore();
   }
   function shafts(ctx,p){
     if(p.sun<.05)return;ctx.save();ctx.globalCompositeOperation='screen';
-    for(const r of M.rooms.filter(r=>r.north)){
+    for(const r of M.rooms.filter(r=>r.north&&!r.glass)){
       ctx.save();ctx.beginPath();ctx.rect(r.x+4,r.y+4,r.w-8,r.h-8);ctx.clip();
       for(let j=0;j<(r.w>400?6:4);j++){
         const x=r.x+70+j*(r.w>400?84:58),y=r.y+66,run=p.angle*110,g=ctx.createLinearGradient(x,y,x+run,y+190);

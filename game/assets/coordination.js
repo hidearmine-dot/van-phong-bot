@@ -72,14 +72,14 @@ window.Coordination = (() => {
   const draft=key=>drafts[key]??'';
   function setDraft(key,text){if(text)drafts[key]=text;else delete drafts[key];if(link.live)store('drafts',drafts);}
   /* Khoá chống gửi trùng: cùng nơi nhận + cùng nội dung chưa thành công thì dùng lại requestId. */
-  async function deliver({bot,chatId,text,ask=null,files=[],now=false}){
+  async function deliver({bot,chatId,text,ask=null,files=[],now=false,req=null}){
     const body=text.trim();if(!body&&!files.length)return {ok:false,error:'Tờ giấy còn trống'};
     if(!link.status.connected)return {ok:false,error:'Đang mất kết nối với Orca, chưa gửi được'};
     if(ask&&ask.item==null&&link.live)return {ok:false,error:'Câu này phải trả lời trong Orca'};
     if(ask&&answeredAt(bot,ask))return {ok:false,duplicate:true,error:'Câu này sếp đã trả lời rồi'};
     const lock=ask?askKey(bot,ask):bot.id+'|'+chatId+'|'+body+'|'+files.join()+(now?'|now':'');
     if(flying.has(lock))return {ok:false,duplicate:true,error:'Đang gửi'};
-    const rk=hash(lock+'|'+body+(files.length||now?'|'+files.join()+'|'+now:''));if(!requests.has(rk))requests.set(rk,crypto.randomUUID?.()??Date.now()+'-'+Math.random().toString(36).slice(2));
+    const rk=hash(lock+'|'+body+(files.length||now?'|'+files.join()+'|'+now:'')+(req?'|'+req:''));if(req)requests.set(rk,req);if(!requests.has(rk))requests.set(rk,crypto.randomUUID?.()??Date.now()+'-'+Math.random().toString(36).slice(2));
     keepRequests();flying.add(lock);emit();
     const r=await link.send({botId:bot.id,chatId,text:body,requestId:requests.get(rk),...(files.length?{files}:{}),...(now?{now}:{}),...(ask?.item!=null?{item:ask.item}:{})});
     flying.delete(lock);

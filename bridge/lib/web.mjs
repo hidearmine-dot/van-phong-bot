@@ -3,6 +3,7 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import zlib from 'node:zlib';
+import { dressPage, named } from './pages.mjs';
 
 const TYPES = {
   '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.webmanifest': 'application/manifest+json',
@@ -98,7 +99,18 @@ export function sendText(req, res, f) {
   return json(req, res, 200, { ok: true, text: decodeText(buf), cut });
 }
 
-export function serveFile(req, res, game, pathname, { keepImages = false } = {}) {
+function servePage(req, res, game, file, name) {
+  fs.readFile(file, 'utf8', (e, source) => {
+    if (e) return json(req, res, 404, { ok: false, error: 'Không có' });
+    const { html, stamp, csp } = dressPage(game, source, name), tag = `"${stamp}"`;
+    const headers = { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'private, no-cache', ETag: tag, 'Content-Security-Policy': csp(String(res.getHeader('Content-Security-Policy') ?? '')),
+      ...(path.basename(file) === 'index.html' ? { 'X-Cty-Khung': '1' } : {}) };   // chỉ trang này được sw.js giữ lại
+    if (req.headers['if-none-match'] === tag) { res.writeHead(304, headers); return res.end(); }
+    finish(req, res, 200, headers, Buffer.from(html));
+  });
+}
+
+export function serveFile(req, res, game, pathname, { keepImages = false, name: office } = {}) {
   const missing = () => json(req, res, 404, { ok: false, error: 'Không có' });
   let name;
   try { name = decodeURIComponent(pathname); } catch { return json(req, res, 400, { ok: false, error: 'Địa chỉ hỏng' }); }
@@ -108,13 +120,15 @@ export function serveFile(req, res, game, pathname, { keepImages = false } = {})
   if (rel.startsWith('..') || path.isAbsolute(rel) || rel.split(path.sep).some(p => p.startsWith('.'))) return missing();
   fs.stat(file, (err, st) => {
     if (err || !st.isFile()) return missing();
-    const tag = `"${st.size.toString(36)}-${Math.trunc(st.mtimeMs).toString(36)}"`;
+    if (file.endsWith('.html')) return servePage(req, res, game, file, office);
+    const sw = rel === 'sw.js';   // tệp này có trang báo mất nối, mang tên văn phòng
+    const tag = `"${st.size.toString(36)}-${Math.trunc(st.mtimeMs).toString(36)}${sw && office ? '-' + crypto.createHash('sha256').update(office).digest('hex').slice(0, 8) : ''}"`;
     const type = TYPES[path.extname(file).toLowerCase()] || 'application/octet-stream';
     const headers = {
       'Content-Type': /text|javascript|json/.test(type) ? `${type}; charset=utf-8` : type,
       'Cache-Control': keepImages && type.startsWith('image/') ? 'private, max-age=86400' : 'private, no-cache', ETag: tag,
     };
     if (req.headers['if-none-match'] === tag) { res.writeHead(304, headers); return res.end(); }
-    fs.readFile(file, (e, body) => (e ? missing() : finish(req, res, 200, headers, body)));
+    fs.readFile(file, (e, body) => (e ? missing() : finish(req, res, 200, headers, sw ? Buffer.from(named(body.toString('utf8'), office)) : body)));
   });
 }

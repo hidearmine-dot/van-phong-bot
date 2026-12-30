@@ -18,3 +18,6 @@ exports.make=async(extra={})=>{
 };
 let bad=0;exports.ck=(n,v,x='')=>{if(!v)bad++;console.log(v?'OK  ':'HỎNG',n,v?'':x);};exports.bad=()=>bad;
 exports.until=async(f,ms=9000)=>{const t=Date.now();while(Date.now()-t<ms){if(await f())return true;await L.sleep(120);}return false;};
+
+/** Đợi bot đi bộ theo giờ TRONG GAME, không theo giây thật, nên máy bận cũng không hỏng oan. ok: hàm nhận OfficeSimulator. Trả {xong, giay} tính từ lúc bot đổi trạng thái gần nhất. */
+exports.gio=(p,ok,max)=>p.evaluate(`(()=>{const S=OfficeSimulator,ok=${ok},from=Math.max(...S.actors.map(a=>a.changed));for(let i=0;!ok(S)&&i<${max*20};i++)S.advance(50);return {xong:!!ok(S),giay:+(S.seconds()-from).toFixed(1)};})()`);

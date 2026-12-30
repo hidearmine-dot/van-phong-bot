@@ -93,9 +93,9 @@ test('cookie chỉ mở được tệp xem, không gọi được API', async t 
   const page = await s.request(`/?k=${s.token}`, { headers: { 'x-bridge-token': '' } });
   const cookie = page.headers['set-cookie'][0].split(';')[0], only = { 'x-bridge-token': '', cookie };
   assert.ok(!page.headers['set-cookie'].join().includes(s.token));
-  for (const u of ['state', 'chat?chatId=c1', 'du-an', 'find?q=a', 'track', 'text?id=a', 'phone', 'hang'])
+  for (const u of ['state', 'chat?chatId=c1', 'du-an', 'find?q=a', 'track', 'text?id=a', 'phone', 'hang', 'nhan-hang', 'nhan-hang?gu=1'])
     assert.equal((await s.request('/api/' + u, { headers: only })).status, 401, u);
-  for (const u of ['send', 'hang', 'open', 'upload', 'unattach', 'du-an', 'phone', 'media', 'shot', 'file', 'page'])
+  for (const u of ['send', 'hang', 'open', 'upload', 'unattach', 'du-an', 'nhan-hang', 'phone', 'media', 'shot', 'file', 'page'])
     assert.equal((await s.post('/api/' + u, {}, only)).status, 401, u);
   assert.equal(sends().length, 0);
   const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64');

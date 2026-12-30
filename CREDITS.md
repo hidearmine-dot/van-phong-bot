@@ -10,6 +10,7 @@ Mã trong kho theo [giấy phép riêng của kho](LICENSE), chỉ dành cho ng�
 | Nhân vật đi, đứng, ngồi, gõ, ngủ | `game/assets/art/nguoi/bots.webp`, bản nhẹ trong `art/phone/` | AI vẽ từ 12 chân dung trên; cắt khung bằng công cụ agent-sprite-forge | AI |
 | Sư tử Giám đốc và 5 màu áo | `game/assets/art/nguoi/su-tu*.webp`, `chan-dung-*.webp` | Hình gốc do AI vẽ cho dự án này. Màu áo do `game/tools/make-suits.cjs` nhuộm | AI |
 | Phòng, bàn ghế, đồ vật | `game/assets/art/trong/`, `game/assets/interior/`, `game/assets/phone/props.webp` | AI vẽ cho dự án này, rồi cắt, ghép và nén bằng mã | AI |
+| Phòng sản phẩm: phòng, 12 quầy, chuông, hộp quà, ghế, vải | `game/assets/art/quay/` | AI vẽ cho dự án này tháng 12/2026, rồi cắt lớp và nén bằng mã | AI |
 | Sân, nhà, cây, xe | `game/assets/art/ngoai/` | AI vẽ cho dự án này | AI |
 | Khung giấy, gỗ, hộp thoại | `game/assets/art/khung/` | AI vẽ cho dự án này | AI |
 | Biểu tượng ứng dụng | `game/assets/phone/icon-*.png` | Làm từ hình của bộ trên | Như hình gốc |

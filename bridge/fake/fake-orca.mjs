@@ -19,15 +19,16 @@ if (cmd.startsWith('bot chats open')) ok({});
 if (cmd.startsWith('bot chats') && s.chatsDelay) await new Promise(r => setTimeout(r, s.chatsDelay)); // s đã đọc trước khi chờ: trả dữ liệu cũ
 if (cmd.startsWith('bot chats') && args.includes('--all') && s.allOf?.[bot]) ok({ chats: s.allOf[bot] });
 if (cmd.startsWith('bot chats')) ok({ chats: s.chatsOf?.[bot] ?? s.chats ?? [] });
-if (cmd.startsWith('bot item list')) ok({ items: args.includes('done') ? [] : s.itemsOf?.[bot] ?? s.items ?? [] });
+if (cmd.startsWith('bot item list')) ok({ items: args.includes('done') ? s.doneOf?.[bot] ?? [] : s.itemsOf?.[bot] ?? s.items ?? [] });
 if (cmd.startsWith('bot work list')) ok({ items: s.workOf ? s.workOf[bot] ?? [] : s.work || [] });
 // Worker: s.workers = { <dispatch>: { chat, dir, completedAt, messages, broken } }
 if (cmd.startsWith('orchestration worker-')) {
   const id = args[args.indexOf('--dispatch') + 1], w = s.workers?.[id];
   if (!w || w.broken) fail('dispatch_not_found', 'không thấy việc này');
-  if (cmd.startsWith('orchestration worker-show')) ok({ dispatch: { id, processIncarnation: w.chat ? 'structured:' + w.chat : null, completedAt: w.completedAt ?? null }, worker: { worktreeId: w.dir ? 'repo::' + w.dir : 'folder:x' } });
+  if (cmd.startsWith('orchestration worker-show')) ok({ dispatch: { id, processIncarnation: w.chat ? 'structured:' + w.chat : null, completedAt: w.completedAt ?? null, lastFailure: w.lastFailure ?? null }, worker: { worktreeId: w.dir ? 'repo::' + w.dir : 'folder:x' } });
   ok({ dispatchId: id, source: 'transcript', transcript: { messages: w.messages ?? [], limited: false } });
 }
+if (cmd.startsWith('automations list')) { if (s.automations === 'hong') fail('boom', 'không đọc được lịch'); ok({ automations: s.automations ?? [] }); }
 if (cmd.startsWith('orchestration inbox')) ok({ messages: [] });
 if (cmd.startsWith('agent send') || cmd.startsWith('agent launch')) {
   await new Promise(r => setTimeout(r, s.sendDelay || 0));

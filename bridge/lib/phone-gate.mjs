@@ -3,6 +3,7 @@
 import http from 'node:http';
 import net from 'node:net';
 import { cookieOf, equal, guardHeaders, json, readJson, serveFile } from './web.mjs';
+import { sendNote } from './pages.mjs';
 import { command, identity, tunnel } from './tailscale.mjs';
 
 const COOKIE = '__Host-cty_may';
@@ -11,9 +12,9 @@ tailnet.addSubnet('100.64.0.0', 10, 'ipv4');
 tailnet.addSubnet('fd7a:115c:a1e0::', 48, 'ipv6');
 const inTailnet = ip => typeof ip === 'string' && !!net.isIP(ip) && tailnet.check(ip, net.isIPv6(ip) ? 'ipv6' : 'ipv4');
 // Máy chưa ghép chỉ thấy trang ghép, biểu tượng và tệp khai báo ứng dụng
-const OPEN = /^\/(?:app\.webmanifest|sw\.js|assets\/phone\/(?:pairing\.(?:css|js)|icon-\d+\.png))$/;
+const OPEN = /^\/(?:app\.webmanifest|sw\.js|assets\/phone\/(?:pairing\.(?:css|js)|keep-shell\.js|icon-\d+\.png))$/;
 
-export function createPhoneGate({ devices, handle, game }) {
+export function createPhoneGate({ devices, handle, game, log, name = () => undefined }) {
   let server = null, error = null, way = 'unknown', wayAt = 0;
   const { cfg } = devices;
 
@@ -31,6 +32,7 @@ export function createPhoneGate({ devices, handle, game }) {
     guardHeaders(res, { remote: true });
     try {
       const no = refuse(req);
+      if (no && no[0] === 403 && /text\/html/.test(req.headers.accept)) return sendNote(res, 403, 'Chưa vào được công ty', no[1] === 'Tài khoản này không được vào' ? 'Tailscale trên điện thoại đang dùng tài khoản khác với máy tính. Đổi đúng tài khoản rồi bấm Thử lại.' : no[1] + '. Xem phần dùng điện thoại trong README của kho.', name());
       if (no) return json(req, res, no[0], { ok: false, error: no[1] });
       const url = new URL(req.url.slice(cfg.key.length + 1) || '/', `https://${cfg.host}`);
       const isApi = url.pathname.startsWith('/api/');
@@ -47,22 +49,32 @@ export function createPhoneGate({ devices, handle, game }) {
         res.setHeader('Set-Cookie', `${COOKIE}=${made.cookie}; HttpOnly; Secure; SameSite=Strict; Path=/; Max-Age=${400 * 86400}`);
         return json(req, res, 200, { ok: true });
       }
+      if (req.method === 'POST' && url.pathname === '/api/loi') {       // lỗi phía điện thoại; máy chưa ghép cũng gửi được, nhưng ngắn và ít lần
+        if (!req.headers.origin) return json(req, res, 403, { ok: false, error: 'Thiếu Origin' });
+        if (!(Number(req.headers['content-length']) <= 2048)) return json(req, res, 413, { ok: false, error: 'Tin quá lớn' });
+        const r = await readJson(req);
+        if (!r.body) return json(req, res, r.status, { ok: false, error: r.error });
+        return json(req, res, 200, { ok: log.error(req.headers['user-agent'], r.body, !!device) });
+      }
+      if (!isApi && /^\/(ghep)?$/.test(url.pathname)) log.opened(req.headers['user-agent'], device ? 'đã ghép' : url.pathname === '/' ? 'chưa ghép, chuyển sang trang ghép' : 'chưa ghép, xem trang ghép');
       if (!device) {
         if (isApi) return json(req, res, 401, { ok: false, unpaired: true, error: 'Máy này chưa được ghép' });
-        if (url.pathname === '/ghep') return serveFile(req, res, game, '/pairing.html');
-        if (OPEN.test(url.pathname)) return serveFile(req, res, game, url.pathname, { keepImages: true });
+        if (url.pathname === '/ghep') return serveFile(req, res, game, '/pairing.html', { name: name() });
+        if (OPEN.test(url.pathname)) return serveFile(req, res, game, url.pathname, { keepImages: true, name: name() });
         if (url.pathname !== '/') return json(req, res, 401, { ok: false, unpaired: true, error: 'Máy này chưa được ghép' });
         res.writeHead(302, { Location: '/ghep', 'Cache-Control': 'no-store' });
         return res.end();
       }
       if (isApi) {                              // điện thoại không mở được tab Orca trên máy tính, không chỉnh được việc ghép
-        if (await handle(req, res, url, { posts: ['/api/send', '/api/hang', '/api/upload', '/api/unattach', '/api/du-an'] })) return;
+        if (await handle(req, res, url, { posts: ['/api/send', '/api/hang', '/api/upload', '/api/unattach', '/api/du-an', '/api/nhan-hang'] })) return;
         return json(req, res, 404, { ok: false, error: 'Không có API này' });
       }
+      if (url.pathname === '/ghep' && url.searchParams.get('lai') === '1') return serveFile(req, res, game, '/pairing.html', { name: name() });   // tự bấm Ghép lại
       if (url.pathname === '/ghep') { res.writeHead(302, { Location: '/', 'Cache-Control': 'no-store' }); return res.end(); }
-      return serveFile(req, res, game, url.pathname, { keepImages: true });
+      return serveFile(req, res, game, url.pathname, { keepImages: true, name: name() });
     } catch (e) {
       console.error('Cửa điện thoại lỗi:', e.message);
+      if (!res.headersSent && !req.url.includes('/api/') && /text\/html/.test(req.headers.accept)) return sendNote(res, 500, 'Máy ở công ty gặp lỗi', 'Chờ một phút rồi bấm Thử lại.', name());
       if (!res.headersSent) json(req, res, 500, { ok: false, accepted: false, error: 'Cầu nối lỗi' });
     }
   }

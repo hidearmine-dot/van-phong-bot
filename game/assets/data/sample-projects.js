@@ -1,10 +1,10 @@
 'use strict';
-/* DỮ LIỆU MẪU cho vườn dự án khi mở từ file://. Mọi con số ở đây là số bịa để xem hình. */
+/* DỮ LIỆU MẪU cho Phòng sản phẩm khi mở từ file://. Mọi con số ở đây là số bịa để xem hình. */
 window.SampleProjects = (() => {
-  const H=36e5,D=24*H;let one=null,skip=false;const owner={},given=new Set(),noNeed=new Set();
+  const H=36e5,D=24*H;let one=null,skip=false;const quay={'cua-hang':'bang-chuyen',bep:'nha-mau','ban-tin':'sap-bao','lop-hoc':'lop-hoc',chatbot:'robot',video:'goc-quay',lich:'chong-so',thiep:'hop-go'},owner={},given=new Set(),noNeed=new Set();
   const make=()=>{
     const now=Date.now(),bot=g=>{const b=window.BotMau.find(b=>b.g===g);return b?{id:g,slug:g,name:b.n}:null;},no={co:false,cao:0,huong:null},la=(n,o={})=>({n,vang:false,loi:false,chua:false,last:n?now-H*5:null,...o}),chat=g=>({kind:'bot',botId:g});
-    const P=(id,ten,o)=>{const b=bot(owner[id]??o.bot);return {id,ten,trongTam:false,so:no,la:la(0),hang:[],vuong:[],soVuong:0,dangLam:[],...o,bot:b,chuaCanBot:!b&&noNeed.has(id),coder:b,buoc:!b&&!noNeed.has(id)?{id:'lo:'+id,kind:'lo',text:'Chọn một bot lo dự án này'}:o.buoc??{kind:'giao',text:'Chưa có việc nào đang chạy. Giao một việc'}};},ship=(text,ago,g,live=true)=>({id:text,text,at:now-ago,live,target:chat(g)});
+    const P=(id,ten,o)=>{const b=bot(owner[id]??o.bot);return {id,ten,quay:quay[id]??null,trongTam:false,so:no,la:la(0),hang:[],vuong:[],soVuong:0,dangLam:[],...o,bot:b,chuaCanBot:!b&&noNeed.has(id),coder:b,buoc:!b&&!noNeed.has(id)?{id:'lo:'+id,kind:'lo',text:'Chọn một bot lo dự án này'}:o.buoc??{kind:'giao',text:'Chưa có việc nào đang chạy. Giao một việc'}};},ship=(text,ago,g,live=true)=>({id:text,text,at:now-ago,live,target:chat(g)});
     const duAn=[
       P('cua-hang','Cửa hàng online',{trongTam:true,so:{co:true,chiSo:'Đơn mỗi tuần',donVi:'đơn',giaTri:44,tu:'21/12',den:'27/12',cao:.5,huong:null,motKy:'một tuần',cu:null,nguon:'số mẫu',ghiChu:'Đây là số bịa.',phu:[],chuoi:null},la:la(0,{chua:true})}),
       P('bep','Bếp thử món',{trongTam:true,bot:'do-thi-truong',so:{co:true,chiSo:'Món lên thực đơn tháng này',donVi:'ý',giaTri:0,tu:'1/12',den:'30/12',cao:.5,huong:null,motKy:'một kỳ',cu:null,nguon:'số mẫu',ghiChu:null,phu:[],chuoi:[{ten:'món mới',giaTri:9},{ten:'đang nếm thử',giaTri:4},{ten:'món lên thực đơn tháng này',giaTri:0}]},la:la(1),hang:[ship('Danh sách món xếp theo điểm',5*D,'do-thi-truong')],

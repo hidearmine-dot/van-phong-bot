@@ -38,3 +38,6 @@ body.talking #prompt,body.sheeted #prompt,body.sheeted #dock{display:none!import
 @media(max-height:800px){#place{font-size:44px}#corner,#minimap{width:206px}#minimap{height:115px}.face{width:56px;height:60px}.face img,.face em{width:42px;height:42px}}
 @media(max-width:900px){.face{width:44px;height:48px}.face img,.face em{width:30px;height:30px}#dock{gap:2px;padding-inline:8px}#corner,#minimap{width:150px}#minimap{height:84px}#clock b{font-size:28px}}
 .sample{position:absolute;right:-20px;bottom:-17px;padding:2px 11px;font-size:15px!important;color:var(--dark);text-shadow:none;background:var(--fiber),var(--paper);border:2.5px solid var(--ink);border-radius:5px;transform:rotate(-3deg)}
+
+/* cửa sổ hẹp: cụm nút thành một cột sát mép phải, nhường chỗ cho phòng ốc */
+@media(max-width:1100px) and (min-height:700px){html:not(.phone) body:not(.sheeted):not(.talking) :is(#tokens,#sound-tokens){flex-direction:column;flex-wrap:nowrap;align-items:flex-end}}

@@ -264,5 +264,28 @@ export function createSessionLogs({ roots } = {}) {
       res.end(body);
     } catch { gone(); }
   }
-  return { enrich, serveShot, linked: id => !!links.get(id)?.file };
+  /** Số lần chat bị tóm tắt lại, đếm trong tệp phiên đã nối. Chỉ đọc phần tệp mới thêm. null = chưa nối được. */
+  const counts = new Map(), NEEDLE = Buffer.from('"subtype":"compact_boundary"');
+  async function compacts(chatId) {
+    const file = links.get(chatId)?.file;
+    if (!file) return null;
+    try {
+      const { size } = await fs.stat(file);
+      let c = counts.get(file);
+      if (!c || size < c.at) counts.set(file, c = { at: 0, n: 0 });
+      const h = await fs.open(file, 'r'), buf = Buffer.allocUnsafe(4 * MB);
+      try {
+        while (c.at < size) {
+          const { bytesRead } = await h.read(buf, 0, Math.min(buf.length, size - c.at), c.at), part = buf.subarray(0, bytesRead);
+          if (!bytesRead) break;
+          const last = c.at + bytesRead >= size, end = last ? part.lastIndexOf(10) + 1 : bytesRead; // dòng cuối đang viết dở: lần sau đọc lại
+          for (let i = part.indexOf(NEEDLE); i >= 0 && i < end; i = part.indexOf(NEEDLE, i + NEEDLE.length)) c.n++;
+          c.at += last ? end : bytesRead - NEEDLE.length + 1;
+          if (last) break;
+        }
+      } finally { await h.close(); }
+      return c.n;
+    } catch { return null; }
+  }
+  return { enrich, compacts, serveShot, linked: id => !!links.get(id)?.file };
 }

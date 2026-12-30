@@ -34,6 +34,13 @@ In this mode, messages typed in the game go to real bots, which can run commands
 
 Built on Windows. macOS and Linux have not been tried on real machines.
 
+## What is in the office
+
+- **Deliveries** (key R): finished work waits at the lobby desk. Look at each item, then approve it or ask for a redo. Nothing is sent until you press a button, and you get 5 seconds to undo.
+- **Taste notes**: your comments are kept in `du-lieu/so-gu.md` for bots to read before their next task. Set `"rieng": true` on a bot in `van-phong.json` to keep its notes out of that file.
+- **Product room** (key V): one stand per project. A lit lamp means running work or something new, a red bell means it is stuck, a cloth means it has been idle.
+- **Who needs something**: a hint when a bot lacks permission, was sent back repeatedly, has an overlong chat, or has been idle for 7 days.
+
 ## Customize
 
 Seats are assigned automatically for up to 16 bots. To change the office name, rooms, looks or project names, edit `du-lieu/van-phong.json` (created on first run) and reload the page; see [van-phong.mau.json](van-phong.mau.json). Floor plan: [floor-plan.js](game/assets/data/floor-plan.js). Details, in Vietnamese: [game/README.md](game/README.md).

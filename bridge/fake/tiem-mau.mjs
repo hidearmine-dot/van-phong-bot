@@ -13,15 +13,15 @@ export const OFFICE = {
 
 // tuKhoa: cụm chữ trong tên việc ("^" = chỉ khi đứng đầu câu). Cụm dài được xét trước, nên "Tin Bếp" thuộc Bản tin chứ không thuộc Bếp.
 export const PROJECTS = [
-  { id: 'cua-hang', ten: 'Cửa hàng online', trongTam: true, thuTu: 1, bot: null, botMa: null, kho: [], git: null, thuMuc: [], tuKhoa: ['cửa hàng online', 'sổ bán hàng', '^shop'], nhacToi: ['shop'] },
-  { id: 'bep', ten: 'Bếp thử món', trongTam: true, thuTu: 2, bot: 'do-thi-truong', botMa: 'tho-code', kho: ['tiem-nang/bep-moi'], git: null, thuMuc: [HOME + 'bep-moi'], tuKhoa: ['bếp', 'bếp thử món', 'bếp món lạ', 'bep-moi'],
+  { id: 'cua-hang', quay: 'bang-chuyen', ten: 'Cửa hàng online', trongTam: true, thuTu: 1, bot: null, botMa: null, kho: [], git: null, thuMuc: [], tuKhoa: ['cửa hàng online', 'sổ bán hàng', '^shop'], nhacToi: ['shop'] },
+  { id: 'bep', quay: 'nha-mau', ten: 'Bếp thử món', trongTam: true, thuTu: 2, bot: 'do-thi-truong', botMa: 'tho-code', kho: ['tiem-nang/bep-moi'], git: null, thuMuc: [HOME + 'bep-moi'], tuKhoa: ['bếp', 'bếp thử món', 'bếp món lạ', 'bep-moi'],
     chuoi: [{ so: 'Món mới trong 7 ngày', goi: 'món mới' }, { so: 'Món đang nếm thử', goi: 'đang nếm thử' }, { so: '*', goi: 'món lên thực đơn tháng này' }],
     khiSo0: { ten: 'Chốt một món để bán thử', tin: 'Tháng này chưa có món nào lên thực đơn. Nhờ bạn kể tên 3 món ngon nhất, ghi giá bột và giờ nướng từng món, rồi chờ sếp nếm.' } },
-  { id: 'ban-tin', ten: 'Bản tin', thuTu: 3, bot: 'truong-nhom', botMa: 'tho-code', kho: ['tiem-nang/tin-bep'], git: null, thuMuc: [HOME + 'tin-bep'], tuKhoa: ['tin bếp', 'tinbep', 'nhật ký bếp', 'bản tin', 'góc tin', '^tin'] },
-  { id: 'lop-hoc', ten: 'Lớp học', thuTu: 4, bot: 'truong-nhom', botMa: 'tho-code', kho: ['tiem-nang/lop-hoc'], git: null, thuMuc: [HOME + 'lop-hoc'], tuKhoa: ['lớp học', 'sổ tay làm bánh'] },
-  { id: 'chatbot', ten: 'Chatbot Nắng', thuTu: 5, bot: 'thu-ky', botMa: null, kho: [], git: HOME + 'chatbot-nang', thuMuc: [HOME + 'chatbot-nang'], tuKhoa: ['chatbot nắng'] },
-  { id: 'video', ten: 'Video ngắn', thuTu: 6, bot: null, botMa: null, kho: [], git: null, thuMuc: [], tuKhoa: ['^video'] },
-  { id: 'lich', ten: 'Lịch in', thuTu: 7, bot: null, botMa: null, kho: [], git: HOME + 'lich-in', thuMuc: [HOME + 'lich-in'], tuKhoa: ['lịch in'] },
-  { id: 'thiep', ten: 'Thiệp cưới', thuTu: 8, bot: null, botMa: null, kho: [], git: HOME + 'thiep-cuoi', thuMuc: [HOME + 'thiep-cuoi'], tuKhoa: ['thiệp cưới'] },
+  { id: 'ban-tin', quay: 'sap-bao', ten: 'Bản tin', thuTu: 3, bot: 'truong-nhom', botMa: 'tho-code', kho: ['tiem-nang/tin-bep'], git: null, thuMuc: [HOME + 'tin-bep'], tuKhoa: ['tin bếp', 'tinbep', 'nhật ký bếp', 'bản tin', 'góc tin', '^tin'] },
+  { id: 'lop-hoc', quay: 'lop-hoc', ten: 'Lớp học', thuTu: 4, bot: 'truong-nhom', botMa: 'tho-code', kho: ['tiem-nang/lop-hoc'], git: null, thuMuc: [HOME + 'lop-hoc'], tuKhoa: ['lớp học', 'sổ tay làm bánh'] },
+  { id: 'chatbot', quay: 'robot', ten: 'Chatbot Nắng', thuTu: 5, bot: 'thu-ky', botMa: null, kho: [], git: HOME + 'chatbot-nang', thuMuc: [HOME + 'chatbot-nang'], tuKhoa: ['chatbot nắng'] },
+  { id: 'video', quay: 'goc-quay', ten: 'Video ngắn', thuTu: 6, bot: null, botMa: null, kho: [], git: null, thuMuc: [], tuKhoa: ['^video'] },
+  { id: 'lich', quay: 'chong-so', ten: 'Lịch in', thuTu: 7, bot: null, botMa: null, kho: [], git: HOME + 'lich-in', thuMuc: [HOME + 'lich-in'], tuKhoa: ['lịch in'] },
+  { id: 'thiep', quay: 'hop-go', ten: 'Thiệp cưới', thuTu: 8, bot: null, botMa: null, kho: [], git: HOME + 'thiep-cuoi', thuMuc: [HOME + 'thiep-cuoi'], tuKhoa: ['thiệp cưới'] },
 ];
 export const BOOK = { duAn: PROJECTS, gan: {}, homNay: null };

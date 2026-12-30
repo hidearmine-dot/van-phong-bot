@@ -15,9 +15,9 @@ window.GameCamera = (() => {
   const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
   // trong nhà thì ưu tiên thấy phòng ốc hơn bãi cỏ bên cạnh
   const EDGE=phone?14:90;
-  function indoor(p,z,player){if(!player.inside())return p;const hw=cam.cw/2/z,hh=cam.ch/2/z,L=window.OfficeLayout;return {x:hw*2>L.width?p.x:Math.min(L.width+EDGE-hw,Math.max(hw-EDGE,p.x)),y:Math.max(hh-64,p.y)};}
+  function indoor(p,z,player){if(!player.inside())return p;const hw=cam.cw/2/z,hh=cam.ch/2/z,L=window.OfficeLayout;const wing=player.x<20;return {x:hw*2>L.width-L.left?p.x:Math.min(L.width+EDGE-hw,Math.max(L.left+hw-EDGE,p.x)),y:Math.max(hh-(wing?148:64),p.y)};}
   function target(player){
-    if(cam.focus){const p=cam.focus(),z=goalZ(Math.max(1.06,Math.min(cam.zoom,1.35)));const half=(cam.cw-cam.side)/2/z,L=window.OfficeLayout,x=half*2>L.width?p.x:Math.min(L.width+90-half,Math.max(half-90,p.x));return {...clamp({x:x+cam.side/2/z,y:Math.max(cam.ch/2/z-64,p.y-20)},z),z};}
+    if(cam.focus){const p=cam.focus();if(p.z)return {...clamp(p,p.z),z:p.z};const z=goalZ(Math.max(1.06,Math.min(cam.zoom,1.35)));const half=(cam.cw-cam.side)/2/z,L=window.OfficeLayout,x=half*2>L.width-L.left?p.x:Math.min(L.width+90-half,Math.max(L.left+half-90,p.x));return {...clamp({x:x+cam.side/2/z,y:Math.max(cam.ch/2/z-64,p.y-20)},z),z};}
     const z=goalZ(cam.zoom),p=cam.free??indoor({x:player.x,y:player.y-30},z,player);return {...clamp(p,z),z};
   }
   function update(dt,player){
@@ -43,6 +43,6 @@ window.GameCamera = (() => {
   }
   const screen=(x,y)=>({x:cam.cw/2+(x-cam.x)*cam.z,y:cam.ch/2+(y-cam.y)*cam.z});
   const world=(x,y)=>({x:cam.x+(x-cam.cw/2)/cam.z,y:cam.y+(y-cam.ch/2)/cam.z});
-  return Object.assign(cam,{resize,update,screen,world,wheel,pinch,clamp,least,snap(p){const t=target(p);Object.assign(cam,{x:t.x,y:t.y,z:t.z,shot:null});},
+  return Object.assign(cam,{resize,update,screen,world,wheel,pinch,clamp,least,base,snap(p){const t=target(p);Object.assign(cam,{x:t.x,y:t.y,z:t.z,shot:null});},
     fly(from,time){Object.assign(cam,from);cam.shot={from:{...from},t:0,time};}});
 })();

@@ -21,7 +21,8 @@
       "ten: tên hiện trong trò chơi. Bỏ đi thì dùng tên trong Orca.",
       "phong: ky-thuat (4 bàn), nghien-cuu (4 bàn), truyen-thong (4 bàn), tu-van (2 bàn), giam-doc (1 bàn), hanh-chinh (1 bàn).",
       "hinh: cu, tai-nghe, meo, robot, dai-bang, cao, tho, rong-xanh, ky-lan, gau, thu-ky, gau-meo.",
-      "mau: số từ 0 đến 359, xoay màu của hình. Không cần thì bỏ đi."
+      "mau: số từ 0 đến 359, xoay màu của hình. Không cần thì bỏ đi.",
+      "rieng: true nếu việc của bot này là chuyện riêng. Khi đó lời bạn dặn lúc nhận hàng không chép sang so-gu.md cho các bot khác đọc."
     ],
     "Truong nhom": { "ten": "Trưởng nhóm", "phong": "ky-thuat", "hinh": "cu" },
     "Tho code": { "ten": "Thợ code", "phong": "ky-thuat", "hinh": "tai-nghe" },
@@ -32,14 +33,16 @@
   "duAn": [
     {
       "huongDan": [
-        "Mỗi khối là một cây trong vườn dự án. id: tên ngắn không dấu, đừng đổi về sau. ten: tên hiện ra.",
+        "Mỗi khối là một quầy trong Phòng sản phẩm. id: tên ngắn không dấu, đừng đổi về sau. ten: tên hiện ra.",
         "trongTam: true thì đứng trước. thuTu: thứ tự. bot: bot lo dự án. botMa: bot viết mã của dự án. Chưa có ai thì ghi null.",
         "tuKhoa: chữ hay có trong tên việc, để máy biết việc đó thuộc dự án này. Dấu ^ đứng trước nghĩa là chỉ tính khi chữ nằm đầu câu.",
         "kho: kho mã GitHub, để xem bản sửa mới (cần cài gh và đăng nhập). git: kho mã nằm trên máy. thuMuc: thư mục của dự án. ~ là thư mục người dùng.",
-        "Bỏ cả phần duAn thì trò chơi tạo sẵn một dự án đầu tiên."
+        "Bỏ cả phần duAn thì trò chơi tạo sẵn một dự án đầu tiên.",
+        "quay: hình cái quầy, một trong: bang-chuyen, ra-da, sap-bao, lop-hoc, robot, goc-quay, bat-quai, banh-xe-so, hop-go, nha-mau, cay-kinh, chong-so. Bỏ đi thì máy tự chọn."
       ],
       "id": "cua-hang",
       "ten": "Cửa hàng online",
+      "quay": "bang-chuyen",
       "trongTam": true,
       "thuTu": 1,
       "bot": "truong-nhom",

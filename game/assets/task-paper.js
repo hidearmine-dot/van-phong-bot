@@ -1,12 +1,12 @@
 'use strict';
 /* Tờ giấy giao việc (phím G): chọn một hoặc vài bot, viết, Enter. */
 window.TaskPaper = (() => {
-  const H=window.Hud,T=window.Coordination,{el,btn}=H;let team=new Set(),dest=null,sending=false,error='',done=new Set(),late=new Set(),view=null;
+  const H=window.Hud,T=window.Coordination,{el,btn}=H;let team=new Set(),dest=null,sending=false,error='',done=new Set(),late=new Set(),view=null,tail=null;   // tail: dòng chỉ sổ gu, giữ nguyên khi gửi lại để không thành tin khác
   function open(pre){
     if(pre){team=new Set([pre]);dest=null;}done=new Set();error='';
     const text=el('textarea');text.spellcheck=false;text.maxLength=7800;text.placeholder='Viết việc cần làm…';text.value=T.draft('paper');
     view={faces:el('div','team'),to:el('p','to'),dest:el('div','dest'),text,msg:el('span','err'),seal:btn('seal',()=>send(),'Gửi')};
-    text.oninput=()=>{T.setDraft('paper',text.value);error='';done=new Set();foot();};
+    text.oninput=()=>{T.setDraft('paper',text.value);error='';done=new Set();tail=null;foot();};
     text.onkeydown=e=>{if(e.isComposing||e.keyCode===229)return;if(e.key==='Enter'&&!e.shiftKey&&!window.Device.phone){e.preventDefault();if(!e.repeat)send();}if(e.key!=='Escape')e.stopPropagation();};
     H.sheet('paper',el('div','sheet paper write',el('h2',null,'Giao việc'),view.faces,view.to,view.dest,text,el('div','foot',view.msg,view.seal)),()=>{view=null;});
     render();if(!window.Device.phone)text.focus();
@@ -26,11 +26,11 @@ window.TaskPaper = (() => {
     foot();
   }
   function foot(){
-    if(!view)return;view.msg.className=error?'err':'';view.msg.replaceChildren(error?error:sending?'Đang gửi…':el('span','hint',window.Device.phone?'':'Enter để gửi, Shift+Enter xuống dòng'));
+    if(!view)return;view.msg.className=error?'err':'';view.msg.replaceChildren(error?error:sending?'Đang gửi…':el('span','hint',[window.Device.phone?'':'Enter để gửi, Shift+Enter xuống dòng',window.Receiving.guLine()?'Kèm dòng nhắc bot đọc sổ gu':''].filter(Boolean).join('. ')));
     view.seal.textContent=sending?'…':error?'Gửi lại':'Gửi';view.seal.disabled=sending||!team.size||!view.text.value.trim();
   }
   async function send(){
-    if(sending||!view)return;const text=view.text.value;if(!text.trim())return;
+    if(sending||!view)return;if(!view.text.value.trim())return;tail??=window.Receiving.guLine();const text=view.text.value.trimEnd()+tail;
     if(!team.size){error='Chưa chọn người nhận';foot();return;}
     sending=true;error='';foot();const bad=[],sent=[];
     for(const {b,chat} of targets()){           // gửi lần lượt; người đã nhận thì không gửi lại khi bấm "Gửi lại"
@@ -40,7 +40,7 @@ window.TaskPaper = (() => {
     }
     sending=false;
     if(bad.length){for(const b of sent)team.delete(b.slug);error=bad.join('. ')+(sent.length?' ('+sent.map(b=>b.name).join(', ')+' đã nhận rồi)':'');if(view){render();view.text.focus();}else H.whisper('Chưa gửi được. '+error,7000);return;}
-    T.setDraft('paper','');team=new Set();done=new Set();H.closeSheet();const names=l=>l.map(b=>b.name).join(', '),gone=sent.filter(b=>!late.has(b.slug)),kept=sent.filter(b=>late.has(b.slug));late=new Set();
+    T.setDraft('paper','');tail=null;team=new Set();done=new Set();if(H.sheetName==='paper')H.closeSheet();const names=l=>l.map(b=>b.name).join(', '),gone=sent.filter(b=>!late.has(b.slug)),kept=sent.filter(b=>late.has(b.slug));late=new Set();
     H.whisper([gone.length?(T.live?'Đã gửi cho ':'Diễn mẫu, chưa gửi thật: ')+names(gone):'',kept.length?names(kept)+' đang bận: tin đang giữ, xong việc sẽ gửi':''].filter(Boolean).join('. '),kept.length?7000:undefined);
   }
   return {open,refresh(){if(view&&!sending)render();}};

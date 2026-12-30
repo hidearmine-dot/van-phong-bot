@@ -41,6 +41,13 @@ Trang chỉ nghe trên chính máy này (`127.0.0.1`). Xem từ điện thoại 
 
 Dự án được làm trên Windows. macOS và Linux chưa được thử trên máy thật.
 
+## Trong văn phòng có gì
+
+- **Nhận hàng** (phím R): bot làm xong thì món nằm ở quầy sảnh. Xem từng món rồi bấm Dùng được, Rối mắt, Sai ý hoặc Nói thêm. Chỉ khi bạn bấm, tin mới được gửi, và bạn có 5 giây để hoàn tác.
+- **Sổ gu**: lời bạn dặn được ghi vào `du-lieu/so-gu.md`, để bot đọc trước khi làm việc sau. Bot làm chuyện riêng thì thêm `"rieng": true` trong `van-phong.json`, lời dặn sẽ không vào tệp này.
+- **Phòng sản phẩm** (phím V): mỗi dự án một quầy. Đèn sáng là có việc đang chạy hoặc món mới, chuông đỏ là đang vướng, vải phủ là lâu chưa làm. Chưa khai dự án thì game tạo sẵn một dự án đầu tiên.
+- **Nhân viên đang cần gì**: báo khi bot thiếu quyền, bị làm lại nhiều lần, chat quá dài hoặc rảnh 7 ngày. Tắt từng loại trong menu.
+
 ## Chỉnh phòng và nhân vật
 
 - Game tự xếp chỗ cho tối đa 16 bot. Muốn đổi tên văn phòng, bot nào ngồi phòng nào, mang hình nào, hay tên dự án: sửa `du-lieu/van-phong.json` (tự tạo khi chạy lần đầu) rồi tải lại trang. Cách viết xem [van-phong.mau.json](van-phong.mau.json). Thư mục `du-lieu/` là của riêng máy bạn, không đưa lên git.

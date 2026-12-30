@@ -1,0 +1,5 @@
+html,body{margin:0;background:#9fcb62;color:#3a2418;font:600 17px/1.4 -apple-system,"Trebuchet MS",sans-serif}[hidden]{display:none!important}
+#loading{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:max-content;max-width:90vw;font-size:22px;text-align:center}
+#stuck{position:fixed;left:16px;right:16px;bottom:calc(env(safe-area-inset-bottom,0px) + 24px);z-index:99;max-width:430px;margin:auto;padding:18px;text-align:center;background:#fff6df;border:3px solid #4a2e1f;border-radius:14px;user-select:none}
+#stuck b{display:block;font-size:20px}#stuck p{margin:8px 0 12px}
+#stuck button{display:block;width:100%;min-height:52px;margin-top:10px;font:inherit;font-size:19px;color:inherit;background:#f9c100;border:3px solid #4a2e1f;border-radius:12px}#stuck button+button{background:#fff}

@@ -1,14 +1,17 @@
 'use strict';
 /* BẢN VẼ TẦNG. Thay phòng mới thì chỉ sửa file này và hình trong assets/art/trong.
-   Đơn vị: 1 đơn vị = 2 px của ảnh nền. Ô đi lại 24 đơn vị, tâm ô = 12 + 24k. */
+   Đơn vị: 1 đơn vị = 2 px của ảnh nền. Ô đi lại 24 đơn vị, tâm ô = 12 + 24k.
+   Nhà chính bắt đầu từ x = 0. Cánh trái (Phòng sản phẩm và khúc hành lang trước cửa) nằm ở x âm, bắt đầu từ (left, top). */
 window.OfficeLayout = (() => {
-  const width=1704,height=912,cell=24,bodyRadius=8;
+  const width=1704,height=912,left=-768,top=-96,cell=24,bodyRadius=8;
   const I='assets/art/trong/',images={floor:I+'san.webp',windows:I+'cua-so-dem.webp',desk:I+'desk.webp','desk-rear':I+'desk-rear.webp','director-desk':I+'ban-giam-doc.webp','meeting-table':I+'ban-hop.webp','meeting-chair-0':I+'ghe-hop-1.webp','meeting-chair-1':I+'ghe-hop-2.webp','meeting-chair-2':I+'ghe-hop-3.webp'};
   for(const k of ['job-board','coat-rack','boxes','bin','printer','sofa','wallclock','kanban','chair-back','it-utility','research-samples','media-kit','admin-files','visitor-side-table','lounge-recycle','hall-credenza','lobby-bench','wastebasket','equipment-case','drawer-cabinet'])images[k]=I+k+'.webp';
   const TOP=24,TOP_H=360,HALL_Y=384,LOW=528,LOW_H=360,SOUTH=888;
   // north:true = phòng phía trên hành lang, vách kính trước; false = phòng phía dưới, tường có cửa vòm.
+  // side = cửa thông sang phòng bên trái. glass = vách kính cao vẽ sẵn, không treo biển.
   const rooms=[
-    {id:'director',name:'Phòng Giám đốc',tag:'GIÁM ĐỐC',x:24,y:TOP,w:348,h:TOP_H,door:180,half:44,wall:92,color:'#c59a43',north:true},
+    {id:'products',name:'Phòng sản phẩm',tag:'SẢN PHẨM',x:-744,y:-72,w:768,h:456,door:-375,half:62,wall:116,color:'#c98a4a',north:true,glass:true},
+    {id:'director',name:'Phòng Giám đốc',tag:'GIÁM ĐỐC',x:24,y:TOP,w:348,h:TOP_H,door:180,half:44,wall:92,color:'#c59a43',north:true,side:{y:228,half:34}},
     {id:'engineering',name:'Phòng Kỹ thuật',tag:'KỸ THUẬT',x:372,y:TOP,w:612,h:TOP_H,door:684,half:44,wall:122,color:'#578e90',north:true},
     {id:'market',name:'Phòng Nghiên cứu thị trường',tag:'NGHIÊN CỨU',x:984,y:TOP,w:348,h:TOP_H,door:1164,half:44,wall:102,color:'#7a8d63',north:true},
     {id:'media',name:'Phòng Truyền thông',tag:'TRUYỀN THÔNG',x:1332,y:TOP,w:348,h:TOP_H,door:1500,half:44,wall:130,color:'#a27984',north:true},
@@ -19,7 +22,7 @@ window.OfficeLayout = (() => {
   ];
   rooms.forEach(r=>{r.doorY=r.north?r.y+r.h:r.y;});
   const lobby={id:'lobby',name:'Sảnh lễ tân',tag:'SẢNH',x:720,y:LOW,w:264,h:LOW_H,wall:88,doors:[758,946],half:27,color:'#c59a43'};
-  const hall={id:'hall',name:'Hành lang',x:24,y:HALL_Y,w:1656,h:144};
+  const hall={id:'hall',name:'Hành lang',x:-744,y:HALL_Y,w:2424,h:144},wing={x:-756,y:-84,r:12,b:540};
   const entrance={x:852,y:SOUTH,half:44};
   /* Bàn: phòng, ghế (tâm ô), vật riêng trên bàn (ô trong props.webp), true = ngồi phía trước bàn, quay lưng ra ngoài.
      Thứ tự phải khớp với DESKS trong bridge/lib/office.mjs. Ai ngồi bàn nào do cầu nối xếp; bàn chưa có người thì g = null. */
@@ -36,6 +39,7 @@ window.OfficeLayout = (() => {
     director:[[156,276],[228,276],[84,276],[252,348],[108,348],[300,348],[60,324]],
     overflow:[[228,420],[276,420],[324,420],[372,420],[420,420],[468,420],[516,420],[564,420]],
     meeting:[[540,636],[468,804],[468,636],[612,804],[612,636],[540,804]],
+    dock:[[804,708]],
     lounge:[[1476,660],[1500,708],[1524,780],[1476,828]]
   };
   // ghế họp ứng với từng chỗ ở slots.meeting: đi tới chỗ đứng cạnh ghế rồi mới ngồi vào (ghế nằm trong vùng cản của bàn)
@@ -45,8 +49,15 @@ window.OfficeLayout = (() => {
   const boss={x:80,y:178};                      // chỗ sếp đứng khi mở trang
   const board={x:330,y:182,h:92,use:{x:324,y:204}};          // bảng việc: đứng gần bấm E
   const pile={x:236,y:134,use:{x:200,y:210}};                // chồng Việc cũ trên bàn Giám đốc: câu chờ quá 3 ngày
+  const dock={x:852,y:640,w:62,use:{x:876,y:708}};             // bàn nhận hàng: quầy ở sảnh, hộp để giữa đèn và chuông
+  const tray={x:-337,y:386,use:{x:-352,y:408}};                  // khay giấy ở cửa Phòng sản phẩm: việc chưa rõ của sản phẩm nào
+  /* Phòng sản phẩm: tám chỗ đặt quầy theo thứ tự trong sổ (hai chỗ đầu ở giữa, to hơn). (x,y) là chân quầy.
+     seat: quầy có hình riêng thì chỗ ngồi lấy theo hình, xem data/stands.js */
+  const stands={big:200,small:134,tall:126,pitch:178,view:{x:-360,y:160,w:792,h:478},enter:{x:-372,y:182},
+    spots:[[-496,132],[-270,134],[-76,130],[-660,130],[-684,300],[-492,300],[-280,300],[-76,300]].map(([x,y],i)=>({x,y,big:i<2}))};
   // vùng cản của đồ vẽ sẵn trong nền: [trái, trên, phải, dưới]
   const fixtures={
+    products:[],
     director:[[104,89,290,192],[24,56,92,132]],
     engineering:[[372,117,440,150],[540,117,665,150],[915,95,980,150]],
     market:[[984,100,1110,132],[1266,53,1332,136]],
@@ -76,10 +87,13 @@ window.OfficeLayout = (() => {
   const marks={sign:{x:865,y:570,w:86},clock:{x:806,y:572},wall:[{k:'kanban',x:826,y:122,h:40}],server:{x:945,y:92},steam:{x:1396,y:589}};
   const assembly=[];
   const barrier=(l,r,y,cuts)=>{let x=l;for(const [c,h] of cuts){assembly.push([x,y-5,c-h,y+5]);x=c+h;}assembly.push([x,y-5,r,y+5]);};
-  assembly.push([12,18,1692,29],[12,18,29,894],[1675,18,1692,894]);
+  const upright=(x,a,b,cuts=[])=>{let y=a;for(const [c,h] of cuts){assembly.push([x-5,y,x+5,c-h]);y=c+h;}assembly.push([x-5,y,x+5,b]);};
+  assembly.push([12,18,1692,29],[12,LOW,29,894],[1675,18,1692,894]);
+  assembly.push([wing.x,wing.y,29,wing.y+17],[wing.x,wing.y,wing.x+17,wing.b],[wing.x,LOW-5,29,wing.b],[19,wing.y,29,29]);
   barrier(12,1692,SOUTH,[[entrance.x,entrance.half]]);
   for(const r of rooms){
-    assembly.push([r.x-5,r.y,r.x+5,r.y+r.h],[r.x+r.w-5,r.y,r.x+r.w+5,r.y+r.h],...fixtures[r.id]);
+    const next=rooms.find(o=>o.side&&o.x===r.x+r.w&&o.y<r.y+r.h&&r.y<o.y+o.h),cut=s=>s?[[s.y,s.half]]:[];
+    upright(r.x,r.y,r.y+r.h,cut(r.side));upright(r.x+r.w,r.y,r.y+r.h,cut(next?.side));assembly.push(...fixtures[r.id]);
     if(r.north){barrier(r.x,r.x+r.w,r.doorY,[[r.door,r.half]]);assembly.push([r.x,r.y,r.x+r.w,r.y+r.wall]);}
     else{assembly.push([r.x,r.y,r.door-r.half,r.y+r.wall],[r.door+r.half,r.y,r.x+r.w,r.y+r.wall]);}
   }
@@ -99,11 +113,18 @@ window.OfficeLayout = (() => {
   }
   /** Bot không còn trong Orca: trả bàn. */
   function leave(g){const d=deskBy[g];if(d){d.g=null;delete deskBy[g];}}
+  /** Đặt vùng cản cho các quầy đang bày. Gọi xong phải tính lại đường đi. */
+  let standBoxes=[];
+  function setStands(list){
+    for(const b of standBoxes)assembly.splice(assembly.indexOf(b),1);
+    standBoxes=list.map(({x,y,w})=>[x-w/2,y-30,x+w/2,y+1]);assembly.push(...standBoxes);
+  }
   const inside=(r,x,y)=>x>=r.x&&x<r.x+r.w&&y>=r.y&&y<r.y+r.h;
   const roomAt=(x,y)=>rooms.find(r=>inside(r,x,y));
   const areaAt=(x,y)=>roomAt(x,y)??[lobby,hall].find(r=>inside(r,x,y));
-  const hit=(x,y,[l,t,r,b],radius=bodyRadius)=>Math.hypot(x-Math.min(r,Math.max(l,x)),y-Math.min(b,Math.max(t,y)))<radius;
-  const clear=(x,y)=>x>=32&&x<=1672&&y>=34&&y<=878&&!assembly.some(b=>hit(x,y,b));
-  return {looks,take,leave,width,height,cell,bodyRadius,images,rooms,lobby,hall,entrance,desks,deskBy,slots,meetingSeats,bossSeat,boss,screen,board,pile,fixtures,furniture,rugs,marks,
+  const hit=(x,y,q,radius=bodyRadius)=>{const dx=x<q[0]?q[0]-x:x>q[2]?x-q[2]:0,dy=y<q[1]?q[1]-y:y>q[3]?y-q[3]:0;return dx<radius&&dy<radius&&dx*dx+dy*dy<radius*radius;};   // gọi hàng triệu lần lúc mở game: đừng dùng Math.hypot
+  const within=(x,y)=>x>=32&&x<=1672&&y>=34&&y<=878||x>=-736&&x<=40&&y>=-60&&y<=516;
+  const clear=(x,y)=>within(x,y)&&!assembly.some(b=>hit(x,y,b));
+  return {looks,take,leave,setStands,stands,tray,wing,left,top,width,height,cell,bodyRadius,images,rooms,lobby,hall,entrance,desks,deskBy,slots,meetingSeats,bossSeat,boss,screen,board,pile,dock,fixtures,furniture,rugs,marks,
     obstacles:assembly,roomAt,areaAt,hit,clear,south:SOUTH,low:LOW,hallY:HALL_Y};
 })();
