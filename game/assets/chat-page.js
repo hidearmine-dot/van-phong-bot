@@ -5,7 +5,7 @@ window.ChatPage = act => {
   const {el,btn}=window.Hud,W=window.MediaView,A=window.Attachments,T=window.Coordination,R=window.RichText,P=window.WorkSteps;
   const pages=el('div','pages'),jump=btn('jump',()=>bottom(true),'Xuống cuối ▾'),root=el('div','leaf',pages,jump);
   const day=at=>{const d=new Date(at-skew),n=new Date(),k=x=>new Date(x.getFullYear(),x.getMonth(),x.getDate()).getTime(),gap=Math.round((k(n)-k(d))/864e5);return gap<=0?'Hôm nay':gap===1?'Hôm qua':d.getDate()+'/'+(d.getMonth()+1)+(d.getFullYear()!==n.getFullYear()?'/'+d.getFullYear():'');};
-  const beat=()=>{for(const n of pages.querySelectorAll('[data-tick]'))n.textContent=P.clock(Date.now()-skew-n.dataset.tick);};setInterval(()=>{if(chatId&&!document.hidden)beat();},1000);
+  const beat=()=>{const h=pages.scrollHeight;for(const n of pages.querySelectorAll('[data-tick]'))n.textContent=P.clock(Date.now()-skew-n.dataset.tick);if(held&&pages.scrollHeight>h)bottom();};setInterval(()=>{if(chatId&&!document.hidden)beat();},1000);   // thêm một chữ số có thể làm dòng xuống hàng: đang ở cuối thì vẫn ở cuối
   let nodes=new Map(),chatId=null,placed=false;jump.hidden=true;pages.tabIndex=-1;
   const orca=(text='Mở trong Orca')=>btn('orca',act.orca,text);
   const short=name=>T.bots.find(b=>b.fullName===name)?.name??name;
