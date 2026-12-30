@@ -140,8 +140,10 @@ test('gửi PDF, Word, Excel, chữ: nhận theo nội dung; macro, tệp giả,
   scenario({}); const x = await boot(); t.after(x.close);
   const docx = zip('[Content_Types].xml', 'word/document.xml'), xlsx = zip('[Content_Types].xml', 'xl/workbook.xml'), pdf = Buffer.from('%PDF-1.7\n' + 'x'.repeat(200));
   const ok = []; for (const [b, name] of [[pdf, 'Hợp đồng "A".pdf'], [docx, 'bao-cao.docx'], [xlsx, 'gia.xlsx'], [Buffer.from('tên;giá\nÁo;12\n'), 'gia.csv'], [Buffer.from('# Việc\n<script>1</script>'), 'viec.md'], [Buffer.from('a'), 'a.txt']]) { const r = await x.up(b, name); assert.deepEqual([r.ok, r.kind], [true, 'file'], name + r.error); ok.push(r.id); }
-  for (const [b, name] of [[zip('[Content_Types].xml', 'xl/workbook.xml', 'xl/vbaProject.bin'), 'm.xlsx'], [zip('a.txt'), 'a.docx'], [docx.subarray(0, 60), 'cut.docx'], [Buffer.from([0x54, 0xea, 0x6e, 0x20, 0x41, 0x42]), 'ansi.txt'], [Buffer.concat([Buffer.alloc(200, 65), Buffer.from([0, 1])]), 'nhi-phan.txt'], [Buffer.from('MZ..'), 'a.exe'], [Buffer.from('<html>'), 'a.html']]) assert.equal((await x.up(b, name)).code, 'type', name);
-  assert.equal(fs.readdirSync(path.join(x.mediaDir, 'media')).length, 6);
+  for (const [b, name] of [[zip('[Content_Types].xml', 'xl/workbook.xml', 'xl/vbaProject.bin'), 'm.xlsx'], [zip('a.txt'), 'a.docx'], [docx.subarray(0, 60), 'cut.docx'], [Buffer.from([0x54, 0xea, 0x6e, 0x20, 0x41, 0x42]), 'ansi.txt'], [Buffer.concat([Buffer.alloc(200, 65), Buffer.from([0, 1])]), 'nhi-phan.txt'], [Buffer.from('MZ..'), 'a.exe'], [Buffer.from('<html>'), 'a.html']]) {
+    assert.equal((await x.up(b, name)).code, 'type', name);
+    assert.equal(fs.readdirSync(path.join(x.mediaDir, 'media')).length, 6, name);              // trả lời từ chối là đã dọn xong
+  }
   assert.equal((await x.post('/api/send', { botId: 'b1', chatId: 'c1', text: 'đọc giúp', files: ok, requestId: 'req-tailieu-1' })).accepted, true);
   const text = JSON.parse(fs.readFileSync(log, 'utf8').trim().split('\n').at(-1)).args.find(a => a.startsWith('--text=')).slice(7);
   assert.match(text, /- Tệp 1 \(PDF, tên gốc "Hợp đồng 'A'\.pdf"\): .+\.pdf\n- Tệp 2 \(Word, .+\.docx\n- Tệp 3 \(Excel/);

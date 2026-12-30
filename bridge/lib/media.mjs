@@ -85,9 +85,10 @@ export function createMedia({ dir, limits = {} }) {
   /** POST /api/upload?chatId&name  hoặc  ?of=<mã cha>&role=thumb|frame&t&w&h&dur   Thân: nguyên nội dung tệp. */
   async function upload(req, res, q) {
     let written = 0, part = null, out = null, booked = 0;
-    const refuse = (status, error, code) => {
-      out?.destroy();
-      if (part) fs.rm(part, { force: true }, () => {});
+    const refuse = async (status, error, code) => { // đóng và xoá phần tải dở xong rồi mới trả lời
+      req.on('error', () => {});
+      if (out && !out.closed) await new Promise(ok => { out.once('close', ok); out.destroy(); });
+      if (part) await fs.promises.rm(part, { force: true }).catch(() => {}); // còn sót thì lần khởi động sau dọn
       if (res.destroyed || res.headersSent) return;
       res.setHeader('Connection', 'close');
       json(req, res, status, { ok: false, code, error });
