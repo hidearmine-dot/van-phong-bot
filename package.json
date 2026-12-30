@@ -1,0 +1,18 @@
+{
+  "name": "van-phong-bot",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Văn phòng 2D để nhìn và điều phối các bot Orca",
+  "license": "SEE LICENSE IN LICENSE",
+  "type": "commonjs",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "start": "node start.mjs",
+    "demo": "node start.mjs --demo",
+    "test": "node test/chay-cau-noi.mjs",
+    "test:ui": "node test/chay-het.mjs"
+  },
+  "devDependencies": {
+    "puppeteer-core": "^24.0.0"
+  }
+}

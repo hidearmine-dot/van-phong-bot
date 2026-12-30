@@ -1,0 +1,64 @@
+{
+  "huongDan": [
+    "TỆP MẪU. Chép tệp này vào thư mục du-lieu, đổi tên thành van-phong.json, rồi sửa theo văn phòng của bạn.",
+    "Không có tệp này thì trò chơi vẫn chạy: tự xếp bàn và hình cho các bot đang có trong Orca (tối đa 16 bàn).",
+    "Các dòng huongDan chỉ để đọc, máy bỏ qua. Sửa xong thì lưu lại rồi tải lại trang.",
+    "Nếu trang báo tệp cấu hình hỏng: thường do thừa hoặc thiếu dấu phẩy hay dấu ngoặc kép."
+  ],
+
+  "congTy": {
+    "huongDan": "ten: tên văn phòng. bien: chữ trên biển hiệu, tối đa 24 ký tự, bỏ đi thì lấy tên viết hoa.",
+    "ten": "Tiệm bánh Nắng",
+    "bien": "TIỆM NẮNG"
+  },
+
+  "truongNhom": "Truong nhom",
+
+  "bot": {
+    "huongDan": [
+      "Mỗi dòng là một bot. Chữ bên trái là tên bot trong Orca, viết có dấu hay không dấu đều được.",
+      "Chỉ cần ghi bot nào muốn chỉnh, và chỉ ghi phần muốn chỉnh. Phần còn lại máy tự xếp.",
+      "ten: tên hiện trong trò chơi. Bỏ đi thì dùng tên trong Orca.",
+      "phong: ky-thuat (4 bàn), nghien-cuu (4 bàn), truyen-thong (4 bàn), tu-van (2 bàn), giam-doc (1 bàn), hanh-chinh (1 bàn).",
+      "hinh: cu, tai-nghe, meo, robot, dai-bang, cao, tho, rong-xanh, ky-lan, gau, thu-ky, gau-meo.",
+      "mau: số từ 0 đến 359, xoay màu của hình. Không cần thì bỏ đi."
+    ],
+    "Truong nhom": { "ten": "Trưởng nhóm", "phong": "ky-thuat", "hinh": "cu" },
+    "Tho code": { "ten": "Thợ code", "phong": "ky-thuat", "hinh": "tai-nghe" },
+    "Thu ky": { "ten": "Thư ký", "phong": "giam-doc", "hinh": "thu-ky" },
+    "Don kho": { "hinh": "gau-meo", "mau": 190 }
+  },
+
+  "duAn": [
+    {
+      "huongDan": [
+        "Mỗi khối là một cây trong vườn dự án. id: tên ngắn không dấu, đừng đổi về sau. ten: tên hiện ra.",
+        "trongTam: true thì đứng trước. thuTu: thứ tự. bot: bot lo dự án. botMa: bot viết mã của dự án. Chưa có ai thì ghi null.",
+        "tuKhoa: chữ hay có trong tên việc, để máy biết việc đó thuộc dự án này. Dấu ^ đứng trước nghĩa là chỉ tính khi chữ nằm đầu câu.",
+        "kho: kho mã GitHub, để xem bản sửa mới (cần cài gh và đăng nhập). git: kho mã nằm trên máy. thuMuc: thư mục của dự án. ~ là thư mục người dùng.",
+        "Bỏ cả phần duAn thì trò chơi tạo sẵn một dự án đầu tiên."
+      ],
+      "id": "cua-hang",
+      "ten": "Cửa hàng online",
+      "trongTam": true,
+      "thuTu": 1,
+      "bot": "truong-nhom",
+      "botMa": "tho-code",
+      "kho": ["ten-cua-ban/cua-hang"],
+      "git": null,
+      "thuMuc": ["~/du-an/cua-hang"],
+      "tuKhoa": ["cửa hàng", "đơn hàng", "^shop"]
+    },
+    {
+      "id": "ban-tin",
+      "ten": "Bản tin",
+      "thuTu": 2,
+      "bot": null,
+      "botMa": null,
+      "kho": [],
+      "git": null,
+      "thuMuc": [],
+      "tuKhoa": ["bản tin", "^tin"]
+    }
+  ]
+}
