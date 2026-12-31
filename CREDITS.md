@@ -1,8 +1,8 @@
 # Nguồn gốc hình, âm thanh, chữ
 
-Mã trong kho theo [giấy phép riêng của kho](LICENSE), chỉ dành cho người được mời. Trang này ghi từng nhóm tài nguyên lấy ở đâu. Chỗ nào không rõ thì ghi không rõ.
+Mã, hình và âm thanh trong kho theo giấy phép [MIT](LICENSE), trừ phần ghi riêng ở trang này. Trang này ghi từng nhóm tài nguyên lấy ở đâu. Chỗ nào không rõ thì ghi không rõ.
 
-**Về hình do AI tạo.** Hình trong kho được tạo bằng công cụ tạo hình có sẵn của Codex (OpenAI), không chép từ bộ hình có sẵn nào. Ở nhiều nước hình do AI tạo có thể không được bảo hộ bản quyền, nên kho này không hứa gì về quyền độc quyền đối với chúng. Cột bên phải ghi "AI" nghĩa là đúng như câu này.
+**Về hình do AI tạo.** Hình trong kho được tạo bằng công cụ tạo hình có sẵn của Codex (OpenAI), không chép từ bộ hình có sẵn nào. Ở nhiều nước hình do AI tạo có thể không được bảo hộ bản quyền, nên kho này không hứa gì về quyền độc quyền đối với chúng. Có quyền tới đâu thì kho chia sẻ theo MIT tới đó. Cột bên phải ghi "AI" nghĩa là đúng như câu này.
 
 | Nhóm | Nằm ở | Từ đâu | Quyền dùng |
 |---|---|---|---|
@@ -18,7 +18,7 @@ Mã trong kho theo [giấy phép riêng của kho](LICENSE), chỉ dành cho ng�
 | Biểu tượng ứng dụng | `game/assets/phone/icon-*.png` | Làm từ hình của bộ trên | Như hình gốc |
 | Âm thanh, nhạc nền | `game/assets/audio/` | Mã Web Audio tự tạo tiếng lúc chạy. Không có tệp ghi âm, không dùng mẫu của ai | Theo LICENSE |
 | Phông chữ | không có tệp phông nào trong kho | Dùng phông có sẵn trên máy người xem (Candara, Trebuchet MS, phông tròn của hệ điều hành...) | Không phát hành phông nào |
-| Tạo mã QR | `game/assets/qr-code.js` | Mã viết trong dự án này. Cách tính mã định dạng và mã phiên bản giống [QR Code generator library](https://www.nayuki.io/page/qr-code-generator-library), nên ghi công: Copyright (c) Project Nayuki, giấy phép MIT (chép ở cuối trang). "QR Code" là nhãn hiệu của DENSO WAVE | Theo LICENSE |
+| Tạo mã QR | `game/assets/qr-code.js` | Mã viết trong dự án này. Cách tính mã định dạng và mã phiên bản giống [QR Code generator library](https://www.nayuki.io/page/qr-code-generator-library), nên ghi công: Copyright (c) Project Nayuki, giấy phép MIT (chép ở cuối trang). "QR Code" là nhãn hiệu của DENSO WAVE | Theo LICENSE; phần cách tính nói trên giữ giấy phép MIT của Project Nayuki |
 
 ## Công cụ đã dùng lúc làm hình
 
@@ -34,7 +34,7 @@ Hình gốc cỡ lớn (khoảng 27 MB) không kèm theo. Hai tệp `game/tools/
 
 ## Giấy phép của Project Nayuki
 
-Chỉ áp dụng cho phần tính mã QR nói ở trên, không áp dụng cho phần còn lại của kho.
+Giấy phép này đứng riêng, không gộp vào [LICENSE](LICENSE) của kho. Chỉ áp dụng cho phần tính mã QR nói ở trên.
 
 > Copyright (c) Project Nayuki. (MIT License)
 > https://www.nayuki.io/page/qr-code-generator-library

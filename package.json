@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "description": "Văn phòng 2D để nhìn và điều phối các bot Orca",
-  "license": "SEE LICENSE IN LICENSE",
+  "license": "MIT",
   "type": "commonjs",
   "engines": { "node": ">=22" },
   "scripts": {

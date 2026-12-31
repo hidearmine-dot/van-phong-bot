@@ -2,11 +2,11 @@
 
 ## Báo lỗi an toàn
 
-Nhắn riêng cho chủ kho, qua đúng nơi họ đã liên lạc để mời bạn. Đừng mở issue hay pull request: mọi người được mời đều đọc được.
+Bấm nút **[Report a vulnerability](https://github.com/hidearmine-dot/van-phong-bot/security/advisories/new)** trong mục **Security** của kho trên GitHub. Báo cáo này không công khai, chủ kho đọc được. Cần có tài khoản GitHub. Đừng mở issue hay pull request: ai cũng đọc được.
 
 Ghi: lỗi là gì, các bước làm lại, và điều xấu nhất nó gây ra. Đừng gửi khoá, token hay nội dung chat thật.
 
-In English: please message the repository owner privately, where they contacted you to invite you. Do not open an issue: every invited person can read it.
+In English: use **[Report a vulnerability](https://github.com/hidearmine-dot/van-phong-bot/security/advisories/new)** under the repository's **Security** tab. Do not open a public issue or pull request.
 
 ## Vì sao mã góp được soi kỹ
 

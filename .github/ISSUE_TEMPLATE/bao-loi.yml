@@ -4,7 +4,7 @@ title: "Lỗi: "
 body:
   - type: markdown
     attributes:
-      value: Lỗi an toàn thì đừng ghi ở đây, hãy nhắn riêng cho chủ kho (xem SECURITY.md). Mọi người được mời đều đọc được trang này, đừng dán khoá, mã trong địa chỉ trang, tên riêng hay nội dung chat thật.
+      value: Lỗi an toàn thì đừng ghi ở đây, hãy bấm Report a vulnerability ở mục Security (xem SECURITY.md). Ai trên mạng cũng đọc được trang này, đừng dán khoá, mã trong địa chỉ trang, tên riêng hay nội dung chat thật.
   - type: textarea
     id: chuyen-gi
     attributes:

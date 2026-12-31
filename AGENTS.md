@@ -15,5 +15,5 @@ Dành cho mọi bot (Claude Code, Codex, bot Orca...) đọc hoặc sửa kho n�
 - Đọc [CONTRIBUTING.md](CONTRIBUTING.md). Thử bằng `node start.mjs --demo`, kiểm bằng `npm test`.
 - Không thêm gói phụ thuộc lúc chạy. Không gửi dữ liệu ra ngoài máy.
 - Không đưa `du-lieu/`, khoá, email, đường dẫn máy, nội dung chat thật vào git.
-- Kho này riêng tư. Không đăng mã lên kho công khai, gist hay trang nào khác, không gửi cho người chưa được mời.
+- Kho này công khai: thứ gì đã đẩy lên thì ai cũng đọc được và không thu lại được.
 - Không đẩy lên khi chủ máy chưa xem.

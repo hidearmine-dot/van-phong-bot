@@ -6,21 +6,24 @@ A game page that runs on your computer. Your Orca bots are characters in an offi
 
 ![Bot office](docs/anh/van-phong.png)
 
-**This repository is private and for invited people only.** You may download, run and modify it for your own use. Do not repost it or pass the code or ZIP file to anyone who has not been invited.
+Free and open source under the MIT license.
 
-## Download
+## Try it in a few minutes, without Orca
 
-Sign in to GitHub with the invited account and accept the invitation (in the email, or on the [notifications](https://github.com/notifications) page). On the repository page, choose **Code**, then **Download ZIP**, or use `git clone`. A 404 page means the invitation is not accepted yet, or you are signed in to another account.
+No GitHub account and no coding needed.
 
-## Try it without Orca
-
-You need [Node.js](https://nodejs.org) 22 or newer. There are no packages to install.
+1. Install [Node.js](https://nodejs.org) 22 or newer, if you do not have it.
+2. At the top of this page on GitHub, choose the green **Code** button, then **Download ZIP**. Unzip the file.
+3. Open the unzipped folder until you see `start.mjs`, then open a terminal there:
+   - Windows: click the folder window's address bar, type `cmd`, press Enter.
+   - macOS: right-click the folder in Finder and choose **New Terminal at Folder**.
+4. Type this and press Enter. There are no packages to install:
 
 ```
 node start.mjs --demo
 ```
 
-All data is made up and nothing reaches a real bot. If the browser does not open, open the address printed in the terminal.
+An office opens in your browser. All data is made up and nothing reaches a real bot. If the browser does not open, open the address printed in the terminal. Close the terminal window to stop.
 
 ## Run it with your own bots
 
@@ -58,8 +61,11 @@ The office has 19 desks, then 19 standing places, assigned automatically. To add
 
 ## Contribute
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) (Vietnamese; English pull requests are welcome). The repository owner decides which features get in. Security reports: [SECURITY.md](SECURITY.md).
+- **Ideas and bugs:** open an [Issue](https://github.com/hidearmine-dot/van-phong-bot/issues/new/choose).
+- **Code:** **Fork** the repository, then open a **Pull request**. Steps are in [CONTRIBUTING.md](CONTRIBUTING.md) (Vietnamese; English pull requests are welcome).
+
+The repository owner decides which features get in. Security reports: [SECURITY.md](SECURITY.md).
 
 ## License
 
-See [LICENSE](LICENSE). In short: invited people may use and modify it for themselves; republishing, passing it on or selling it is not allowed. Art and audio sources: [CREDITS.md](CREDITS.md).
+[MIT](LICENSE). Third-party notices, and art and audio sources: [CREDITS.md](CREDITS.md).

@@ -6,26 +6,24 @@ Trang game chạy trên máy bạn. Các bot Orca của bạn là nhân vật tr
 
 ![Văn phòng bot](docs/anh/van-phong.png)
 
-**Kho này riêng tư, chỉ dành cho người được mời.** Bạn được tải, chạy và sửa cho mình dùng. Đừng đăng lại, đừng gửi mã hay tệp ZIP cho người chưa được mời. Ai muốn dùng thì bảo họ hỏi chủ kho.
+Miễn phí, mã nguồn mở theo giấy phép MIT.
 
-## Tải về
+## Chạy thử trong vài phút, không cần Orca
 
-1. Đăng nhập GitHub bằng đúng tài khoản được mời.
-2. Nhận lời mời: mở thư GitHub gửi, hoặc trang [thông báo](https://github.com/notifications), bấm **Accept invitation**.
-3. Mở trang kho: <https://github.com/hidearmine-dot/van-phong-bot>. Thấy lỗi 404 là bạn chưa nhận lời mời hoặc đang ở tài khoản khác.
-4. Bấm nút **Code**, rồi **Download ZIP**, và giải nén. Quen git thì dùng `git clone` với địa chỉ ở trên; máy hỏi thì đăng nhập GitHub.
+Không cần tài khoản GitHub, không cần biết viết mã.
 
-## Chạy thử, không cần Orca
-
-Cần [Node.js](https://nodejs.org) bản 22 trở lên. Không cần cài gói nào.
-
-Mở cửa sổ lệnh trong thư mục vừa giải nén, gõ:
+1. Cài [Node.js](https://nodejs.org) bản 22 trở lên. Đã có rồi thì bỏ qua.
+2. Ở đầu trang này trên GitHub, bấm nút xanh **Code**, rồi **Download ZIP**. Giải nén tệp vừa tải.
+3. Mở thư mục vừa giải nén cho tới khi thấy tệp `start.mjs`, rồi mở cửa sổ lệnh ngay tại đó:
+   - Windows: bấm vào thanh địa chỉ của cửa sổ thư mục, gõ `cmd`, nhấn Enter.
+   - macOS: bấm chuột phải vào thư mục trong Finder, chọn **New Terminal at Folder**.
+4. Gõ lệnh này rồi nhấn Enter. Không cần cài gói nào:
 
 ```
 node start.mjs --demo
 ```
 
-Mọi thứ bạn thấy là dữ liệu bịa. Không có tin nào tới bot thật. Nếu trình duyệt không tự mở, hãy mở địa chỉ mà cửa sổ lệnh in ra.
+Trình duyệt mở ra một văn phòng. Mọi thứ bạn thấy là dữ liệu bịa, không có tin nào tới bot thật. Nếu trình duyệt không tự mở, hãy mở địa chỉ mà cửa sổ lệnh in ra. Muốn tắt thì đóng cửa sổ lệnh.
 
 ## Chạy thật với bot của bạn
 
@@ -68,12 +66,15 @@ Dự án được làm trên Windows. macOS và Linux chưa được thử trên
 
 Cách dễ nhất: nhờ AI của bạn. Ví dụ: "Đọc README.md và game/README.md, rồi đổi màu tường phòng họp. Chạy `node start.mjs --demo` cho tôi xem."
 
-## Góp lại
+## Cùng làm
 
-Làm được thứ hay thì gửi về. Xem [CONTRIBUTING.md](CONTRIBUTING.md). Chủ kho là người quyết tính năng nào được nhận.
+- **Góp ý, báo lỗi:** mở một [Issue](https://github.com/hidearmine-dot/van-phong-bot/issues/new/choose).
+- **Góp mã:** bấm **Fork**, sửa trên bản của bạn, rồi mở **Pull request**. Cách làm từng bước ở [CONTRIBUTING.md](CONTRIBUTING.md).
+
+Chủ kho quyết tính năng nào được nhận.
 
 Báo lỗi an toàn: xem [SECURITY.md](SECURITY.md).
 
 ## Giấy phép
 
-Đọc [LICENSE](LICENSE). Tóm tắt: người được mời dùng và sửa cho mình thì được; đăng lại công khai, chuyển cho người chưa được mời hay bán thì không. Nguồn gốc hình và âm thanh ghi ở [CREDITS.md](CREDITS.md).
+[MIT](LICENSE): bạn được dùng, sửa, chia sẻ, kể cả cho việc thương mại, miễn là giữ dòng bản quyền và giấy phép. Ghi công bên thứ ba, nguồn gốc hình và âm thanh ở [CREDITS.md](CREDITS.md).
