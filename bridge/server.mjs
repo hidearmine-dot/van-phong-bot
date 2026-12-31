@@ -21,6 +21,9 @@ import { createChatFacts } from './lib/chat-facts.mjs';
 import { createReception } from './lib/reception.mjs';
 import { createCouncilApi } from './lib/council-api.mjs';
 import { createWeekApi } from './lib/week-api.mjs';
+import { createKidsApi } from './lib/kids-api.mjs';
+import { createProjectChats } from './lib/project-chats.mjs';
+import { createProjectNew } from './lib/project-new.mjs';
 import { createFind } from './lib/find.mjs';
 import { createShelf } from './lib/skill-shelf.mjs';
 import { createApi } from './lib/api.mjs';
@@ -59,7 +62,11 @@ export async function startServer({
   const reception = createReception({ collector, facts, held, dir: mediaDir, listed: office.projects, isPrivate: office.isPrivate });
   const council = createCouncilApi({ collector, held, chats, dir: mediaDir, listed: office.projects, isPrivate: office.isPrivate, topicsOf: office.topicsOf });
   const week = createWeekApi({ collector, held, chats, projectApi, taste: reception.taste, dir: mediaDir, isPrivate: office.isPrivate });
-  const handle = createApi({ office, held, projectApi, reception, council, week, collector, chats, actions, media, seen, logs, find: createFind({ collector }), shelf: createShelf({ dir: mediaDir }) });
+  const kids = createKidsApi({ collector, held, actions, chats, dir: mediaDir, dryRun });
+  const rooms = createProjectChats({ collector, dir: mediaDir, listed: office.projects, isPrivate: office.isPrivate });
+  collector.attach(rooms);
+  const fresh = createProjectNew({ rooms, collector, media, dir: mediaDir, dryRun });
+  const handle = createApi({ rooms, fresh, kids, office, held, projectApi, reception, council, week, collector, chats, actions, media, seen, logs, find: createFind({ collector }), shelf: createShelf({ dir: mediaDir }) });
   const game = path.resolve(gameDir);
   const phone = createPhoneGate({ devices: createDevices({ file: phoneFile }), handle, game, name: office.name, log: createPhoneLog({ file: path.join(mediaDir, 'loi-dien-thoai.txt') }) });
   // Cookie không phân biệt cổng: chương trình khác trên 127.0.0.1 cũng nhận được. Nên cookie chỉ giữ mã xem tệp, cho <img>, <video>, <iframe>; API khác phải có mã thật.
@@ -87,7 +94,7 @@ export async function startServer({
         return serveFile(req, res, game, url.pathname, { name: office.name() });
       }
       if (!authorised(req, url)) return no(401, 'Sai mã. Mở lại bằng địa chỉ trong cửa sổ lệnh.');
-      if (await handle(req, res, url, { posts: ['/api/send', '/api/hang', '/api/open', '/api/upload', '/api/unattach', '/api/du-an', '/api/nhan-hang', '/api/hop-quyet', '/api/tuan'] })) return;
+      if (await handle(req, res, url, { posts: ['/api/send', '/api/hang', '/api/open', '/api/upload', '/api/unattach', '/api/du-an', '/api/nhan-hang', '/api/hop-quyet', '/api/tuan', '/api/viec-con', '/api/du-an-chat'] })) return;
       if (url.pathname === '/api/phone' && req.method === 'GET') return json(req, res, 200, await phone.status());
       if (url.pathname === '/api/phone' && req.method === 'POST') {
         if (!origin) return no(403, 'Thiếu Origin');
@@ -115,9 +122,9 @@ export async function startServer({
   const drain = (ms = 40000) => ending ??= (async () => {
     media.stop();
     const until = Date.now() + ms, left = await held.close(Math.min(25000, ms * .7)); // hàng giữ sang Orca trước, rồi mới thôi gửi
-    actions.stop();
-    while ((actions.busy() || media.busy()) && Date.now() < until) await new Promise(r => setTimeout(r, 50));
-    const clean = !actions.busy() && !left;
+    actions.stop(); fresh.stop();
+    while ((actions.busy() || media.busy() || fresh.busy()) && Date.now() < until) await new Promise(r => setTimeout(r, 50));
+    const clean = !actions.busy() && !fresh.busy() && !left;
     await new Promise(r => setTimeout(r, 300)); // câu trả lời cuối kịp về tới trang
     await new Promise(r => { server.close(r); server.closeAllConnections(); });
     return clean;

@@ -13,8 +13,11 @@ window.ProjectCard = (() => {
     if(p.la.loi)out.push(['dim','Chưa đọc được món mới']);else if(p.la.n)out.push(['ok',p.la.n+' món mới']);else if(p.la.vang)out.push(['dim','Lâu chưa làm, '+days(p.la.last)]);else out.push(['dim',p.dangLam.length?'Đang làm '+p.dangLam.length+' việc':'Chưa có món mới']);
     if(!p.bot&&!p.chuaCanBot&&out.length<3)out.push(['dim','Chưa có ai lo']);return out;
   }
+  const room=p=>window.ProjectRoom.of(p.id),talk=p=>window.ProjectRoom.open(p.id);
+  const badge=p=>{const n=window.ProjectRoom.mark(p.id);if(!n)return null;const u=el('u','tin'+(n==='!'?' wait':''),n>99?'99+':String(n));u.title=n==='!'?'Có chat đang chờ bạn trả lời':n+' trả lời mới';return u;};
   function moves(p){
     const v=p.vuong[0],b=p.bot&&T.byId.get(p.bot.id),out=[];
+    if(room(p))return [['Chat với dự án',()=>talk(p),'go room',badge(p)],...(v?.target?[['Xem chỗ vướng',()=>P.go(v.target)]]:[]),['Giao việc',()=>give(p)]];     // có kho trong Orca: chat thẳng, tối đa ba nút
     if(v?.target)out.push(['Xem chỗ vướng',()=>P.go(v.target)]);
     if(b)out.push(['Mở chat',()=>H.openBot(b.slug)]);else if(!p.chuaCanBot)out.push(['Chọn bot',()=>choose(p)]);
     if(out.length<2)out.unshift(['Giao việc',()=>give(p)]);return out.slice(0,2);
@@ -22,7 +25,7 @@ window.ProjectCard = (() => {
   function card(id,full=false){
     const p=P.byId(id);if(!p){H.whisper(P.error??'Đang đọc dự án…');P.load();return;}
     if(full){whole(p);return;}
-    const body=el('div','in'),draw=()=>{const q=P.byId(id)??p;body.replaceChildren(el('h2',null,q.ten),...brief(q).map(([c,t])=>el('p',c,t)),el('div','acts',...moves(q).map(([t,f],i)=>btn(i?'':'go',f,t))),btn('all',()=>card(id,true),'Xem hết'));};draw();
+    const body=el('div','in'),draw=()=>{const q=P.byId(id)??p;body.replaceChildren(el('h2',null,q.ten),...brief(q).map(([c,t])=>el('p',c,t)),el('div','acts',...moves(q).map(([t,f,cls,more],i)=>btn(cls??(i?'':'go'),f,t,more))),btn('all',()=>card(id,true),'Xem hết'));};draw();
     const node=el('div','sheet woodcard',...(phone?[R.still(p,210,150)]:[]),body);H.sheet('quay',node,()=>{C.focus=null;document.body.classList.remove('at-stand');open=opened=null;});document.body.classList.add('at-stand');open=draw;opened=()=>repaint(node,P.byId(id),210,150);R.focus(id);
   }
   let open=null,opened=null;
@@ -38,7 +41,7 @@ window.ProjectCard = (() => {
   }
   function whole(p){
     const rows=facts(p).map(([k,v,t])=>{const kids=v.filter(Boolean);return el('div','fact',el('span',null,k),t?btn('',()=>P.go(t),...kids):el('p',null,...kids));});
-    H.sheet('du-an',el('div','sheet board pjcard full',el('h2',null,(p.trongTam?'★ ':'')+p.ten),el('div','facts',...rows),more(p),el('div','acts',btn('go',()=>give(p),'Giao việc'),btn('',()=>card(p.id),'Gọn lại'))));
+    H.sheet('du-an',el('div','sheet board pjcard full',el('h2',null,(p.trongTam?'★ ':'')+p.ten),el('div','facts',...rows),more(p),el('div','acts',...(room(p)?[btn('go room',()=>talk(p),'Chat với dự án',badge(p)),btn('',()=>give(p),'Giao việc')]:[btn('go',()=>give(p),'Giao việc')]),btn('',()=>card(p.id),'Gọn lại'))));
   }
   function more(p){
     const s=p.so,part=(t,kids)=>kids.length?[el('h3',null,t),el('ul','',...kids)]:[],row=(t,sub,target)=>el('li',null,target?btn('',()=>P.go(target),el('span',null,t),el('small',null,sub)):el('p',null,t,' ',el('small',null,sub)));
@@ -47,7 +50,7 @@ window.ProjectCard = (() => {
       ...part('Đang vướng',p.vuong.map(v=>row(v.text,(v.who??'chưa ai nhận')+', '+T.ago(v.since)+(v.kind==='pr'?', mở GitHub ↗':''),v.target))),
       ...part('Đang làm',p.dangLam.map(d=>row(d.text,d.bot??'',d.target))),
       ...part('Mới ra',p.hang.map(h=>row(h.text,when(h.at)+(h.live?', đã lên web':'')+(h.target?.kind==='url'?', mở GitHub ↗':''),h.target?.kind==='project'?null:h.target))),
-      el('p','lead','Phụ trách: ',el('b',null,p.bot?P.nameOf(p.bot.id):p.chuaCanBot?'chưa cần bot':'chưa có ai'),' ',btn('',()=>choose(p),p.bot?'Đổi':'Chọn bot'),...(p.bot||p.chuaCanBot?[]:[' ',btn('',()=>noBot(p),'Chưa cần bot')])));
+      el('p','lead','Phụ trách: ',el('b',null,p.bot?P.nameOf(p.bot.id):p.chuaCanBot?'chưa cần bot':'chưa có ai'),' ',btn('',()=>choose(p),p.bot?'Đổi':'Chọn bot'),...(room(p)&&p.bot&&T.byId.get(p.bot.id)?[' ',btn('',()=>H.openBot(p.bot.slug),'Mở chat')]:[]),...(p.bot||p.chuaCanBot?[]:[' ',btn('',()=>noBot(p),'Chưa cần bot')])));
   }
   async function noBot(p){const r=await P.write({do:'lo',duAn:p.id,bot:null,chuaCanBot:true});if(!r.ok){H.whisper('Chưa ghi được: '+r.error);return;}if(H.sheetName==='du-an')card(p.id,true);}
   /* Giao việc: mở tờ giấy sẵn cho bot phụ trách; chưa có ai thì chọn bot trước. */
@@ -71,13 +74,14 @@ window.ProjectCard = (() => {
   const aloud=p=>{const s=R.look(p);return [p.ten,...brief(p).map(b=>b[1]),s.who==='khong'?'Chưa cần bot':p.bot?P.nameOf(p.bot.id)+' phụ trách':null].filter(Boolean).join('. ');};
   function grid(){gridView=el('div','plots');gridKey='';H.sheet('phong',el('div','sheet board stands',el('h2',null,'Phòng sản phẩm'),gridView),()=>{gridView=null;});fillGrid();}
   function fillGrid(){
-    if(!gridView)return;const d=P.data,k=JSON.stringify([!!d,P.error,list().map(p=>[p.id,p.ten,p.trongTam,p.bot?.slug,R.look(p)]),d?.chuaRo.length]),n=arrived();
+    if(!gridView)return;const d=P.data,k=JSON.stringify([!!d,P.error,list().map(p=>[p.id,p.ten,p.trongTam,p.bot?.slug,R.look(p),window.ProjectRoom.mark(p.id)]),d?.chuaRo.length]),n=arrived();
     if(k===gridKey){if(n!==artKey){artKey=n;for(const b of gridView.querySelectorAll('.plot[data-id]'))repaint(b,P.byId(b.dataset.id));}return;}gridKey=k;artKey=n;
     if(!d){gridView.replaceChildren(el('p','hint',P.error??'Đang mở phòng…'));return;}
-    gridView.replaceChildren(...(d.chuaRo.length?[btn('plot unsure',unclear,el('b',null,'Khay giấy: chưa rõ dự án'),el('u',null,String(d.chuaRo.length)))]:[]),...list().map(p=>{const s=R.look(p),b=btn('plot '+s.light+(p.trongTam?' main':''),()=>card(p.id),R.still(p),el('b',null,p.ten));b.dataset.id=p.id;b.setAttribute('aria-label',aloud(p));return b;}),
+    gridView.replaceChildren(...(d.chuaRo.length?[btn('plot unsure',unclear,el('b',null,'Khay giấy: chưa rõ dự án'),el('u',null,String(d.chuaRo.length)))]:[]),...list().map(p=>{const s=R.look(p),b=btn('plot '+s.light+(p.trongTam?' main':''),()=>card(p.id),R.still(p),el('b',null,p.ten));b.dataset.id=p.id;const u=badge(p);if(u)b.append(u);b.setAttribute('aria-label',aloud(p)+(u?'. '+u.title:''));return b;}),
       ...(list().length?[]:[el('p','hint','Chưa có dự án nào trong sổ.')]),...d.loi.map(t=>el('p','hint',t)));
   }
   P.onChange(()=>{fillGrid();if(H.sheetName==='quay')open?.();});
+  let was='';const marks=()=>{const k=T.rooms.map(r=>r.duAn+':'+window.ProjectRoom.mark(r.duAn)).join();if(k===was)return;was=k;fillGrid();if(H.sheetName==='quay')open?.();};T.onChange(marks);window.Conversation.onChange(marks);   // nút và dấu theo phòng chat
   const again=()=>{fillGrid();if(H.sheetName==='quay')opened?.();};window.GameAssets.showroom.then(again);setInterval(()=>{if(gridView)fillGrid();},1500);
   return {again,card,grid,unclear,choose,brief,moves};
 })();

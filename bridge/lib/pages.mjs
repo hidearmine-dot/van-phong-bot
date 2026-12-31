@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { characters } from './looks.mjs';
 
-export const BAN = 'v17', TEN = 'Văn phòng bot';
+export const BAN = 'v20', TEN = 'Văn phòng bot';
 /** Chữ đặt vào HTML, dùng được cả khi HTML nằm trong một chuỗi JS (sw.js). */
 const safe = s => String(s).replace(/[&<>"'`\\]/g, c => `&#${c.charCodeAt(0)};`);
 /** Tên văn phòng trong cấu hình thay cho tên chung ở index.html, pairing.html, sw.js. */

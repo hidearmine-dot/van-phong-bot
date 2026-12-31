@@ -23,6 +23,7 @@ export function createCollector({ botsDir = path.join(os.homedir(), '.orca', 'bo
   let bots = [], botsAt = 0, agents = [], agentsAt = 0, messages = [], inboxAt = 0;
   let down = null, lastSeen = 0;
   const flights = new Map();
+  let rooms = null;            // chat của dự án (project-chats.mjs), mã `du-an.<dự án>`
 
   const once = (key, fn) => {
     if (!flights.has(key)) flights.set(key, fn().finally(() => flights.delete(key)));
@@ -148,6 +149,7 @@ export function createCollector({ botsDir = path.join(os.homedir(), '.orca', 'bo
   async function lookup(botId) {
     await ensureFresh();
     if (down) return { error: `Mất kết nối với Orca: ${down.message}` };
+    if (rooms && String(botId).startsWith('du-an.')) return rooms.lookup(botId);
     const bot = bots.find(b => b.id === botId);
     if (!bot) return { error: 'Không có bot này' };
     const known = () => {
@@ -182,12 +184,22 @@ export function createCollector({ botsDir = path.join(os.homedir(), '.orca', 'bo
     return !c?.lastTurn ? 'unknown' : /running|working|active/i.test(c.lastTurn.state || '') ? 'busy' : 'idle';
   }
 
-  const touch = botId => { const d = data.get(botId); if (d) { d.at = 0; d.touched = (d.touched ?? 0) + 1; } };
+  const touch = botId => { if (rooms && String(botId).startsWith('du-an.')) return rooms.touch(); const d = data.get(botId); if (d) { d.at = 0; d.touched = (d.touched ?? 0) + 1; } };
+
+  /** Đọc lại cả bot ngay, kể cả danh sách chat đã đóng. Lần đọc đang dở có thể là dữ liệu cũ nên đợi nó xong đã. */
+  async function recheck(botId) {
+    const bot = bots.find(b => b.id === botId);
+    if (!bot) return;
+    await flights.get(`bot:${botId}`);
+    const d = data.get(botId);
+    if (d) d.allAt = 0;
+    await refreshBot(bot);
+  }
 
   const nameOfChat = id => { const b = botOfChat.get(id?.toLowerCase()); return b ? bots.find(x => x.id === b)?.name ?? null : null; };
 
   /** Dữ liệu gốc cho lớp dự án (chỉ dùng trong cầu nối, không gửi ra trang). */
   const facts = () => ({ book: workers.book, bots: bots.map(b => { const d = data.get(b.id) ?? {}; return { id: b.id, name: b.name, slug: slugOf(b), paused: !!b.paused, home: path.join(botsDir, slugOf(b)), items: d.items, done: d.done, work: d.work, chats: d.chats, all: d.all, read: !!d.at || !!d.items }; }), agents });
 
-  return { getState, facts, lookup, chatState, touch, nameOfChat, stop: () => clearInterval(timer) };
+  return { getState, facts, lookup, chatState, touch, recheck, nameOfChat, attach(r) { rooms = r; }, stop: () => clearInterval(timer) };
 }

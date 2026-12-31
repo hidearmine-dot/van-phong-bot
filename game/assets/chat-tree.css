@@ -5,11 +5,22 @@
 .shelf .kid{min-height:34px;padding:5px 9px 5px 38px;font-weight:500;font-size:15.5px}.shelf .kid em{display:block;font-size:15px;font-style:normal;font-weight:400;color:#7b5333;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .shelf .group{display:flex;align-items:center;color:#7b5333}
 /* đường nối */
-.tree .kid::before{content:"";position:absolute;left:17px;top:0;bottom:0;width:0;border-left:2px solid #cfae7c}.tree .kid::after{content:"";position:absolute;left:17px;top:50%;width:13px;border-top:2px solid #cfae7c}.tree .kid:last-child::before{bottom:50%}
+.tree .kid::before{content:"";position:absolute;left:17px;top:0;bottom:0;width:0;border-left:2px solid #cfae7c}.tree .kid::after{content:"";position:absolute;left:17px;top:50%;width:13px;border-top:2px solid #cfae7c}.tree>.line:last-child .kid::before{bottom:50%}.away .kid::before,.away .kid::after,.gone .kid::before,.gone .kid::after{display:none}
 .shelf .on.kid::before,.shelf .on.kid::after{border-color:#a8762f}
 .shelf .more{color:#7b5333;text-decoration:none}
 #talk.split .kid b.wait~small,.phone .shelf .kid b.wait~small{display:none}   /* chỗ hẹp: chữ báo thay cho giờ */.shelf .more>span{font-weight:600}
 #talk b.go{flex:none;padding:0 8px;font-size:15px;line-height:21px;border-radius:11px;color:#2f5a17;background:#d5eabb}
+/* nút trên dòng: máy tính chỉ hiện khi rê chuột hoặc dùng bàn phím, đè lên chỗ giờ nên dòng không xê dịch */
+.line{position:relative;display:flex;align-items:center;border-radius:5px}.shelf .line>.row{flex:1;min-width:0;width:auto}.line .do{display:flex;gap:7px;flex:none}
+.shelf .mini{flex:none;width:auto;min-height:32px;padding:2px 11px;justify-content:center;font-size:15px;font-weight:700;line-height:1.2;white-space:nowrap;color:var(--ink);background:#fff8e2;border:2px solid var(--ink)!important;border-radius:8px}.shelf .mini:hover{background:var(--gold)}.shelf .mini.add,.shelf .tidy .mini{background:#dcefc4}.shelf .mini.add:hover,.shelf .tidy .mini:hover{background:#b9dd8f}.shelf .mini:disabled{opacity:.65}
+.line:hover,.line:focus-within{background:#f9c10033}.line.at,.line.at:hover{background:#f9c10088}.shelf .line>.row:hover,.shelf .line>.row.on{background:none}
+html:not(.phone) .line:not(.at):not(.gone) .do{position:absolute;right:0;top:0;bottom:0;align-items:center;padding:0 7px 0 26px;opacity:0;pointer-events:none;background:linear-gradient(90deg,#fdf0c300,#fdf0c3 20px);border-radius:0 5px 5px 0}html:not(.phone) .line:hover .do,html:not(.phone) .line:focus-within .do{opacity:1!important;pointer-events:auto!important}
+@media(hover:none){html:not(.phone) .line:not(.at):not(.gone) .do{position:static;opacity:1;pointer-events:auto;background:none}}
+.line.at .do,.line.gone .do{padding-right:7px}
+.shelf .asking span{color:#6a452b}.shelf .put-head{color:#7b5333}
+.tidy{display:flex;align-items:center;gap:10px;margin:2px 0 8px;padding:6px 7px 6px 13px;font-size:16px;background:#e9f3dc;border:2px solid #8fae6a;border-radius:6px}.tidy>span{white-space:normal!important}
+.newkid{margin:5px 6px 9px 38px;padding:11px 13px 12px;background:#fffdf6;border:2.5px solid var(--ink);border-radius:9px;box-shadow:3px 4px 0 #3a241833}.newkid>b{display:block;font-size:16px;line-height:1.3;overflow-wrap:anywhere}.newkid textarea{display:block;box-sizing:border-box;width:100%;min-height:58px;margin:8px 0 6px;padding:8px 11px;font:inherit;font-size:17px;line-height:1.35;color:var(--ink);background:#fff;border:2px solid #b98f5e;border-radius:7px;resize:none}.newkid textarea:focus{outline:3px solid #f9c10099;border-color:var(--ink)}.newkid p{margin:0 0 9px;font-size:15px;line-height:1.35;color:#6a452b}.newkid p.bad{color:#a3220f;font-weight:700}.newkid .two{display:flex;gap:9px}.shelf .newkid .mini{min-height:36px;padding:3px 15px}.shelf .newkid .mini.go{color:#fff;background:#3f8f3a}.shelf .newkid .mini.go:hover{background:#357a31}
+.putbar{position:sticky;bottom:0;z-index:2;display:flex;align-items:center;gap:12px;margin-top:7px;padding:9px 14px;font-size:16px;font-weight:600;color:#fff6df;background:#4a2e1f;border-radius:7px}.putbar[hidden]{display:none}.putbar span{white-space:normal!important;overflow-wrap:anywhere}.shelf .putbar button{flex:none;width:auto;padding:4px 6px;font-weight:700;color:#ffd84a;text-decoration:underline;text-underline-offset:3px}.shelf .putbar button:hover{background:none;color:#fff}.putbar.bad{background:#8f1f12}
 /* dấu hiệu, vẽ bằng mặt nạ nên trang không cần thẻ lạ */
 .ic{flex:none;width:17px;height:17px;background:#7b5333;mask:var(--m) center/contain no-repeat;-webkit-mask:var(--m) center/contain no-repeat}
 .ic.home{--m:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4' stroke-linejoin='round'%3E%3Cpath d='M3 11 12 3l9 8M5.5 9.500V21h13V9.500M10 21v-6h4v6'/%3E%3C/svg%3E")}
@@ -29,9 +40,16 @@
 /* sổ mở rộng: cây là cột cố định bên trái */
 #talk.split{padding-left:368px}#talk.split .shelf{left:20px;right:auto;top:12px;bottom:12px;width:334px;max-height:none;box-shadow:none}#talk.split .mark i:not(.ic){display:none}#talk.split .mark{cursor:default}#talk.split .shelf small{font-size:15px}
 #talk.split .chat b~small{display:none}#talk.split .chat>span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;white-space:normal}   /* cột hẹp: tên chat được xuống dòng */
+#talk.split .line.at:not(.solo){flex-wrap:wrap}#talk.split .line.at:not(.solo)>.row{flex-basis:100%}#talk.split .line.at:not(.solo) .do{margin-left:auto;padding:0 7px 7px}#talk.split .newkid{margin-left:12px}
 @media(min-width:1500px){#talk.split{padding-left:434px}#talk.split .shelf{width:400px}}
 /* điện thoại */
 .phone .shelf{max-height:76%}.phone .shelf .row{min-height:48px}.phone .shelf .kid{min-height:46px;padding-left:36px;font-size:16px}.phone .kin{margin-right:-52px}.phone .kin button,.phone .jobs .job{min-height:44px}.phone .mark b.go{display:none}
 .phone .shelf .kid small+small{display:none}
-@media(orientation:landscape){.phone .kin{margin-right:0}.phone .shelf{max-height:calc(var(--vvh,100dvh) - 76px)}.typing .kin{display:none}}
+.phone .shelf .row>span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;white-space:normal}.phone .shelf .mini,.phone .shelf .dots,.phone .shelf .putbar button{min-height:44px;min-width:52px}.phone .line .do{padding-right:4px}
+.phone .shelf .dots{flex:none;width:44px;min-width:44px;padding:0;justify-content:center;font-size:23px;font-weight:700;color:#7b5333}.phone .shelf .dots[aria-expanded=true]{color:var(--ink);background:#f9c10066}
+.phone .newkid{margin-left:12px}.phone .newkid textarea{font-size:17px}.phone .shelf .newkid .mini{min-height:46px}.typing .shelf .newkid>b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* đang gõ việc con trên điện thoại: danh sách chiếm trọn phần còn thấy, ô viết của chat tạm lui */
+.typing #talk:has(.newkid textarea:focus) .pen{display:none}.typing #talk:has(.newkid textarea:focus) .shelf{top:82px;bottom:8px;max-height:none}.typing #talk:has(.newkid textarea:focus) .hunt{position:static}
+@media(orientation:portrait){.phone .shelf .chat>span{-webkit-line-clamp:3}.phone .shelf .chat b~small{display:none}.phone .line:not(.solo){flex-wrap:wrap}.phone .line:not(.solo) .do{display:none}.phone .line.show:not(.solo) .do{display:flex;flex-basis:100%;justify-content:flex-end;gap:10px;padding:0 6px 7px}.phone .line.at:not(.solo)>.row{flex-basis:100%}}
+@media(orientation:landscape){.typing #talk:has(.newkid textarea:focus) .shelf{top:20px}.typing .newkid{margin-block:2px;padding-block:7px}.typing .newkid p:not(.bad){display:none}.typing .newkid textarea{min-height:46px;margin-block:4px 7px}.phone .shelf .dots{display:none}.phone .kin{margin-right:0}.phone .shelf{max-height:calc(var(--vvh,100dvh) - 76px)}.typing .kin{display:none}}
 @media(prefers-reduced-motion:reduce){.st.run{animation:none}}

@@ -66,7 +66,7 @@ export function createPhoneGate({ devices, handle, game, log, name = () => undef
         return res.end();
       }
       if (isApi) {                              // điện thoại không mở được tab Orca trên máy tính, không chỉnh được việc ghép
-        if (await handle(req, res, url, { posts: ['/api/send', '/api/hang', '/api/upload', '/api/unattach', '/api/du-an', '/api/nhan-hang', '/api/hop-quyet', '/api/tuan'] })) return;
+        if (await handle(req, res, url, { posts: ['/api/send', '/api/hang', '/api/upload', '/api/unattach', '/api/du-an', '/api/nhan-hang', '/api/hop-quyet', '/api/tuan', '/api/viec-con', '/api/du-an-chat'] })) return;
         return json(req, res, 404, { ok: false, error: 'Không có API này' });
       }
       if (url.pathname === '/ghep' && url.searchParams.get('lai') === '1') return serveFile(req, res, game, '/pairing.html', { name: name() });   // tự bấm Ghép lại

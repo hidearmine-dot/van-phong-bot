@@ -1,6 +1,6 @@
 // Thứ sáu: tổng kết, chọn dự án, hộp thư; và họp sáng hai tuần sau. Cầu nối thật chạy giờ dời, Orca giả. node thu-sau.test.cjs [pc|hd|nho|port|land]
 const L=require('./lib.cjs'),{ck,until,bad,make}=require('./fake.cjs'),P=require('./phone-lib.cjs'),fs=require('fs'),os=require('os'),path=require('path');const mode=process.argv[2]||'pc',tel=mode==='port'||mode==='land',tag={pc:'1366',hd:'1920',nho:'1010x740',port:'iphone',land:'iphone-ngang'}[mode];
-const D=864e5,H=36e5,real=Date.now(),d0=new Date(),fri=new Date(d0.getFullYear(),d0.getMonth(),d0.getDate()+((5-d0.getDay()+7)%7||7),16).getTime(),lech=fri-real,file=path.join(fs.mkdtempSync(path.join(os.tmpdir(),'cty-gio-')),'lech');
+const D=864e5,H=36e5,real=Date.now(),d0=new Date(),fri=new Date(d0.getFullYear(),d0.getMonth(),d0.getDate()+((5-d0.getDay()+7)%7||7)+(d0.getDay()===4&&d0.getHours()>=9?7:0),16).getTime(),lech=fri-real,file=path.join(fs.mkdtempSync(path.join(os.tmpdir(),'cty-gio-')),'lech');
 const shift=ms=>fs.writeFileSync(file,String(ms));shift(lech-30*H);   // bắt đầu: thứ năm 10 giờ
 Object.assign(process.env,{CTY_LECH_GIO:file,NODE_OPTIONS:'--import file:///'+__dirname.replaceAll('\\','/')+'/doi-gio.mjs'});
 const setup=f=>{const it=(i,n,title,ago)=>{(f.s.doneOf??={})[f.names[i]]=[...(f.s.doneOf[f.names[i]]??[]),{number:n,title,status:'done',updatedAt:fri-ago*H,closedAt:fri-ago*H,chat:{id:'d'+i},links:[],closeNote:'xong'}];};

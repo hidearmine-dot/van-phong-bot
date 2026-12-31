@@ -23,7 +23,7 @@ function findCli() {
 }
 
 // Lệnh chờ (agent wait) đi làn riêng để không giữ chỗ của lệnh đọc
-const lanes = { main: { max: MAX_PARALLEL, active: 0, queue: [] }, wait: { max: 2, active: 0, queue: [] }, find: { max: 2, active: 0, queue: [] } };
+const lanes = { main: { max: MAX_PARALLEL, active: 0, queue: [] }, wait: { max: 2, active: 0, queue: [] }, find: { max: 2, active: 0, queue: [] }, make: { max: 3, active: 0, queue: [] } }; // make: mở chat mới, tạo bản nháp (có thể mất nhiều phút)
 const stats = new Map();
 
 function slot(l) {

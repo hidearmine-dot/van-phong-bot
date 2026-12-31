@@ -17,7 +17,8 @@
         for(const b of T.bots)if(ok(b.name+' '+(b.fullName??'')))hits.push({b,t:b.name,e:H.label(b)});
         for(const r of M.rooms)if(ok(r.name))hits.push({room:r,t:r.name,e:'đi tới'});
         for(const b of T.bots)for(const c of b.chats)if(ok(c.title))hits.push({b,c,t:c.title,e:b.name});
-        for(const b of T.bots)for(const c of b.kids)if(ok(c.title+' '+(c.task??'')))hits.push({b,c,t:c.title,e:'việc con · '+b.name});
+        for(const b of T.bots)for(const c of b.kids)if(ok(c.title+' '+(c.task??'')))hits.push({b,c,t:c.title,e:(c.cat?'đã cất · ':'')+'việc con · '+b.name});
+        for(const b of T.bots)for(const c of b.closed)if(ok(c.title))hits.push({b,c,t:c.title,e:'đã cất · '+b.name});
         for(const b of T.bots)if(b.task&&ok(b.task))hits.push({b,t:b.task,e:b.name});
       }
       G.ui.match=n?new Set(hits.filter(h=>h.b).map(h=>h.b.slug)):null;hits=hits.slice(0,8);

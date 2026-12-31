@@ -56,6 +56,7 @@ ck('mở chat mới của bot đã chọn',await until(async()=>{const [s,c]=awa
 ck('tin hiện trong sổ chat',(await text('#talk')).includes(WORK),(await text('#talk')).slice(0,400));await p.evaluate(()=>Dialogue.close());
 // ---- mở từ kệ trong phòng Giám đốc
 await p.evaluate(()=>{const c=VanPhong.camera,s=SkillShelf.spot;c.shot=null;c.focus=()=>({x:s.x+s.w/2+60,y:s.y+s.h/2+40});});await L.sleep(2200);await shot('8-ke-trong-phong');
+await p.evaluate(()=>{const c=document.getElementById('invite');if(!c.hidden)c.querySelector('.no').click();});   // buổi sáng lời mời họp che mất kệ
 const at=await p.evaluate(()=>{const s=SkillShelf.spot,q=VanPhong.camera.screen(s.x+s.w/2,s.y+s.h*.45),r=document.getElementById('world').getBoundingClientRect();return {x:q.x+r.left,y:q.y+r.top,el:document.elementFromPoint(q.x+r.left,q.y+r.top)?.id};});
 if(tel)await p.touchscreen.tap(at.x,at.y);else await p.mouse.click(at.x,at.y);
 ck('bấm vào kệ sách thì mở tủ',await until(async()=>!!await p.$('.tsach')),JSON.stringify(at));await p.evaluate(()=>{Hud.closeSheet();VanPhong.camera.focus=null;});

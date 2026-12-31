@@ -13,10 +13,15 @@ window.Conversation = (() => {
   function count(){
     if(!link.status.connected||!T.bots.length)return;
     let dirty=false;const first=!seen;if(first){seen={base:link.latest?.at??Date.now(),at:{},n:{}};dirty=true;}
-    for(const b of T.bots)for(const c of b.chats){
-      const at=c.repliedAt??0,was=seen.at[c.id]??(first?at:Math.min(at,seen.base));
+    const note=(c,base)=>{
+      const at=c.repliedAt??0,was=seen.at[c.id]??(first&&at?at:Math.min(at||base,base));
       if(at>was){seen.n[c.id]=looking(c.id)?0:(seen.n[c.id]??0)+1;dirty=true;}
       if(seen.at[c.id]!==Math.max(at,was)){seen.at[c.id]=Math.max(at,was);dirty=true;}
+    };
+    for(const b of T.bots)for(const c of b.chats)note(c,seen.base);
+    if(T.rooms.length){                       // chat của dự án: lần đầu thấy thì tin cũ coi như đã xem
+      if(!seen.rooms){seen.rooms=link.latest?.at??Date.now();dirty=true;}
+      for(const b of T.rooms)for(const c of b.chats)if(!c.by)note(c,seen.rooms);
     }
     if(dirty)save('seen',seen);
   }

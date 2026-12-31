@@ -60,13 +60,13 @@ export function createChats({ collector, actions, media, seen, logs }) {
     if (kid) return same(await cached(`${chatId}|${n}`, () => readKid(kid, chatId, n, found)), chatId, rev);
     const closed = !chatIds.has(chatId) && found.all.some(c => c.id === chatId); // chat đã đóng của chính bot này: chỉ đọc
     if (!closed && !chatIds.has(chatId)) ({ chatIds } = await found.reload());
-    if (!closed && !chatIds.has(chatId)) return { ok: false, error: 'Chat này không thuộc bot' };
+    if (!closed && !chatIds.has(chatId)) return { ok: false, error: found.room ? 'Chat này đã đóng hoặc không thuộc dự án' : 'Chat này không thuộc bot' };
 
     return same(await cached(`${chatId}|${n}`, async at => {
         const r = await orca(['agent', 'read', `orca_session_id:${chatId}`, `--limit=${n}`, '--json'], { timeout: 15000 });
-        const info = [...found.chats, ...found.all].find(c => c.id === chatId);
-        const rich = r.ok && logs ? await logs.enrich({ chatId, home: found.home, entries: r.result.entries ?? [], agent: r.result.agent, activeAt: info?.lastActivityAt }) : null;
-        return r.ok ? { ok: true, chatId, at, ...mapTranscript(rich ? { ...r.result, ...rich } : r.result, collector.nameOfChat, media?.pull, seen && (text => seen.refs(text, { chatId, home: found.home }))) }
+        const home = found.homeOf?.(chatId) ?? found.home, info = [...found.chats, ...found.all].find(c => c.id === chatId);
+        const rich = r.ok && logs ? await logs.enrich({ chatId, home, entries: r.result.entries ?? [], agent: r.result.agent, activeAt: info?.lastActivityAt }) : null;
+        return r.ok ? { ok: true, chatId, at, ...mapTranscript(rich ? { ...r.result, ...rich } : r.result, collector.nameOfChat, media?.pull, seen && (text => seen.refs(text, { chatId, home }))) }
           : { ok: false, chatId, error: r.error.code === 'timeout' ? 'Orca đọc chat quá lâu' : `Orca chưa đọc được chat này: ${r.error.message}` };
     }), chatId, rev);
   }

@@ -47,6 +47,29 @@ export function scenario(now = Date.now()) {
   s.repo = { 'tiem-nang/bep-moi': { open: [pr('tiem-nang/bep-moi', 14, 'feat: thang điểm nếm thử', 5 * DAY)], merged: [pr('tiem-nang/bep-moi', 12, 'feat: xếp món theo điểm', 4 * DAY, 3 * DAY)] }, 'tiem-nang/tin-bep': { merged: [pr('tiem-nang/tin-bep', 30, 'feat: bộ lọc tin', 20 * HOUR, HOUR)] }, 'tiem-nang/lop-hoc': { merged: [pr('tiem-nang/lop-hoc', 8, 'feat: bài học nhồi bột', 3 * DAY, 2 * DAY)] } };
   const kyg = (den, giaTri) => ({ tu: dayOf(den + 7 * DAY), den: dayOf(den), giaTri });
   const numbers = { duAn: { 'cua-hang': { chiSo: 'Đơn mỗi tuần', donVi: 'đơn', capNhat: dayOf(DAY), nguon: 'số bịa để xem thử', diem: [kyg(15 * DAY, 31), kyg(8 * DAY, 36), kyg(DAY, 44)], phu: [] }, bep: { chiSo: 'Ý được chọn', donVi: 'ý', capNhat: dayOf(DAY), nguon: 'số bịa để xem thử', diem: [kyg(DAY, 0)], phu: [{ ten: 'Món mới trong 7 ngày', giaTri: 9 }, { ten: 'Món đang nếm thử', giaTri: 4 }] } } };
+  // hàng "Đang đợi" đủ dài để thấy cột bảng việc cuộn được tới thẻ cuối
+  [['Mẫu hộp quà mới', 'nhà in gửi mẫu'], ['Đặt bột cho tuần sau', 'bột mì về kho'], ['Bánh cưới ba tầng', 'khách chốt vị'], ['Sửa lò nướng số hai', 'thợ tới xem'], ['Ảnh chụp bánh mới', 'thợ ảnh gửi file'], ['Ruy băng buộc hộp', 'báo giá'], ['Khay mượn của quán bên', 'quán trả lại'], ['Mẻ men mới', 'men nở đủ'], ['Lịch giao cuối tuần', 'người giao nhận ca']].forEach(([title, text], k) => item([3, 10, 11][k % 3], 60 + k, title, 'waiting', (k + 1) * HOUR, { wait: { text, at: now - (k + 1) * HOUR } }));
+  // việc con dưới một chat, để thử giao thêm, cất và mở lại
+  s.workers = {};
+  const kid = (i, key, mom, title, state, ago, dir) => {
+    const dispatchId = 'ctx_demo_' + key, me = 'demo-con-' + key;
+    s.workOf[name(i)].push({ dispatchId, title, agent: 'claude', state, startedAt: now - ago, source: { title: '?' } });
+    s.workers[dispatchId] = { chat: me, dir, completedAt: state === 'working' ? null : new Date(now - ago / 2).toISOString(), messages: [{ role: 'user', from: { orchestration: { dispatchId }, senders: [{ relation: 'coordinator', party: { orcaSessionId: 'orca_session_id:' + mom } }] }, blocks: [] }] };
+    s.transcripts[me] = said(title, state === 'working' ? 'Đang làm, xong sẽ báo ở chat mẹ.' : 'Xong rồi, kết quả đã báo ở chat mẹ.');
+    if (state === 'working') { s.transcripts[me].state = 'working'; s.agents.push({ orcaSessionId: me, kind: 'chat', state: 'working', workspace: 'ban-phu', updatedAt: now - ago }); }
+  };
+  kid(0, 'gia', id(20), 'Tính giá ba cỡ hộp quà', 'completed', 3 * HOUR); kid(0, 'anh', id(20), 'Chọn ảnh cho bảng giá', 'completed', 2 * HOUR); kid(0, 'in', id(20), 'Soát chính tả trước khi in', 'completed', HOUR);
+  // kho mã và chat của ba dự án, để thử "Chat với dự án". Dự án không có kho thì không có nút này.
+  const code = k => `/demo/du-an/${k}`;
+  s.repos = ['bep-moi', 'tin-bep', 'lop-hoc'].map(k => ({ id: 'kho-' + k, path: code(k), name: k, remote: 'tiem-nang/' + k }));
+  const own = (cid, title, ago, bot, more) => { s.transcripts[cid] = said(title, bot); return { id: cid, title, at: now - ago, ...more }; };
+  s.trees = [
+    { repo: 'kho-bep-moi', path: code('bep-moi'), main: true, agents: [own('demo-da-1', 'Công thức bánh su bị nhạt', 40 * MIN, 'Mẻ thử còn thiếu 3 gam muối.'), own('demo-da-2', 'Xếp lại tủ bánh mẫu', 5 * DAY, 'Tủ bánh đã gọn hơn.')] },
+    { repo: 'kho-bep-moi', path: code('ban-phu/bep'), agents: [] },
+    { repo: 'kho-tin-bep', path: code('tin-bep'), main: true, agents: [own('demo-da-3', 'Lọc tin trùng trong bản tin', 3 * HOUR, 'Đã lọc, còn 12 tin.')] },
+    { repo: 'kho-lop-hoc', path: code('lop-hoc'), main: true, agents: [] },
+  ];
+  kid(1, 'men', id(21), 'Thử men cho mẻ bánh cốm', 'working', 20 * MIN, code('ban-phu/bep'));
   return { s, numbers, mockup: { chat: id(21), name: 'trang-dat-banh.html', html: MOCKUP } };
 }
 
@@ -61,14 +84,22 @@ const DEMO_SAYS = 'Đây là **bản xem thử**, tin của sếp chưa đi đâ
 /** Tin gửi trong bản xem thử: bot giả làm vài giây rồi trả lời, để thấy đủ một vòng. */
 function answer(dir, s, save, opened) {
   const log = path.join(dir, 'lenh.log'); let read = 0;
+  const made = new Set();
+  // chat mới với dự án: bot giả đọc một lúc rồi trả lời
+  const born = () => {
+    let rows = []; try { rows = fs.readFileSync(opened.replace(/\.mo$/, '.du-an'), 'utf8').trim().split('\n').map(x => JSON.parse(x)); } catch { return; }
+    for (const c of rows) if (!made.has(c.id)) { made.add(c.id); s.transcripts[c.id] = { entries: [{ kind: 'message', role: 'user', text: c.prompt }, { kind: 'message', role: 'assistant', text: DEMO_SAYS }], state: 'done' }; (s.stateOf ??= {})[c.id] = 'done'; save(); }
+  };
   const step = () => {
     let text = ''; try { text = fs.readFileSync(log, 'utf8'); } catch { return; }
     const lines = text.slice(read).split('\n'); read = text.length - lines.pop().length;
     for (const l of lines) {
       if (!l) continue; const { args } = JSON.parse(l), get = k => args.find(a => a.startsWith(k))?.slice(k.length);
+      if (args[0] === 'worktree' && args[1] === 'create' || args[1] === 'launch' && !get('--bot=')) { setTimeout(born, 6000).unref(); continue; }
       if (args[0] === 'agent' && args[1] === 'launch') { setTimeout(() => { let l = []; try { l = fs.readFileSync(opened, 'utf8').trim().split('\n').map(x => JSON.parse(x)); } catch { /* chưa mở chat nào */ } for (const c of l) s.saysOf[c.id] ??= reply(c.prompt); save(); }, 4000 + 1500 * (read % 3)).unref(); continue; }
       if (args[0] !== 'agent' || args[1] !== 'send') continue;
-      const cid = args[2].replace('orca_session_id:', ''), t = s.transcripts[cid], bot = BOTS.find(b => s.chatsOf[b.name].some(c => c.id === cid)); if (!t || !bot) continue;
+      const cid = args[2].replace('orca_session_id:', ''), t = s.transcripts[cid], bot = BOTS.find(b => s.chatsOf[b.name].some(c => c.id === cid)); if (!t) continue;
+      if (!bot) { t.entries.push({ kind: 'message', role: 'user', text: get('--text=') ?? '' }, { kind: 'message', role: 'assistant', text: DEMO_SAYS }); save(); continue; } // chat của dự án hay của việc con
       const chat = s.chatsOf[bot.name].find(c => c.id === cid), busy = { orcaSessionId: cid, kind: 'chat', state: 'working', workspace: bot.name, updatedAt: Date.now() };
       s.agents = [...s.agents.filter(a => a.orcaSessionId !== cid), busy]; s.itemsOf[bot.name] = s.itemsOf[bot.name].filter(i => i.chat.id !== cid);
       t.entries.push({ kind: 'message', role: 'user', text: get('--text=') ?? '' }, { kind: 'tool', name: 'Read', state: 'running' }); t.state = 'working'; save();

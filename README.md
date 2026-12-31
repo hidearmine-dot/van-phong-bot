@@ -41,6 +41,10 @@ Dự án được làm trên Windows. macOS và Linux chưa được thử trên
 
 ## Trong văn phòng có gì
 
+- **Bảng việc** (phím B): bốn cột chờ sếp, đang làm, đang đợi, vừa xong. Mỗi cột cuộn riêng tới thẻ cuối.
+- **Việc con**: trong danh sách chat của một bot, bấm **+ Việc con** dưới chat còn mở. Game gửi một tin vào chat đó, nhờ bot cử người làm riêng. Bot có cử người hay không là việc của bot.
+- **Cất chat**: bấm **Cất** để danh sách gọn, mở lại trong nhóm **Đã cất**. Cất việc con chỉ ẩn trong game. Cất chat thì đóng chat đó trong Orca; Orca từ chối thì game nói lý do.
+- **Chat với dự án**: dự án có kho mã đã thêm vào Orca thì quầy có nút chat thẳng, không qua bot nào. Chat mới có hai kiểu. **Hỏi và xem** chỉ là lời dặn trợ lý đừng sửa gì, **không phải khoá**. **Làm thay đổi** tạo một bản làm việc riêng trong Orca, và bản đó **không tự dọn**: xong việc thì bạn xoá trong Orca. Chat và việc của bot có `"rieng": true` không hiện ở đây.
 - **Nhận hàng** (phím R): bot làm xong thì món nằm ở quầy sảnh. Xem từng món rồi bấm Dùng được, Rối mắt, Sai ý hoặc Nói thêm. Chỉ khi bạn bấm, tin mới được gửi, và bạn có 5 giây để hoàn tác.
 - **Sổ gu**: lời bạn dặn được ghi vào `du-lieu/so-gu.md`, để bot đọc trước khi làm việc sau. Bot làm chuyện riêng thì thêm `"rieng": true` trong `van-phong.json`, lời dặn sẽ không vào tệp này.
 - **Phòng sản phẩm** (phím V): mỗi dự án một quầy. Đèn sáng là có việc đang chạy hoặc món mới, chuông đỏ là đang vướng, vải phủ là lâu chưa làm. Chưa khai dự án thì game tạo sẵn một dự án đầu tiên.
@@ -50,6 +54,8 @@ Dự án được làm trên Windows. macOS và Linux chưa được thử trên
 - **Thăng chức**: một bot được bấm Dùng được 10 lần liền trong một dự án thì game đề nghị cho bot tự làm rồi báo sau. Bạn đồng ý mới có hiệu lực. Bot bị làm lại một lần là tự mất quyền. Tiền, xoá dữ liệu, gộp mã, đưa lên web, đăng công khai thì bot vẫn phải hỏi.
 - **Thứ sáu**: chiều thứ sáu có bốn dòng tổng kết tuần. Muốn thì bấm để các bot viết thư góp ý cho bạn.
 - **Tủ sách nghề** (kệ sách trong phòng Giám đốc, hoặc trong menu): các skill của bạn bày thành sách, chọn một cuốn rồi giao cho bot. Lúc đầu là bốn cuốn mẫu. Muốn bày sách của bạn thì tạo `du-lieu/tu-sach.json`, ghi `{"thuMuc": "D:/sach-nghe"}`.
+
+![Chat với dự án: chat của bạn, người các bot đang cử, và hai kiểu chat mới](docs/anh/chat-du-an.webp)
 
 ![Bot mới đi vào bàn, có biển "Mới"](docs/anh/nguoi-moi.webp)
 

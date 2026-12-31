@@ -93,6 +93,7 @@ test('máy chưa ghép chỉ thấy trang ghép; không đọc, không gửi đ�
     for (const u of ['/api/state', '/api/chat?botId=b1&chatId=c1', '/api/track?id=abcdefgh', '/api/phone', '/assets/game.js', '/index.html', '/sample.js'])
       assert.equal((await x.ask(u, { headers: { cookie } })).status, 401, u);
     assert.equal((await x.post('/api/send', msg, { cookie })).status, 401);
+    assert.equal((await x.post('/api/du-an-chat', { do: 'moi', duAn: 'bep', kieu: 'hoi', text: 'hi', requestId: 'req-000008' }, { cookie })).status, 401);
     const home = await x.ask('/', { headers: { cookie } }); assert.deepEqual([home.status, home.headers.location], [302, '/ghep']);
   }
   assert.equal((await x.ask('/ghep')).text, 'TRANG GHEP');
@@ -141,6 +142,11 @@ test('máy đã ghép: đọc và gửi được; không mở tab, không tự g
   assert.equal((await x.post('/api/phone', { do: 'code' }, h)).status, 404);
   assert.equal((await x.ask('/api/phone', { headers: h })).status, 404);
   assert.equal((await x.post('/api/send', { botId: 'b1' }, { ...h, origin: null })).status, 403);
+  // Chat với dự án: cùng cửa, cùng luật; đường dẫn, mã kho, lệnh từ trang đều bị từ chối và không lọt lại trong câu trả lời
+  const ask = { do: 'moi', duAn: 'khong-co', kieu: 'hoi', text: 'hi', requestId: 'req-000010' };
+  assert.equal((await x.post('/api/du-an-chat', ask, { ...h, origin: null })).status, 403);
+  assert.equal((await x.post('/api/du-an-chat', ask, { ...h, origin: 'https://la.test' })).status, 403);
+  for (const more of [{}, { repo: 'id:kho-1' }, { worktree: 'path:C:/x' }, { duAn: 'C:/x' }]) { const r = await x.post('/api/du-an-chat', { ...ask, ...more }, h); assert.notEqual(r.json?.ok, true); assert.doesNotMatch(r.text, /C:|kho-1/); }
   const [d] = (await x.pc()).json.devices; assert.equal(d.name, 'iPhone'); assert.equal(d.hash, undefined);
   assert.equal((await x.pc({ do: 'remove', id: d.id })).json.devices.length, 0);
   assert.equal((await x.ask('/api/state', { headers: h })).status, 401);

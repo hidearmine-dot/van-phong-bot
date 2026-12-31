@@ -22,6 +22,11 @@ Mã: `orca-link.js` gọi API; `coordination.js` ai chờ sếp, chống gửi t
 `tools/make-images.cjs <thư mục hình gốc>`: nén hình gốc về đúng cỡ hiển thị, ghi vào `assets/art/` (bản `phone/` nhẹ hơn). Hình gốc cỡ lớn không nằm trong kho này; thay một hình thì sửa thẳng tệp trong `assets/art/`, giữ đúng cỡ và vị trí khung. Đổi nội dung một hình đã phát hành thì đổi tên tệp, vì điện thoại giữ hình theo tên.
 `asset-loader.js` nạp trong nhà trước, sân và mái sau; thiếu hình ngoài trời thì vẫn dùng được.
 
+## Bảng việc cuộn được (v18)
+
+- Phím B: mỗi cột cuộn riêng (lăn chuột, kéo thanh, vuốt), mỗi lần 20 thẻ, cuối cột bấm "Xem thêm". Bảng tự làm mới không đổi chỗ đang đọc.
+- Kiểm: `node test/bang-viec.test.cjs pc|hd|nho|port|land`.
+
 ## Điện thoại và âm thanh
 - `assets/device.js` nhận ra điện thoại; toàn bộ giao diện điện thoại nằm trong `assets/phone/`. Thử trên máy tính: thêm `?phone=1` rồi thu nhỏ cửa sổ.
 - `assets/audio/`: mọi tiếng do mã tạo ra bằng Web Audio, không có tệp âm thanh.
@@ -53,3 +58,13 @@ Mã: `orca-link.js` gọi API; `coordination.js` ai chờ sếp, chống gửi t
 - Thăng chức nằm trong `receiving.js` (đề nghị ở cuối lượt, mục "Được tự quyết" trong sổ gu). `Receiving.raised(botId)` cho biết có dấu ✦ trên bảng tên hay không.
 - Kiểu dáng của cả ba: `council.css`.
 - Kiểm: `npm run test:ui -- hop-quyet`, `-- thang-chuc`, `-- thu-sau`. `npm run test:ui -- gap-nhau` kiểm bot mới (hình dự bị) và bot bị xoá ở ba chỗ này. `test/doi-gio.mjs` dời giờ của cầu nối khi kiểm, game không có cửa đổi giờ.
+
+## Việc con và cất trong danh sách chat
+- `assets/chat-tree.js` vẽ dòng, `assets/kid-desk.js` lo ô ghi, Cất, Mở lại, Hoàn tác. Kiểu dáng ở `chat-tree.css`.
+- Ô ghi là một nút DOM duy nhất: `KidDesk.place` thay phần còn lại của danh sách quanh nó, để không mất con trỏ và bàn phím.
+- Kiểm: `npm run test:ui -- viec-con`, `node --test bridge/test/kids-api.test.mjs`.
+
+## Chat với dự án
+- Mỗi dự án có kho trong Orca là một "phòng" trong `Coordination.rooms`, mã `du-an.<dự án>`, cùng khuôn với bot nên đọc, nhắn, hàng chờ, ảnh, tệp dùng lại nguyên. Phòng không nằm trong `bots`, nên không ai chạy vào phòng sếp vì nó.
+- `assets/project-room.js`: hai nhóm trong danh sách, ô chat mới hai kiểu, dòng "Đang mở bản nháp riêng". `ProjectRoom.of/mark/open` cho quầy, lưới quầy và tấm gỗ. Kiểu dáng ở `project-room.css`.
+- Kiểm: `npm run test:ui -- du-an-chat`.

@@ -2,7 +2,7 @@
 /* Ruột điều phối: ai chờ sếp, gửi việc một lần duy nhất, theo dõi việc đã giao, bảng việc 4 cột. */
 window.Coordination = (() => {
   const link=window.OrcaLink,mode=link.live?'live':'sample',HOLD=90000;
-  let bots=[],byId=new Map();
+  let bots=[],rooms=[],byId=new Map();   // rooms: chat của dự án, cùng khuôn với bot nhưng không vào danh sách bot
   const office={ten:document.title,bien:document.title.toLocaleUpperCase('vi'),ngan:document.title},NAME=document.querySelector('meta[name=apple-mobile-web-app-title]');   // tên văn phòng: van-phong.json
   let lead=null;
   const listeners=new Set(),answered=new Map(),flying=new Set();
@@ -40,7 +40,9 @@ window.Coordination = (() => {
         asks:arr(b.asks),works:arr(b.works),items:arr(b.items),
         chats:arr(b.chats).map(named),closed:arr(b.closed).map(c=>({...named(c),...(c.home?{title:'Chat chính cũ'}:{})})),
         kids:b.kids?arr(b.kids):arr(b.works).map((w,i)=>({id:'viec.mau'+i+b.id,parent:w.chatId,title:w.title,agent:w.agent??'claude',state:w.idle?'wait':'run',startedAt:w.startedAt,open:false}))}));
-      byId=new Map(bots.map(b=>[b.id,b]));released();track();
+      rooms=arr(data.duAnChat).map(r=>({...r,room:true,slug:r.id,fullName:r.name,state:'rest',since:null,task:null,paused:false,works:[],items:[],chats:arr(r.chats).map(named),closed:arr(r.closed).map(named),kids:arr(r.works).map(k=>({...k,parent:null})),
+        asks:arr(r.chats).filter(c=>c.waiting).map(c=>({item:null,title:c.title,version:null,chatId:c.id,since:c.lastActivityAt,comment:'',question:'Chat này đang chờ bạn trong Orca.',options:[],recommended:null}))}));
+      byId=new Map([...bots,...rooms].map(b=>[b.id,b]));released();track();
     }
     emit();
   });
@@ -50,7 +52,7 @@ window.Coordination = (() => {
   const out=new Set(sent.map(j=>j.req).filter(Boolean));
   function released(){
     for(const m of link.hang.gui){
-      if(out.has(m.id))continue;const b=byId.get(m.botId);if(!b)continue;out.add(m.id);
+      if(out.has(m.id))continue;const b=byId.get(m.botId);if(!b)continue;out.add(m.id);if(b.room)continue;
       const a=m.item!=null&&b.asks.find(a=>a.item===m.item);if(a&&Date.now()-m.at<HOLD)answered.set(askKey(b,a),m.at);
       if(!kidOf(b,m.chatId)){sent.unshift({req:m.id,botId:b.id,name:b.name,chatId:m.chatId,chat:chatOf(b,m.chatId)?.title??'',text:m.text||'Ảnh, video sếp gửi',at:m.at,stage:'sent',changed:m.at,answer:m.item!=null});save();}
     }
@@ -87,7 +89,7 @@ window.Coordination = (() => {
       const req=requests.get(rk);if(!r.held)out.add(req);requests.delete(rk);keepRequests();
       if(ask&&!r.held)answered.set(lock,Date.now());
       const chat=chatOf(bot,r.chatId??chatId);
-      if(!kidOf(bot,chatId)&&!r.held)sent.unshift({req,botId:bot.id,name:bot.name,chatId:r.chatId??chatId,chat:chatId==='new'?'Chat mới':chat?.title??'',text:body||'Ảnh, video sếp gửi',at:Date.now(),stage:'sent',changed:Date.now(),answer:!!ask});save();
+      if(!bot.room&&!kidOf(bot,chatId)&&!r.held)sent.unshift({req,botId:bot.id,name:bot.name,chatId:r.chatId??chatId,chat:chatId==='new'?'Chat mới':chat?.title??'',text:body||'Ảnh, video sếp gửi',at:Date.now(),stage:'sent',changed:Date.now(),answer:!!ask});save();
     }
     if(r.dryRun)r.error='Cầu nối đang chạy thử: CHƯA gửi gì cho bot. Chữ vẫn còn nguyên trên giấy.';
     emit();return r;
@@ -114,5 +116,5 @@ window.Coordination = (() => {
     return cols;
   }
   return {office,chief,running,askKey,freshAsks,oldAsks,onChange(f){listeners.add(f);},waiting,openAsks,answeredAt,homeChat,activeChat,chatOf,held,mineHeld,kidOf,kidsOf,ago,deliver,busy,draft,setDraft,board,track,STAGE,norm:slugOf,
-    get handoffs(){return link.latest?.handoffs??[];},get bots(){return bots;},get byId(){return byId;},get sent(){return sent;},bySlug:s=>bots.find(b=>b.slug===s),get link(){return link.status;},live:link.live};
+    get handoffs(){return link.latest?.handoffs??[];},get bots(){return bots;},get byId(){return byId;},get sent(){return sent;},get rooms(){return rooms;},bySlug:s=>bots.find(b=>b.slug===s)??rooms.find(b=>b.slug===s),get link(){return link.status;},live:link.live};
 })();

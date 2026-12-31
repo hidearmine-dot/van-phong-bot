@@ -39,6 +39,10 @@ Built on Windows. macOS and Linux have not been tried on real machines.
 
 ## What is in the office
 
+- **Task board** (key B): waiting for you, working, on hold, just finished. Each column scrolls to its last card.
+- **Subtasks**: in a bot's chat list, press **+ Việc con** (subtask) under an open chat. The game sends one message to that chat asking the bot to hand the task to a worker. Whether it does is up to the bot.
+- **Putting away**: press **Cất** to tidy the list, and reopen from **Đã cất**. Putting a subtask away only hides it in the game. Putting a chat away closes it in Orca; if Orca refuses, the game says why.
+- **Project chat**: a project whose repository has been added to Orca gets a button to chat with it directly. New chats come in two kinds. **Hỏi và xem** (ask and look) only *tells* the assistant not to change anything; **it is not a lock**. **Làm thay đổi** (make changes) creates a separate worktree in Orca, which **is not cleaned up automatically**: delete it in Orca when you are done. Chats and work of a bot marked `"rieng": true` never appear here.
 - **Deliveries** (key R): finished work waits at the lobby desk. Look at each item, then approve it or ask for a redo. Nothing is sent until you press a button, and you get 5 seconds to undo.
 - **Taste notes**: your comments are kept in `du-lieu/so-gu.md` for bots to read before their next task. Set `"rieng": true` on a bot in `van-phong.json` to keep its notes out of that file.
 - **Product room** (key V): one stand per project. A lit lamp means running work or something new, a red bell means it is stuck, a cloth means it has been idle.
@@ -48,6 +52,8 @@ Built on Windows. macOS and Linux have not been tried on real machines.
 - **Promotion**: after 10 approvals in a row on one project, the game suggests letting that bot act first and report later. It needs your consent, and one redo cancels it. Money, deleting data, merging, deploying and public posts still need your approval.
 - **Friday**: a four-line summary of the week, and an optional letterbox where bots write feedback for you.
 - **Skill shelf** (bookshelf in the director's room, or the menu): your skills shown as books you can hand to a bot. It starts with four sample books; to show yours, create `du-lieu/tu-sach.json` containing `{"thuMuc": "D:/my-skills"}`.
+
+![Project chat: your chats, workers sent by bots, and the two kinds of new chat](docs/anh/chat-du-an.webp)
 
 ![A new bot walks to its desk with a "Mới" sign](docs/anh/nguoi-moi.webp)
 

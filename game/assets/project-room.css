@@ -1,0 +1,21 @@
+/* Chat với dự án: danh sách hai nhóm, ô chat mới hai kiểu, dấu ở quầy */
+#talk .bust img.stand{object-fit:contain;padding:1px}
+.shelf .part{margin:9px 9px 3px;font-size:15px;font-weight:700;color:#a8562a}.shelf .part:first-child{margin-top:4px}.shelf .job{font-weight:600}.shelf .job em,.opening em{display:block;font-size:15px;font-style:normal;font-weight:400;color:#7b5333;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#talk b.done{flex:none;padding:0 8px;font-size:15px;line-height:21px;border-radius:11px;color:#5d4433;background:#eadfc4}.shelf .row>small{max-width:9em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.opening{display:flex;align-items:flex-start;gap:9px;font-size:16px;font-weight:700}.shelf .opening>span{white-space:normal}.opening .why{white-space:normal!important;color:#8f1f12!important}.opening.is-xong .why{color:#6a452b!important}.new-line{flex-wrap:wrap;background:#fff1c4;border:2px dashed #c9a36c;border-radius:7px;margin:3px 0}html:not(.phone) .shelf .new-line .do{position:static!important;opacity:1!important;pointer-events:auto!important;background:none!important;margin-left:auto;padding:0 8px 8px!important}.phone .shelf .new-line .do{display:flex!important;flex-basis:100%;justify-content:flex-end;padding:0 8px 8px}
+.shelf .job em.by{display:none}
+/* sảnh của dự án: danh sách nằm ngay trong sổ, dưới là ô chat mới */
+#talk.lobby:not(.split) .leaf{display:none}#talk.lobby:not(.split) .shelf{position:relative;left:auto;right:auto;top:auto;flex:1;min-height:0;max-height:none;box-shadow:none}#talk.lobby:not(.split) .chatline{display:none}
+.newchat[hidden]{display:none}.newchat .for{display:block;margin:2px 0 8px;font-size:18px}.kinds{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:6px}
+.kind{display:flex;gap:9px;align-items:flex-start;padding:8px 11px;text-align:left;background:#fff8e2;border:2.5px solid #cfae7c!important;border-radius:9px}.newchat .kind b{display:block;color:var(--ink);font-size:17px;line-height:1.2}.kind small{display:block;margin-top:2px;font-size:15px;line-height:1.3;color:#5d4433}.kind i{flex:none;width:17px;height:17px;margin-top:2px;border:2.5px solid #7b5333;border-radius:50%;background:#fff}.kind.on{background:#e4f3d3;border-color:#3f8f3a!important}.kind.on i{border-color:#3f8f3a;background:radial-gradient(#3f8f3a 0 4.5px,#fff 5px)}.kind:hover{border-color:var(--ink)!important}
+.newchat .fault{margin:0 0 6px}#talk.lobby .pen .line{border-top:2px solid #e6d2a8;padding-top:5px}
+/* quầy */
+.woodcard .acts:has(.room){flex-wrap:wrap}.woodcard .acts .room{flex:1 1 auto}.woodcard .acts:has(:nth-child(3)) .room{flex-basis:100%}.acts u.tin{display:inline-grid;place-items:center;min-width:24px;height:24px;margin-left:8px;padding:0 6px;font-size:15px;line-height:1;text-decoration:none;color:#fff;background:#3f8f3a;border-radius:12px;vertical-align:middle}.acts u.tin.wait,.plot u.tin.wait{background:var(--red)}
+.plot{position:relative}.plot u.tin{position:absolute;right:7px;top:7px;display:grid;place-items:center;min-width:28px;height:28px;padding:0 7px;font-size:15px;font-weight:700;text-decoration:none;color:#fff;background:#3f8f3a;border:2.5px solid var(--ink);border-radius:15px}
+#talk.split .shelf .job>small{display:none!important}#talk.split .shelf .job em.by{display:block}
+/* điện thoại */
+.phone .shelf .job>small{display:none!important}.phone .shelf .job em.by{display:block}
+.phone .kind{min-height:44px;padding:7px 9px;gap:7px}.phone .kind b{font-size:16px}.phone .newchat .for{font-size:17px;margin-bottom:6px}.phone #talk.lobby .shelf{top:auto}
+.typing #talk.lobby .kind small{display:none}.typing #talk.lobby .kinds{margin-bottom:2px}.typing #talk.lobby .kind{align-items:center}
+@media(orientation:portrait){.phone .shelf .job>small,.phone .shelf .line .chat b~small{display:none}}
+@media(orientation:landscape){.phone #talk.lobby header{grid-template-columns:40px minmax(0,1fr)}.phone .kind small,.phone .newchat .for{display:none}.phone .kinds{gap:8px;margin-bottom:3px}.typing #talk.lobby .shelf{display:none}.phone #talk.lobby .tail{display:none}}

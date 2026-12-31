@@ -98,7 +98,7 @@ export function createHeld({ actions, chats, collector, media, file, dryRun = fa
   async function stateOf(m) {
     const s = await collector.chatState(m.botId, m.chatId);
     const t = turns.get(m.chatId);
-    if (!t || s === 'unknown') return s;
+    if (!t || s === 'unknown' || s === 'missing') return s;
     if (Date.now() - t.at < GRACE && !t.over) {
       if (s === 'busy') { t.over = true; return s; }
       const r = t.track ? await chats.track({ id: t.track }).catch(() => ({})) : {};

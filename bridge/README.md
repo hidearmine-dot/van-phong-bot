@@ -43,6 +43,14 @@ Vài trường dễ nhầm: `paused` (bot), `idle` (works), `since` và `old` (a
 - Đọc và nhắn dùng lại `/api/chat`, `/api/send` với `chatId` là `id` của con. Chỉ nhận con thuộc việc của đúng bot đó. Chỉ gửi được khi `open`.
 - `worker-read` trả cả suy nghĩ và nguyên văn lệnh; cầu nối bỏ hai thứ này, chỉ lấy câu mô tả, tên công cụ, giờ, xong hay lỗi.
 
+## Giao việc con, cất và mở lại (`lib/kids-api.mjs`)
+- `POST /api/viec-con {do, botId, ...}`, cả hai cửa, bắt buộc có Origin:
+  - `giao {chatId, viec, requestId}`: gửi một tin vào chat mẹ qua `held.send` (việc sếp gõ + câu cố định `ASK`). Không gọi `worker-start`.
+  - `cat {ids}`: một việc con hoặc một chat. `cat {ids, het: true}`: các việc con đã xong trong `ids`. `mo {ids}`: mở lại. `xong {id}`: sếp đã xem dòng tạm.
+- Việc con: chỉ ẩn trong game, nhớ theo mã lượt (`dispatchId`). Chạy lại thì tự hiện. Chat: `orca bot chats close` và `open` (không `--focus`). Orca từ chối thì đổi lý do thành tiếng Việt ở bảng `WHY`.
+- `/api/state` có thêm: `kids[].cat` (giờ cất), `chats[].cat` (biết là cất được), `nho[]` dòng tạm `{id, chatId, state, viec}`. `state`: `doi` tin còn xếp hàng, `dang`, `loi`, `luon` bot làm luôn, `khong` lượt hỏng nên chưa cử ai. `luon` và `khong` tự hết sau 10 phút.
+- Sổ `du-lieu/viec-con-cat.json`: chỉ mã và giờ. Chữ của việc chỉ nằm trong bộ nhớ (tắt mở thì dòng tạm còn, chữ phụ mất).
+
 ## Trạng thái (ưu tiên từ trên xuống)
 | state | khi nào |
 |---|---|
@@ -179,3 +187,13 @@ Cầu nối phát hình theo thứ tự: hình ghi trong `van-phong.json`, thư 
 - Bot thêm vào khi văn phòng đã có người thì đi từ cửa vào, mang biển "Mới" 24 giờ. Giờ tính từ lúc cầu nối thấy bot lần đầu (`tu` trong `cho-ngoi.json`). Mỗi máy diễn cảnh đi vào một lần.
 - Bot bị xoá trong Orca thì rời văn phòng, hình và bàn để cho người sau. Danh sách bot trống là chưa đọc được, không coi là đã xoá.
 - Kiểm: `test/office.test.mjs`; giao diện `npm run test:ui -- du-bi`, `npm run test:ui -- gap-nhau`.
+
+## Chat với dự án (`lib/project-rooms.mjs`, `project-chats.mjs`, `project-new.mjs`)
+- Ghép: thư mục và kho của dự án (`van-phong.json` hoặc `du-an.json`) với `orca repo list`; chat lấy từ `orca worktree ps --json` (10 giây một lần, chỉ khi có người xem), kho đọc lại sau 60 giây. Không có kho thì không có phòng, trang không hiện nút.
+- `/api/state` có `duAnChat[]`: `chats` (của bạn; `by` = bot mở hộ), `works` (worker còn chạy hoặc xong trong 24 giờ, `bot` = bot giao), `closed` (vừa đóng trong Orca), `moi` (chat đang mở). Không có đường dẫn, mã kho, tên nhánh.
+- Chat và việc của bot có `"rieng": true` trong `van-phong.json`, chat trong nhà của bot, và chat không rõ ai mở đều không đưa ra (loại sau đếm ở `lost`).
+- `/api/chat`, `/api/send`, `/api/hang` nhận `botId: "du-an.<dự án>"`; chat không nằm trong danh sách của đúng dự án đó thì từ chối.
+- `POST /api/du-an-chat {do, duAn, ...}`: `moi {kieu: hoi|lam, text, files, requestId}`, `lai {id}` (hỏi lại Orca), `bo {id}` (bỏ dòng báo). Trường lạ là từ chối.
+  - `hoi`: `orca agent launch` ở thư mục chính. `lam`: `orca worktree create --agent --prompt --no-parent`. Cả hai kèm một câu dặn cố định (`SAY`); đây là lời dặn, không phải khoá. Bản làm việc tạo ra không tự dọn.
+  - Sổ `du-an-chat.json` giữ mã, giờ, trạng thái (`gui`, `xong`, `loi`, `chua`), không có chữ. Mất câu trả lời của Orca thì gửi lại bằng `--retry-launch=<mã Orca đưa>`, tối đa hai lần; vẫn không rõ thì `chua` và nói thật.
+- Kiểm: `test/project-chats.test.mjs`, `project-new.test.mjs` (Orca giả).

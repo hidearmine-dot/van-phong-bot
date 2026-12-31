@@ -63,7 +63,7 @@ window.ChatPage = act => {
     if(!c)put('load',()=>el('p','hint','Đang mở chat…'));
     else{
       if(c.more||c.entries.length>95)put('top',()=>el('div','top','Cũ hơn nữa thì xem trong Orca. ',orca()));
-      if(!c.entries.length&&!c.error)put('empty'+c.fresh,()=>el('p','hint',c.fresh?'Chat mới với '+c.fresh+'. Viết việc cần làm rồi gửi, chat này chỉ dành cho việc đó.':'Chat này chưa có tin nào.'));
+      if(!c.entries.length&&!c.error)put('empty'+c.fresh,()=>el('p','hint',c.room?'Hỏi thẳng dự án ở ô bên dưới, hoặc chọn một chat ở danh sách bên trái.':c.fresh?'Chat mới với '+c.fresh+'. Viết việc cần làm rồi gửi, chat này chỉ dành cho việc đó.':'Chat này chưa có tin nào.'));
       if(c.skew!=null)skew=c.skew;let date=null;
       for(const g of P.group(c.entries,m.working)){
         const at=(g.e??g.live?.list?.[0]??g.did?.[0].list?.[0])?.at;if(at&&day(at)!==date){date=day(at);const d=date;put('ngay'+d,()=>el('div','day',d));}

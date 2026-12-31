@@ -46,7 +46,7 @@ const T={
     const k=await open(w);await k.go();await k.pair();await k.in();await k.close();
     const n=await open(w);w.hook=(q,r)=>/scene\.js/.test(q.url)&&(r.writeHead(200,{'content-type':'text/javascript'}),r.end('const = 1;'),true);
     await n.go();await n.pair();ck('mã hỏng: có câu báo và nút, không đợi mãi',await n.has(/Game gặp lỗi khi mở[\s\S]*Thử lại[\s\S]*Ghép lại/,9000));
-    ck('lỗi về tới nhật ký, có tên tệp và dòng',await until(()=>/lỗi \| .* \| v17 \| đã ghép \| .*\| \/assets\/scene\.js:1/.test(logOf(w)),4000),logOf(w));
+    ck('lỗi về tới nhật ký, có tên tệp và dòng',await until(()=>/lỗi \| .* \| v20 \| đã ghép \| .*\| \/assets\/scene\.js:1/.test(logOf(w)),4000),logOf(w));
     w.hook=null;await n.press('Thử lại');ck('sửa xong bấm Thử lại là vào',await n.in());await n.close();
   },
   async tat(w){
@@ -73,7 +73,7 @@ const T={
     const g=w.f.dir+'/game',boxes=()=>k.p.evaluate(async()=>(await caches.keys()).join()),now=/const BOX='([^']+)'/.exec(fs.readFileSync(L.GAME+'/sw.js','utf8'))[1];fs.rmdirSync(g);fs.cpSync(process.env.BAN_CU,g,{recursive:true});
     const k=await open(w,{icon:true});await k.go();await k.pair();await k.in();await k.go();await k.in();ck('đã giữ khung bản cũ',await k.shell()&&await boxes()!==now,await boxes());
     fs.rmSync(g,{recursive:true,force:true});fs.cpSync(L.GAME,g,{recursive:true});slow(w,/^\/$/,5000);k.errors.length=0;await k.go();ck('đổi sang bản mới, mạng chậm: không trắng, không lỗi',await k.in()&&!k.errors.length&&/\S/.test(await k.text()),k.errors.join('\n'));
-    w.hook=null;await L.sleep(4000);await k.go();ck('lần sau: vào trọn bản mới, không lỗi',await k.in()&&!k.errors.length&&await k.p.evaluate(()=>!!window.Council&&!!window.Newcomers),k.errors.join('\n'));
+    w.hook=null;await L.sleep(4000);await k.go();ck('lần sau: vào trọn bản mới, không lỗi',await k.in()&&!k.errors.length&&await k.p.evaluate(()=>!!window.Council&&!!window.Newcomers&&!!window.KidDesk),k.errors.join('\n'));
     ck('kho của bản cũ đã dọn',await until(async()=>await boxes()===now,9000));await k.close();
   },
   async 'nhat-ky'(w){

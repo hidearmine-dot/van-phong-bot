@@ -89,6 +89,7 @@ window.Showroom = (() => {
       const {px,rows,w,h}=plate(x,g,list,C.z),l=s.x-w/2,r=Math.min(7,px*.36);
       x.fillStyle='rgba(58,36,24,.28)';x.beginPath();x.roundRect(l,s.y+2.5,w,h,r);x.fill();const f=x.createLinearGradient(0,s.y,0,s.y+h);f.addColorStop(0,'#fff3d2');f.addColorStop(1,'#f0d9a6');
       x.fillStyle=f;x.strokeStyle='#5a3a26';x.lineWidth=Math.max(1.8,px*.12);x.beginPath();x.roundRect(l,s.y,w,h,r);x.fill();x.stroke();x.fillStyle='#3a2418';rows.forEach((t,i)=>x.fillText(t,s.x,s.y+h/2+(i-(rows.length-1)/2)*px*1.08+px*.05));
+      const m=window.ProjectRoom.mark(g.p.id);if(m){const q=Math.max(9,px*.62),t=m==='!'?'!':m>9?'9+':String(m);x.beginPath();x.arc(l+w-2,s.y+1,q,0,6.29);x.fillStyle=m==='!'?'#d9432f':'#3f8f3a';x.fill();x.lineWidth=Math.max(1.8,px*.12);x.strokeStyle='#4a2e1f';x.stroke();x.fillStyle='#fff';x.font=`800 ${q*1.15}px ${font}`;x.fillText(t,l+w-2,s.y+1.5+q*.05);}
       plates.push({id:g.p.id,x:l,y:s.y,w,h});
     }
   }
@@ -136,6 +137,8 @@ window.Showroom = (() => {
     {const s=g(),x=s.x+s.w/2+26,y=s.y+32;if(inRoom()&&Math.abs(B.x-s.x)<s.w/2+16&&B.y>s.y&&B.y<s.y+110&&W.clear(x,y)){B.go(x,y);B.mark=null;}}       // sếp bước sang bên, không che quầy
     C.focus=()=>{const s=g();if(!s)return {x:Q.view.x,y:Q.view.y};const z=Math.min(6,C.ch/200,C.cw*.6/(s.w+66));return {x:s.x+C.cw*.17/z,y:s.y-s.h*.36,z};};
   }
+  /** Nhìn vào quầy khi đang mở sổ chat của dự án đó. */
+  const lookAt=id=>{const g=stands().find(g=>g.p.id===id);return g?{x:g.x,y:g.y-g.h*.4}:null;};
   const tick=()=>{if(zoomWas!=null&&!inRoom()&&!C.focus){C.zoom=zoomWas;zoomWas=null;C.free=null;}pager();if(framed&&C.free===framed&&!C.focus&&inRoom()&&!H.sheetName&&!window.Dialogue.slug&&keyNow()!==frameKey)frame();};
   /* Quá tám dự án: lật trang. Trang đang khuất mà có chuông thì nút lật có chấm đỏ. */
   const bar=el('div');bar.id='stand-pages';bar.hidden=true;const label=el('b'),dot=el('u'),next=btn('',()=>turn(1),'▶',dot);next.setAttribute('aria-label','Các quầy tiếp theo');{const back=btn('',()=>turn(-1),'◀');back.setAttribute('aria-label','Các quầy trước');bar.append(back,label,next);}H.$('hud').append(bar);
@@ -151,5 +154,5 @@ window.Showroom = (() => {
     A.use(window.GameScene.ctx);return c;
   }
   P.onChange(arrange);window.Coordination.onChange(arrange);
-  return {look,items,lamps,signs,pick,near,visit,focus,tick,arrange,still,turn,artOf,stands,inRoom,get page(){return page;},get pages(){return pages();},get plates(){return plates;}};
+  return {look,lookAt,items,lamps,signs,pick,near,visit,focus,tick,arrange,still,turn,artOf,stands,inRoom,get page(){return page;},get pages(){return pages();},get plates(){return plates;}};
 })();

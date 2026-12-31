@@ -35,6 +35,7 @@ export function createActions({ collector, ledgerFile, media, dryRun = !!process
   async function open({ botId, chatId }) {
     const found = await collector.lookup(botId);
     if (found.error) return { ok: false, error: found.error };
+    if (found.room) return { ok: false, error: 'Chat dự án phải mở trong mục Workspaces của Orca' };
     let { bot, chatIds, reload } = found;
     if (!chatIds.has(chatId)) ({ chatIds } = await reload());
     if (!chatIds.has(chatId) && !found.all.some(c => c.id === chatId)) return { ok: false, error: 'Chat này không thuộc bot' };
@@ -54,6 +55,7 @@ export function createActions({ collector, ledgerFile, media, dryRun = !!process
     let found = await collector.lookup(botId);
     if (found.error) return { response: fail(found.error, chatId), sent: false };
     const { bot, reload, home } = found;
+    if (found.room && chatId === 'new') return { response: fail('Chat mới với dự án phải mở từ ô Chat mới', chatId), sent: false };
     const needsReload = (chatId !== 'new' && !found.chatIds.has(chatId)) || (item != null && !found.items.some(i => i.number === item));
     if (needsReload) found = await reload();
 
@@ -76,7 +78,7 @@ export function createActions({ collector, ledgerFile, media, dryRun = !!process
       let to = chatId;
       if (!found.chatIds.has(chatId)) {        // không phải chat của bot: chỉ nhận worker do đúng bot này giao, và còn mở
         const kid = found.kidOf(chatId);
-        if (!kid) return { response: fail('Chat này không thuộc bot', chatId), sent: false };
+        if (!kid) return { response: fail(found.room ? 'Chat này đã đóng hoặc không thuộc dự án' : 'Chat này không thuộc bot', chatId), sent: false };
         if (!kid.open || !kid.chat) return { response: fail('Việc con này đã đóng nên không nhận tin. Nhắn chat mẹ.', chatId), sent: false };
         to = kid.chat;
       }
@@ -156,5 +158,5 @@ export function createActions({ collector, ledgerFile, media, dryRun = !!process
   // Chỉ hỏi được tình trạng của tin do chính cầu nối này gửi
   const isTracked = id => [...ledger.values()].some(e => e.result?.track === id);
 
-  return { stop() { stopped = true; }, busy: () => flights.size > 0, known: id => ledger.has(id), keyOf, twinOf, problem, open, send, unattach: body => media.discard(body), isTracked };
+  return { stop() { stopped = true; }, busy: () => flights.size > 0, known: id => ledger.has(id), entry: id => ledger.get(id) ?? null, keyOf, twinOf, problem, open, send, unattach: body => media.discard(body), isTracked };
 }

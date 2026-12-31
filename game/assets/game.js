@@ -16,7 +16,7 @@
     H.refresh();D.refresh();window.TaskPaper.refresh();window.TaskBoard.refresh();window.OldAsks.refresh();window.WaitingCards?.refresh();
   });
   window.Conversation.onChange(()=>{H.refresh();D.refresh();window.WaitingCards?.refresh();});
-  H.openBot=(slug,opt)=>{H.closeSheet();skipIntro();D.open(slug,opt);if(D.slug===slug)N.meet(slug);H.refresh();};
+  H.openBot=(slug,opt)=>{H.closeSheet();skipIntro();D.open(slug,opt);if(D.slug===slug&&S.byId.has(slug))N.meet(slug);H.refresh();};
   H.goto=p=>{D.close();C.free=null;skipIntro();N.hand();if(!B.go(p.x,p.y))H.whisper('Chỗ này sếp không vào được.');};
   $('token-search').onclick=()=>H.search();$('token-paper').onclick=()=>window.TaskPaper.open(near()?.bot);$('token-board').onclick=()=>window.TaskBoard.open();$('token-room').onclick=()=>window.Showroom.visit();$('token-meet').onclick=()=>meet();
   const meet=()=>{skipIntro();window.Morning.open();};
